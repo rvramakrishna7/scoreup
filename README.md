@@ -33,6 +33,27 @@ npm run e2e          # Playwright: flows, layout at 360/375/1440 px, reduced mot
 
 See [.env.example](.env.example). Values live only in Vercel and a local `.env.local`.
 
+## Database
+
+- Local dev, tests and CI use in-memory Postgres (PGlite): `DATABASE_URL=pglite://memory`.
+  Migrations from `drizzle/` apply on start. PGlite is refused on Vercel.
+- Without `DATABASE_URL` the pages work and `/api/events` and `/api/funnel` answer 503.
+- Schema: `src/lib/db/schema.ts`. New migration: `npm run db:generate` (additive only in v1).
+
+### Neon setup (owner, O-9)
+
+1. Create the Neon project in `aws-ap-southeast-1`. The owner role from the console is
+   used only for migrations.
+2. On your machine, put the owner connection string in `.env.local` as
+   `DATABASE_URL_MIGRATE=...` (never committed), then run `npm run db:migrate`.
+   This creates the tables and the app role `scoreup_app` without a login.
+3. In the Neon SQL editor, give the app role a login with a new generated password:
+   `ALTER ROLE scoreup_app WITH LOGIN PASSWORD '<generated secret>';`
+4. In Vercel, set `DATABASE_URL` for Preview and Production to the connection string for
+   `scoreup_app` (same host, user `scoreup_app`, that password, `sslmode=require`).
+
+The app role can only read and insert events and manage rate counters (D-033).
+
 ## Branches and releases
 
 - Work happens in task branches with a pull request into `main`. CI (`ci`) must pass.
