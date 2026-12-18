@@ -25,10 +25,20 @@ export type StoredState = {
   noticeSeen: boolean;
 };
 
+/** Random v4 UUID. randomUUID needs a secure context (https or localhost); fall back to getRandomValues. */
+export function newAnonId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 export function freshState(): StoredState {
   return {
     version: 1,
-    anonId: crypto.randomUUID(),
+    anonId: newAnonId(),
     personaId: null,
     assumptions: defaultAssumptions,
     cardSpends: {},
@@ -68,8 +78,12 @@ export function parseStoredState(raw: unknown): StoredState | null {
   return { ...r.data, assumptions: assumptions.value };
 }
 
-/** Start a persona's journey from their mock score. Keeps the anon id, notice and assumption edits. */
+/**
+ * Start a persona's journey from their mock score. Keeps the anon id, notice and assumption
+ * edits. Picking the persona already in use keeps their progress.
+ */
 export function stateForPersona(state: StoredState, id: PersonaId): StoredState {
+  if (state.personaId === id) return state;
   return {
     ...state,
     personaId: id,

@@ -20,16 +20,27 @@ test.describe("landing", () => {
   test("first-load notice links to privacy and stays dismissed", async ({ page }) => {
     await page.goto("/");
     const notice = page.getByRole("region", { name: "About usage data" });
-    await expect(notice).toBeVisible();
+    await expect(notice).toBeVisible(); // only renders after hydration
     await expect(notice.getByRole("link", { name: /privacy/i })).toHaveAttribute("href", "/privacy");
     await notice.getByRole("button", { name: "Got it" }).click();
     await expect(notice).toBeHidden();
-    await page.reload();
-    await expect(page.getByTestId("persona-card").first()).toBeVisible();
+    // Pick a persona so the reloaded page has a hydration-only marker ("Continue as").
+    await page.getByTestId("persona-card").filter({ hasText: "Rohit" }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Continue as Rohit" })).toBeVisible();
     await expect(page.getByRole("region", { name: "About usage data" })).toBeHidden();
   });
 
-  test("picking a persona saves it and goes to the dashboard", async ({ page }) => {
+  test("the home promise says what it assumes and links to the assumptions", async ({ page }) => {
+    await page.goto("/");
+    const line = page.getByTestId("promise-assumptions");
+    await expect(line).toContainText("7.9% vs 7.4%");
+    await expect(line).toContainText("20 years");
+    await expect(line.getByRole("link")).toHaveAttribute("href", "/dashboard#assumptions");
+  });
+
+  test("picking a persona saves it and navigates to /dashboard (dashboard content: T-004)", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
@@ -45,12 +56,43 @@ test.describe("landing", () => {
     await expect(page.getByRole("link", { name: "Continue as Farhan" })).toHaveAttribute("href", "/dashboard");
   });
 
-  test("corrupt saved data resets instead of crashing", async ({ page }) => {
-    await page.addInitScript((k) => localStorage.setItem(k, "{broken"), KEY);
+  test("a first visit saves one anon id that survives a reload", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByTestId("persona-card")).toHaveCount(3);
-    await expect(page.getByRole("link", { name: /Continue as/ })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "About usage data" })).toBeVisible();
+    const read = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), KEY);
+    const first = await read();
+    expect(first?.state?.anonId).toMatch(/^[0-9a-f-]{36}$/);
+    await page.reload();
+    await expect(page.getByRole("region", { name: "About usage data" })).toBeVisible();
+    expect((await read()).state.anonId).toBe(first.state.anonId);
   });
+
+  for (const [name, seed] of [
+    ["corrupt text", "{broken"],
+    [
+      "an older version",
+      JSON.stringify({
+        version: 0,
+        state: { personaId: "P2", score: 735, noticeSeen: true, anonId: "3f2b8c1e-4d5a-4b6c-8e7f-9a0b1c2d3e4f" },
+      }),
+    ],
+  ] as const) {
+    test(`saved data with ${name} resets instead of crashing`, async ({ page }) => {
+      await page.addInitScript(([k, v]) => {
+        if (!sessionStorage.getItem("seeded")) {
+          localStorage.setItem(k, v);
+          sessionStorage.setItem("seeded", "1");
+        }
+      }, [KEY, seed] as const);
+      await page.goto("/");
+      // The notice only shows after hydration with noticeSeen false: proof the state was reset.
+      await expect(page.getByRole("region", { name: "About usage data" })).toBeVisible();
+      await expect(page.getByRole("link", { name: /Continue as/ })).toHaveCount(0);
+      await expect(page.getByTestId("persona-card")).toHaveCount(3);
+      const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), KEY);
+      expect(saved).toMatchObject({ version: 1, state: { personaId: null, noticeSeen: false } });
+    });
+  }
 
   test("nav: bottom tab bar on phones, top nav on laptops", async ({ browser, baseURL }) => {
     for (const [width, isMobile] of [

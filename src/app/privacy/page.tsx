@@ -15,18 +15,23 @@ export default function PrivacyPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-bold">In your browser</h2>
         <p className="text-muted">
-          Your chosen persona, assumption edits, actions done, streak and a random anonymous id
-          are kept in this browser&apos;s localStorage. Clearing site data removes them.
+          Your chosen persona, assumption edits, your demo progress (simulated score, actions
+          done, card spends, streak, update count, and whether you asked for a review, an alert
+          or dispute help), whether you closed the usage notice, and a random anonymous id are
+          kept in this browser&apos;s localStorage. Clearing site data removes them.
         </p>
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-bold">On our server</h2>
+        <h2 className="text-lg font-bold">In our database</h2>
         <p className="text-muted">
           Usage events only, to show a live funnel: the anonymous id, a session id, the event
-          name, persona, flow, step, time, and number or choice values. No IP address, no free
-          text, and only a device class (mobile or desktop) instead of the browser details. The
-          database is hosted in Singapore.
+          name, persona, flow, step, time, and number or choice values. Our database stores no
+          IP address, no free text, and only a device class (mobile or desktop) instead of the
+          browser details. It is hosted in Singapore.
+        </p>
+        <p className="text-muted">
+          The hosting provider (Vercel) keeps standard request logs, as every website host does.
         </p>
       </section>
 

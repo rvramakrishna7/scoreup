@@ -1,5 +1,5 @@
 // Mock personas (PRD section 4). Fictional people, fictional lenders, no real identifiers.
-// Later tasks (plan, report) read cards, payment history and report items from here.
+// Later tasks read cards and payment history from here (report items come with T-011).
 
 export type PersonaId = "P1" | "P2" | "P3";
 

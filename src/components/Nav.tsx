@@ -24,7 +24,7 @@ export function Nav() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                aria-current={active ? "page" : undefined}
+                aria-current={pathname === item.href ? "page" : active ? "true" : undefined}
                 className={`block px-4 py-3 text-sm font-semibold md:px-0 md:py-1 ${active ? "text-lime" : "text-muted hover:text-white"}`}
               >
                 {item.label}

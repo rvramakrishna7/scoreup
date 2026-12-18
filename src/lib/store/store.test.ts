@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultAssumptions } from "@/config/assumptions";
-import { freshState, parseStoredState, safeStorage, stateForPersona } from "./state";
+import { freshState, newAnonId, parseStoredState, safeStorage, stateForPersona } from "./state";
 
 const UUID = "3f2b8c1e-4d5a-4b6c-8e7f-9a0b1c2d3e4f";
 
@@ -51,6 +51,23 @@ describe("stateForPersona", () => {
     const before = { ...freshState(), anonId: UUID, noticeSeen: true, cycle: 3, actionsDone: ["x"] };
     const after = stateForPersona(before, "P1");
     expect(after).toMatchObject({ personaId: "P1", score: 680, cycle: 0, actionsDone: [], anonId: UUID, noticeSeen: true });
+  });
+
+  it("keeps progress when the same persona is picked again", () => {
+    const current = { ...freshState(), personaId: "P2" as const, score: 752, cycle: 1, actionsDone: ["pay-down"] };
+    expect(stateForPersona(current, "P2")).toEqual(current);
+  });
+});
+
+describe("newAnonId", () => {
+  it("makes a v4 UUID even without crypto.randomUUID (plain http on a LAN)", () => {
+    const original = crypto.randomUUID;
+    try {
+      Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
+      expect(newAnonId()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    } finally {
+      Object.defineProperty(crypto, "randomUUID", { value: original, configurable: true });
+    }
   });
 });
 

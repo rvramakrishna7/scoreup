@@ -2,10 +2,11 @@
 // Add a route here in the same PR that adds the page.
 export type RouteEntry = {
   path: string;
-  // true if the page animates on load, so the motion test expects running animations
-  // without reduced motion.
+  /** True if the page animates on load without reduced motion (checked by the motion test). */
   motionOnLoad: boolean;
 };
 
-export const routes: RouteEntry[] = [{ path: "/", motionOnLoad: true },
-  { path: "/privacy", motionOnLoad: false }];
+export const routes: RouteEntry[] = [
+  { path: "/", motionOnLoad: true },
+  { path: "/privacy", motionOnLoad: false },
+];

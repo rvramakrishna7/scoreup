@@ -69,6 +69,10 @@ export const useAppStore = create<AppStore>()(
   ),
 );
 
+// Persist writes only on set(). Save right away in the browser, so a visitor who only
+// browses keeps one anon id across loads, and corrupt or old saved data is replaced now.
+if (typeof window !== "undefined") useAppStore.setState({});
+
 const subscribeHydration = (onChange: () => void) => useAppStore.persist.onFinishHydration(onChange);
 
 /** False on the server and until saved state is loaded, so the first render matches the HTML. */
