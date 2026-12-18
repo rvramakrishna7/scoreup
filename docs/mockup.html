@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScoreUp mockup v3: Let Sure review your rate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* Static design mockup for review (CR-001, before G2). Not app code. */
+  :root {
+    --bg: #100F0F;
+    --surface: #1A1918;
+    --surface-2: #222120;
+    --line: rgba(255,255,255,0.09);
+    --text: #FFFFFF;
+    --muted: #A8A8A8;
+    --lime: #E1FF8F;
+    --lime-ink: #100F0F;
+    --green: #01875F;
+    --green-text: #4FD1A0;
+    --orange: #FF9500;
+    --radius: 18px;
+    --sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0A0A0A; color: var(--text); font-family: var(--sans); }
+  .page { max-width: 1400px; margin: 0 auto; padding: 32px 20px 64px; }
+  .notice { border: 1px dashed rgba(225,255,143,0.5); border-radius: 12px; padding: 12px 16px; color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 32px; }
+  .notice strong { color: var(--lime); }
+  h1.doc { font-size: 28px; font-weight: 900; margin: 0 0 6px; letter-spacing: -0.02em; }
+  h2.doc { font-size: 18px; font-weight: 800; margin: 48px 0 16px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .note { font-size: 13px; color: var(--muted); line-height: 1.6; max-width: 900px; }
+  .replay { font-family: var(--sans); font-weight: 700; font-size: 13px; color: var(--lime); background: transparent; border: 1px solid rgba(225,255,143,0.5); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  /* Each frame column may shrink below 390 px so narrow screens never scroll sideways. */
+  .row > div { flex: 0 1 390px; min-width: 0; max-width: 100%; }
+  .caption { font-size: 13px; color: var(--muted); margin: 10px 0 0; text-align: center; max-width: 100%; }
+  @media (max-width: 420px) {
+    .page { padding: 24px 10px 48px; }
+    .phone { border-width: 6px; border-radius: 36px; }
+    .phone .scroll { padding: 16px 14px 10px; }
+  }
+
+  /* Phone frame */
+  .phone { width: 100%; max-width: 390px; height: 844px; background: var(--bg); border-radius: 44px; border: 10px solid #232323; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+  .phone .scroll { flex: 1; overflow-y: auto; padding: 18px 18px 12px; }
+  .statusbar { height: 28px; display: flex; justify-content: space-between; padding: 6px 26px 0; font-size: 12px; font-weight: 600; color: #ddd; }
+
+  /* Shared app UI */
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .wordmark { font-weight: 900; font-size: 20px; letter-spacing: -0.02em; }
+  .wordmark span { color: var(--lime); }
+  .demo-chip { font-size: 11px; font-weight: 700; color: var(--lime-ink); background: var(--lime); border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
+  .who { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .who b { color: var(--text); font-weight: 600; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .mono { font-family: var(--mono); }
+  .score-line { display: flex; align-items: baseline; gap: 10px; }
+  .score { font-family: var(--mono); font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .delta { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--green-text); }
+  .sim { font-size: 10.5px; font-weight: 600; color: var(--orange); border: 1px solid rgba(255,149,0,0.4); border-radius: 999px; padding: 2px 8px; margin-left: auto; }
+  .bands { margin-top: 16px; }
+  .bandbar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+  .bandbar div { height: 8px; border-radius: 4px; background: #2C2B2A; position: relative; overflow: hidden; }
+  .bandbar div.was { background: rgba(225,255,143,0.3); }
+  .bandbar div.on::after { content: ""; position: absolute; inset: 0; background: var(--lime); transform-origin: left; animation: fill 700ms 900ms ease-out both; }
+  .bandlabels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 6px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .bandlabels .on { color: var(--lime); font-weight: 700; }
+  .newband { display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700; color: var(--lime); animation: pop 500ms 1500ms ease-out both; }
+  @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(225,255,143,0.0); } 40% { box-shadow: 0 0 0 6px rgba(225,255,143,0.25); } 100% { box-shadow: 0 0 0 0 rgba(225,255,143,0.0); } }
+
+  .nudge { background: linear-gradient(160deg, rgba(225,255,143,0.14), rgba(225,255,143,0.03) 60%); border: 1px solid rgba(225,255,143,0.55); animation: pop 500ms 1600ms ease-out both, glow 1200ms 2000ms ease-out 1; }
+  .nudge h3 { font-size: 19px; font-weight: 800; margin: 0 0 6px; line-height: 1.25; letter-spacing: -0.01em; }
+  .rupees { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--lime); line-height: 1; letter-spacing: -0.03em; }
+  .rupees-sub { font-size: 12.5px; color: var(--muted); margin: 6px 0 14px; line-height: 1.5; }
+  .rates { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 15px; margin-bottom: 16px; }
+  .rates .old { color: var(--muted); text-decoration: line-through; }
+  .rates .arrow { color: var(--muted); }
+  .rates .new { color: var(--text); font-weight: 700; }
+  .tag { font-family: var(--sans); font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border-radius: 999px; font-family: var(--sans); font-size: 15px; font-weight: 800; border: 0; cursor: pointer; }
+  .btn-primary { background: var(--lime); color: var(--lime-ink); }
+  .btn-secondary { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.25); }
+  .btn + .btn { margin-top: 10px; }
+  .link { font-size: 12.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; display: inline-block; margin-top: 12px; }
+  .streak { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .streak .big { font-family: var(--mono); font-size: 22px; font-weight: 700; }
+  .streak small { display: block; font-size: 12px; color: var(--muted); }
+  .progress { height: 6px; background: #2C2B2A; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 58%; background: var(--green); border-radius: 4px; }
+  .tabbar { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); background: #141312; padding: 8px 0 22px; }
+  .tabbar div { text-align: center; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .tabbar div b { display: block; font-size: 18px; margin-bottom: 2px; font-weight: 400; }
+  .tabbar .on { color: var(--lime); }
+  .foot { font-size: 10.5px; color: #7d7d7d; text-align: center; margin: 4px 0 8px; line-height: 1.5; }
+
+  /* Flow screens */
+  .back { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 13px; color: var(--muted); }
+  .back b { font-size: 20px; color: var(--text); font-weight: 400; }
+  .steps { display: flex; gap: 6px; margin-bottom: 16px; }
+  .steps i { flex: 1; height: 4px; border-radius: 3px; background: #2C2B2A; }
+  .steps i.on { background: var(--lime); }
+  .stepnum { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  h3.screen { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -0.02em; line-height: 1.15; }
+  .lead { font-size: 13.5px; color: #D8D8D8; margin: 0 0 16px; line-height: 1.5; }
+  .kv { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .kv:last-child { border-bottom: 0; }
+  .kv span { color: var(--muted); }
+  .kv b { font-family: var(--mono); font-weight: 600; }
+  .kv .edit { font-family: var(--sans); font-size: 11.5px; color: var(--lime); font-weight: 700; margin-left: 10px; }
+  .demo-strip { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.5; color: #FFD9A3; background: rgba(255,149,0,0.08); border: 1px solid rgba(255,149,0,0.35); border-radius: 12px; padding: 10px 12px; margin: 14px 0; }
+  .demo-strip b { color: var(--orange); }
+  .done-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--lime); color: var(--lime-ink); display: grid; place-items: center; font-size: 28px; font-weight: 900; margin: 6px 0 14px; animation: pop 400ms ease-out both; }
+  .timeline { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+  .timeline li { display: flex; gap: 10px; padding: 6px 0; color: #D8D8D8; }
+  .timeline li::before { content: "●"; color: var(--lime); font-size: 10px; margin-top: 3px; }
+  .timeline li.next::before { color: #555; }
+  .bt { border: 1px solid rgba(255,255,255,0.16); }
+  .bt h4 { font-size: 16px; font-weight: 800; margin: 0 0 6px; }
+  .bt .rupees { font-size: 28px; color: var(--text); }
+  .disclose { font-size: 11px; color: #8a8a8a; line-height: 1.5; margin-top: 10px; }
+
+  /* Laptop frame */
+  .laptop-wrap { width: 100%; overflow: hidden; }
+  .laptop { width: 1280px; transform-origin: top left; }
+  .browser { border-radius: 14px; overflow: hidden; border: 1px solid #2a2a2a; box-shadow: 0 30px 80px rgba(0,0,0,0.6); background: var(--bg); }
+  .chrome { height: 40px; background: #1b1b1b; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .chrome i { width: 12px; height: 12px; border-radius: 50%; background: #3a3a3a; }
+  .chrome .url { margin-left: 16px; flex: 0 0 420px; height: 24px; border-radius: 8px; background: #111; color: #888; font-size: 12px; display: flex; align-items: center; padding: 0 12px; font-family: var(--mono); }
+  .desk { padding: 0 48px 32px; min-height: 760px; }
+  .desk-nav { display: flex; align-items: center; height: 76px; border-bottom: 1px solid var(--line); margin-bottom: 32px; gap: 36px; }
+  .desk-nav .tabs { display: flex; gap: 8px; margin-left: 24px; }
+  .desk-nav .tabs div { font-size: 14px; font-weight: 600; color: var(--muted); padding: 8px 16px; border-radius: 999px; }
+  .desk-nav .tabs .on { color: var(--lime-ink); background: var(--lime); }
+  .desk-nav .demo-chip { margin-left: auto; font-size: 12px; }
+  .desk-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px; }
+  .desk h1.hello { font-size: 40px; font-weight: 900; margin: 0 0 6px; letter-spacing: -0.03em; line-height: 1.05; }
+  .desk .who { font-size: 15px; margin-bottom: 24px; }
+  .desk .score { font-size: 64px; }
+  .desk .rupees { font-size: 52px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .mini { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  .mini b { font-family: var(--mono); color: var(--text); font-weight: 600; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
+  .desk-foot { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; gap: 24px; font-size: 12.5px; color: var(--muted); }
+  .desk-foot span:last-child { margin-left: auto; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="notice">
+    <strong>Static design mockup v3 (PRD v0.3), for review before G2.</strong> Not app code. Persona: Ananya (fictional).
+    Numbers use the standard EMI formula on ₹50,00,000 with 20 years left: 7.90% now, 7.40% after a review (illustrative band rate),
+    7.25% after a switch (illustrative, before fees). Band and switch rates are still [VERIFY].
+  </div>
+  <h1 class="doc">ScoreUp: Let Sure review your rate</h1>
+  <p class="note">Flow: Dashboard nudge → Step 1 confirm loan details → Step 2 request received, with the "Bank said no?" switch option.
+    Mobile frames are 390 px wide. The laptop frame is 1280 px wide and scales to fit.
+    Motion on load: score count-up, band fill, nudge appears. With reduced motion turned on, everything shows at once.</p>
+  <button class="replay" id="replay" type="button">Replay motion</button>
+
+  <h2 class="doc">Mobile</h2>
+  <div class="row" id="mobileRow">
+    <!-- 1. Dashboard -->
+    <div>
+      <div class="phone" aria-label="Mobile dashboard mockup">
+        <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="scroll">
+          <div class="topbar"><div class="wordmark">Score<span>Up</span> ↗</div><div class="demo-chip">Demo for Sure</div></div>
+          <p class="who"><b>Ananya</b> · Home loan ₹50L · 20 yrs left</p>
+          <div class="card">
+            <p class="label">Your credit score</p>
+            <div class="score-line"><div class="score" data-count-from="735" data-count-to="752">752</div><div class="delta">▲ 17</div><div class="sim">Simulated</div></div>
+            <div class="bands" aria-label="Score band 750 to 799">
+              <div class="bandbar"><div></div><div></div><div class="was"></div><div class="on"></div><div></div></div>
+              <div class="bandlabels"><span>&lt;650</span><span>650</span><span>700</span><span class="on">750</span><span>800+</span></div>
+              <span class="newband">★ New band: 750 to 799</span>
+            </div>
+          </div>
+          <div class="card nudge">
+            <p class="label" style="color:var(--lime)">You moved up a band</p>
+            <h3>Sure could help you save</h3>
+            <div class="rupees">₹3,68,852</div>
+            <p class="rupees-sub">less interest over 20 years · <span class="mono">₹1,537</span> lower EMI every month, if your bank reviews your rate</p>
+            <div class="rates"><span class="old">7.90%</span><span class="arrow">→</span><span class="new">7.40%</span><span class="tag">illustrative</span></div>
+            <button class="btn btn-primary">Let Sure review my rate →</button>
+            <a class="link">How we calculated this · Edit assumptions</a>
+          </div>
+          <div class="card">
+            <div class="streak">
+              <div><span class="big">7</span> <span style="font-weight:700">months</span><small>on-time payments in a row</small></div>
+              <div style="text-align:right"><small>Next score update</small><span class="mono" style="font-size:14px;font-weight:600">~2 Jan</span> <small>estimate</small></div>
+            </div>
+            <div class="progress" aria-label="7 of 12 months"><i></i></div>
+          </div>
+          <p class="foot">ScoreUp · Demo for Sure · not an official Sure product · Mock data only</p>
+        </div>
+        <div class="tabbar"><div class="on"><b>⌂</b>Home</div><div><b>✓</b>Plan</div><div><b>☰</b>Report</div></div>
+      </div>
+      <p class="caption">1. Dashboard: score counts up, the band fills, then the nudge appears</p>
+    </div>
+
+    <!-- 2. Step 1: confirm loan details -->
+    <div>
+      <div class="phone" aria-label="Mobile step 1 confirm loan details mockup">
+        <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="scroll">
+          <div class="back"><b>←</b> Back</div>
+          <div class="steps"><i class="on"></i><i></i></div>
+          <p class="stepnum">Step 1 of 2</p>
+          <h3 class="screen">Confirm your loan details</h3>
+          <p class="lead">Sure's team uses these to ask your bank for a better rate.</p>
+          <div class="card" style="padding:4px 16px">
+            <div class="kv"><span>Lender</span><b>Demo Bank<span class="edit">Edit</span></b></div>
+            <div class="kv"><span>Outstanding</span><b>₹50,00,000<span class="edit">Edit</span></b></div>
+            <div class="kv"><span>Current rate</span><b>7.90%<span class="edit">Edit</span></b></div>
+            <div class="kv"><span>Years left</span><b>20<span class="edit">Edit</span></b></div>
+            <div class="kv"><span>Credit score</span><b>752</b></div>
+          </div>
+          <div class="demo-strip"><span>ⓘ</span><span><b>Demo:</b> mock details only. ScoreUp never asks for your phone number or PAN, and nothing is sent.</span></div>
+          <button class="btn btn-primary">Request review</button>
+          <p class="foot" style="margin-top:18px">ScoreUp · Demo for Sure · not an official Sure product · Mock data only</p>
+        </div>
+        <div class="tabbar"><div class="on"><b>⌂</b>Home</div><div><b>✓</b>Plan</div><div><b>☰</b>Report</div></div>
+      </div>
+      <p class="caption">2. Step 1 of 2: confirm mock loan details</p>
+    </div>
+
+    <!-- 3. Step 2: request received + switch -->
+    <div>
+      <div class="phone" aria-label="Mobile step 2 request received mockup">
+        <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="scroll">
+          <div class="steps"><i class="on"></i><i class="on"></i></div>
+          <p class="stepnum">Step 2 of 2</p>
+          <div class="done-icon" aria-hidden="true">✓</div>
+          <h3 class="screen">Request received</h3>
+          <p class="lead">In the real app, Sure's team would contact you and talk to your bank for you.</p>
+          <div class="card" style="padding:12px 16px">
+            <ul class="timeline">
+              <li>Request received</li>
+              <li class="next">Sure checks your loan and profile</li>
+              <li class="next">Sure asks your bank for a review</li>
+            </ul>
+          </div>
+          <div class="demo-strip"><span>ⓘ</span><span><b>Demo:</b> nothing was sent. No one will contact you.</span></div>
+          <div class="card bt">
+            <p class="label">Bank said no?</p>
+            <h4>Sure can help you switch to a new lender</h4>
+            <div class="rupees">₹4,78,215</div>
+            <p class="rupees-sub">possible saving at <span class="mono">7.25%</span> <span class="tag">illustrative</span> · before switching fees</p>
+            <button class="btn btn-secondary">Explore a switch with Sure</button>
+            <p class="disclose">Switching has fees (processing, legal). Sure earns commissions from lending partners, but that does not change its recommendations.</p>
+          </div>
+          <p class="foot">ScoreUp · Demo for Sure · not an official Sure product · Mock data only</p>
+        </div>
+        <div class="tabbar"><div class="on"><b>⌂</b>Home</div><div><b>✓</b>Plan</div><div><b>☰</b>Report</div></div>
+      </div>
+      <p class="caption">3. Step 2 of 2: request received, with the balance transfer option</p>
+    </div>
+  </div>
+
+  <h2 class="doc">Laptop</h2>
+  <div class="laptop-wrap" id="laptopWrap">
+    <div class="laptop" id="laptop">
+      <div class="browser">
+        <div class="chrome"><i></i><i></i><i></i><div class="url">scoreup.vercel.app</div></div>
+        <div class="desk">
+          <div class="desk-nav">
+            <div class="wordmark" style="font-size:24px">Score<span>Up</span> ↗</div>
+            <div class="tabs"><div class="on">Home</div><div>Plan</div><div>Report</div></div>
+            <div class="demo-chip">Demo for Sure</div>
+          </div>
+          <div class="desk-grid">
+            <div>
+              <h1 class="hello">Your score just<br>moved up a band.</h1>
+              <p class="who"><b>Ananya</b> · Home loan ₹50L · 20 yrs left · 7.90% now</p>
+              <div class="two">
+                <div class="card">
+                  <p class="label">Your credit score</p>
+                  <div class="score-line"><div class="score" data-count-from="735" data-count-to="752">752</div><div class="delta">▲ 17</div></div>
+                  <div style="margin-top:10px"><span class="sim" style="margin-left:0">Simulated</span></div>
+                  <div class="bands">
+                    <div class="bandbar"><div></div><div></div><div class="was"></div><div class="on"></div><div></div></div>
+                    <div class="bandlabels"><span>&lt;650</span><span>650</span><span>700</span><span class="on">750</span><span>800+</span></div>
+                    <span class="newband">★ New band: 750 to 799</span>
+                  </div>
+                </div>
+                <div class="card">
+                  <p class="label">Assumptions</p>
+                  <div class="mini">
+                    Loan outstanding <b>₹50,00,000</b><br>
+                    Years left <b>20</b><br>
+                    Current rate <b>7.90%</b><br>
+                    Band 750 to 799 <b>7.40%</b> (illustrative)<br>
+                    Repo rate <b>5.25%</b> [VERIFY]
+                  </div>
+                  <a class="link">Edit assumptions</a>
+                </div>
+              </div>
+              <div class="card nudge">
+                <p class="label" style="color:var(--lime)">Sure could help you save</p>
+                <div class="rupees">₹3,68,852</div>
+                <p class="rupees-sub">less interest over 20 years · <span class="mono">₹1,537</span> lower EMI every month, if your bank reviews your rate</p>
+                <div class="rates" style="margin-bottom:0"><span class="old">7.90%</span><span class="arrow">→</span><span class="new">7.40%</span><span class="tag">illustrative</span></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="steps" style="max-width:120px"><i class="on"></i><i></i></div>
+              <p class="stepnum">Step 1 of 2</p>
+              <h3 class="screen" style="font-size:28px">Let Sure review your rate</h3>
+              <p class="lead">Confirm your loan details. Sure's team uses these to ask your bank for a better rate.</p>
+              <div class="kv"><span>Lender</span><b>Demo Bank<span class="edit">Edit</span></b></div>
+              <div class="kv"><span>Outstanding</span><b>₹50,00,000<span class="edit">Edit</span></b></div>
+              <div class="kv"><span>Current rate</span><b>7.90%<span class="edit">Edit</span></b></div>
+              <div class="kv"><span>Years left</span><b>20<span class="edit">Edit</span></b></div>
+              <div class="kv"><span>Credit score</span><b>752</b></div>
+              <div class="demo-strip"><span>ⓘ</span><span><b>Demo:</b> mock details only. ScoreUp never asks for your phone number or PAN, and nothing is sent.</span></div>
+              <button class="btn btn-primary">Request review</button>
+            </div>
+          </div>
+          <div class="desk-foot"><span>Funnel</span><span>Case study</span><span>Privacy</span><span>ScoreUp · Demo for Sure · not an official Sure product · Mock data only</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption" style="max-width:none">4. Laptop: dashboard with the request panel at step 1</p>
+</div>
+<script>
+  // Mockup only: scale the laptop frame and run the score count-up.
+  function fit() {
+    var wrap = document.getElementById('laptopWrap');
+    var lap = document.getElementById('laptop');
+    var s = Math.min(1, wrap.clientWidth / 1280);
+    lap.style.transform = 'scale(' + s + ')';
+    wrap.style.height = (lap.offsetHeight * s) + 'px';
+  }
+  function countUp() {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('[data-count-to]').forEach(function (el) {
+      var from = +el.dataset.countFrom, to = +el.dataset.countTo;
+      if (reduce) { el.textContent = to; return; }
+      var start = null, dur = 800;
+      function step(t) {
+        if (!start) start = t;
+        var p = Math.min(1, (t - start) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(from + (to - from) * eased);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      el.textContent = from;
+      requestAnimationFrame(step);
+    });
+  }
+  function replay() {
+    document.querySelectorAll('.nudge, .newband, .bandbar div.on').forEach(function (el) {
+      el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    });
+    // Restart the ::after fill by toggling the class.
+    document.querySelectorAll('.bandbar div.on').forEach(function (el) {
+      el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    });
+    countUp();
+  }
+  document.getElementById('replay').addEventListener('click', replay);
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  fit();
+  countUp();
+</script>
+</body>
+</html>

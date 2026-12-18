@@ -1,0 +1,46 @@
+# Tasks
+
+Each task is one small pull request into `main`. Tick a task only when its PR is merged
+with green CI and a clean review. Progress = 25 + 55 × (ticked / total), rounded.
+
+Format: `- [ ] T-000 (feature) Title | Files: ... | Proof: test name`
+
+## M1: all flows working, deployed (F2 and F3 first)
+
+- [ ] T-001 (guardrails) Scaffold Next.js 16.5.3 + TypeScript + Tailwind 4 (in a temp folder, merged in without replacing AGENTS.md or CLAUDE.md); scripts lint, typecheck, test, build, e2e; Vitest + Playwright setup; CI workflow; `.env.example`; security headers; `vercel.json` region `sin1`; brand config; layout test (360/375/1440, mobile emulation) and reduced-motion test harness over `e2e/routes.ts`, ported from the mockup check script | Files: package.json, next.config.ts, vercel.json, .github/workflows/ci.yml, .env.example, src/config/brand.ts, src/app/layout.tsx, src/app/page.tsx, e2e/routes.ts, e2e/layout.spec.ts, e2e/reduced-motion.spec.ts, vitest.config.ts, playwright.config.ts | Proof: CI green; e2e/layout.spec.ts passes on `/` at 360, 375, 1440; e2e/headers.spec.ts
+- [ ] T-002 (F2) Finance math: EMI, savings, bands, assumptions defaults and validation | Files: src/lib/finance/*, src/lib/score/bands.ts, src/config/assumptions.ts | Proof: emi.test.ts (₹41,511, ₹39,216, ₹1,537, ₹3,68,852, ₹4,78,215), bands.test.ts, assumptions.test.ts
+- [ ] T-003 (F1, F8) App shell and landing: header with "Demo for Sure" chip, footer, bottom tab bar / top nav, persona picker, personas data, versioned Zustand store, first-load notice, `/privacy` | Files: src/components/{DemoChip,Footer,Nav}.tsx, src/app/page.tsx, src/app/privacy/page.tsx, src/lib/personas/*, src/lib/store/* | Proof: store.test.ts (bad data resets), e2e/landing.spec.ts, layout.spec.ts for `/` and `/privacy`
+- [ ] T-004 (F2) Dashboard: score card with count-up and band bar, rupee gap, assumptions sheet with live update and errors | Files: src/app/dashboard/page.tsx, src/components/{ScoreCard,BandBar,AssumptionsSheet}.tsx | Proof: e2e/dashboard.spec.ts, reduced-motion.spec.ts for `/dashboard`, layout.spec.ts
+- [ ] T-005 (F2, F3) Score simulation and streak logic | Files: src/lib/score/{simulate,streak}.ts | Proof: simulate.test.ts (each action, cap, band cross, Ananya 735 → 752), streak.test.ts
+- [ ] T-006 (F3) Let Sure review: nudge with band-cross moment, `/review/details`, `/review/sent`, switch card, step transitions | Files: src/components/Nudge.tsx, src/components/StepShell.tsx, src/app/review/** | Proof: e2e/review.spec.ts (nudge → details → sent → switch in 2 steps), reduced-motion.spec.ts, layout.spec.ts
+- [ ] T-007 (F6) Database schema, migrations, DB client (Neon / PGlite), least-privilege role | Files: src/lib/db/*, drizzle/*, drizzle.config.ts | Proof: db.test.ts (migrations apply on PGlite, role grants)
+- [ ] T-008 (F6) `POST /api/events` with Zod catalog and rate limits, `GET /api/health` | Files: src/app/api/events/route.ts, src/app/api/health/route.ts, src/lib/events/{catalog,schema}.ts, src/lib/ratelimit.ts | Proof: events.api.test.ts (202, 400, 413, 429 per id and global), health.api.test.ts
+- [ ] T-009 (F6) Client tracker (anon id, session id, batching, keepalive) wired into F1, F2, F3 | Files: src/lib/events/client.ts, pages from T-003, T-004, T-006 | Proof: client.test.ts, e2e/events.spec.ts (review flow stores `sure_review_requested`)
+- [ ] T-010 (F7) Ordered funnel query, `GET /api/funnel`, sample data | Files: src/lib/funnel/*, src/app/api/funnel/route.ts | Proof: funnel.query.test.ts (user who skips a step, out-of-order user, date range, mine), funnel.api.test.ts (sample never touches DB)
+- [ ] T-011 (F7) `/funnel` page: review flow first, flow picker, date range, "Only my session", "Sample data" toggle | Files: src/app/funnel/page.tsx, src/components/FunnelChart.tsx | Proof: e2e/funnel.spec.ts (my clicks appear with "Only my session"), layout.spec.ts
+- [ ] T-012 (release) Preview deploy: Vercel + Neon wired, migrations run, `/api/health` up from India, cold start measured | Files: docs/STATUS.md, README.md (deploy steps) | Proof: health check output on the preview URL in the PR; owner actions done (SPEC section 14)
+- [ ] T-013 (F4) Plan: actions list, utilisation meters with card spend edit and 30% "common guidance" target | Files: src/app/plan/page.tsx, src/components/UtilisationMeter.tsx | Proof: e2e/plan.spec.ts, utilisation.test.ts, layout.spec.ts
+- [ ] T-014 (F4) Due dates with .ics download | Files: src/lib/ics.ts, src/components/DueDates.tsx | Proof: ics.test.ts (valid VEVENT), e2e/plan.spec.ts download check
+- [ ] T-015 (F4) Monthly streak, next update estimate, "Simulate next update", Sure alert handoff | Files: src/components/{Streak,SimulateButton,AlertCard}.tsx | Proof: e2e/plan-simulate.spec.ts (alert fires and nudge appears after band cross)
+- [ ] T-016 (F5) Report check steps 1 and 2 | Files: src/app/report/page.tsx, src/app/report/issue/page.tsx, src/lib/personas/report.ts | Proof: e2e/report.spec.ts (P3 flags, P1 "No issues found"), layout.spec.ts
+- [ ] T-017 (F5) Step 3: Sure dispute help, estimated score and rupee effect, status tracker | Files: src/app/report/help/page.tsx | Proof: e2e/report.spec.ts stores `sure_dispute_help_requested` in 3 steps
+- [ ] T-018 (F9) `/case-study` simple version, decisions parsed from docs/DECISIONS.md, live metrics | Files: src/app/case-study/page.tsx, src/lib/decisions.ts | Proof: decisions.test.ts, e2e/case-study.spec.ts, layout.spec.ts
+- [ ] T-019 (F10) Metadata and OG images for `/`, `/case-study`, `/funnel` | Files: src/app/**/opengraph-image.tsx, metadata exports | Proof: e2e/meta.spec.ts (unique titles, og:title, og:description, og:image 1200x630, footer label)
+- [ ] T-020 (F8) Honesty pass: every rupee number links to its assumptions, simulated and estimated labels, "Demo: nothing was sent" on every Sure action | Files: components from earlier tasks | Proof: e2e/honesty.spec.ts
+- [ ] T-021 (sources) Verify [VERIFY] items (repo rate, band and switch rates, BT fees, dispute rule, Neon restore window) and update defaults; if a requirement changes, raise a change request | Files: src/config/assumptions.ts, docs/PRD.md sources table (facts only) | Proof: assumptions.test.ts updated, sources dated in the PR
+
+## M2: polish
+
+- [ ] T-022 (motion) Motion polish: refined transitions and micro-interactions, still reduced-motion safe | Proof: reduced-motion.spec.ts on every route
+- [ ] T-023 (a11y) Accessibility: axe on every route, keyboard paths, focus states, contrast | Proof: e2e/a11y.spec.ts
+- [ ] T-024 (layout) Laptop layouts for every screen (two columns where useful) | Proof: layout.spec.ts plus screenshots in the PR
+- [ ] T-025 (perf) Performance budget: Lighthouse mobile 90+, LCP < 2.5 s on the preview URL | Proof: Lighthouse report in the PR
+- [ ] T-026 (F9) Case study polish | Proof: e2e/case-study.spec.ts, layout.spec.ts
+
+## M3: extras (only after the owner approves each one)
+
+None yet. Candidates from step 4: spread check, nudge copy A/B test, enquiry guard, share card, PostHog adapter, FD secured card tip.
+
+## Bugs and small changes
+
+None yet.
