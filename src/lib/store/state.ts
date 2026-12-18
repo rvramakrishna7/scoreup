@@ -84,10 +84,18 @@ export function parseStoredState(raw: unknown): StoredState | null {
  */
 export function stateForPersona(state: StoredState, id: PersonaId): StoredState {
   if (state.personaId === id) return state;
+  const persona = getPersona(id);
   return {
     ...state,
     personaId: id,
-    score: getPersona(id).score,
+    score: persona.score,
+    // The calculator starts from the persona's mock loan; band rate edits are kept (D-031).
+    assumptions: {
+      ...state.assumptions,
+      loanAmount: persona.loan.outstanding,
+      tenureYears: persona.loan.tenureYearsLeft,
+      currentRate: null,
+    },
     cardSpends: {},
     actionsDone: [],
     streakMonths: 0,

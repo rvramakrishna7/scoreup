@@ -53,6 +53,16 @@ describe("stateForPersona", () => {
     expect(after).toMatchObject({ personaId: "P1", score: 680, cycle: 0, actionsDone: [], anonId: UUID, noticeSeen: true });
   });
 
+  it("loads the persona's mock loan into the assumptions and keeps band rate edits", () => {
+    const edited = {
+      ...freshState(),
+      assumptions: { ...defaultAssumptions, bandRates: { ...defaultAssumptions.bandRates, "800+": 7.0 }, currentRate: 9 },
+    };
+    const after = stateForPersona(edited, "P1");
+    expect(after.assumptions).toMatchObject({ loanAmount: 45_00_000, tenureYears: 18, currentRate: null });
+    expect(after.assumptions.bandRates["800+"]).toBe(7.0);
+  });
+
   it("keeps progress when the same persona is picked again", () => {
     const current = { ...freshState(), personaId: "P2" as const, score: 752, cycle: 1, actionsDone: ["pay-down"] };
     expect(stateForPersona(current, "P2")).toEqual(current);
