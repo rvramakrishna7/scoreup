@@ -31,12 +31,15 @@ describe("bands", () => {
     expect(() => bandFor(299)).toThrow();
     expect(() => bandFor(901)).toThrow();
     expect(() => bandFor(735.5)).toThrow();
+    expect(() => bandFor(Number.NaN)).toThrow();
   });
 
   it("finds the next band and the points left to it", () => {
     expect(nextBand(735)?.id).toBe("750-799");
     expect(pointsToNextBand(735)).toBe(15);
     expect(pointsToNextBand(702)).toBe(48);
+    expect(pointsToNextBand(649)).toBe(1);
+    expect(nextBand(799)?.id).toBe("800+");
     expect(nextBand(800)).toBeNull();
     expect(pointsToNextBand(850)).toBeNull();
   });

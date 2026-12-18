@@ -16,6 +16,12 @@ describe("emi", () => {
     expect(emi(1_20_000, 0, 12)).toBe(10_000);
   });
 
+  it("stays accurate for tiny positive rates", () => {
+    expect(emi(P, 1e-12, N)).toBeCloseTo(P / N, 2);
+    expect(Number.isFinite(emi(P, 1e-15, N))).toBe(true);
+    expect(emi(P, 1e-15, N)).toBeCloseTo(P / N, 2);
+  });
+
   it("rejects inputs that have no EMI", () => {
     expect(() => emi(0, 7.9, N)).toThrow();
     expect(() => emi(P, -1, N)).toThrow();
@@ -39,5 +45,11 @@ describe("saving", () => {
   it("is zero for the same rate and negative for a higher rate", () => {
     expect(saving(P, 7.9, 7.9, N)).toEqual({ emiDiff: 0, totalInterestDiff: 0 });
     expect(saving(P, 7.4, 7.9, N).totalInterestDiff).toBeLessThan(0);
+  });
+
+  it("passes on invalid inputs as errors", () => {
+    expect(() => saving(0, 7.9, 7.4, N)).toThrow();
+    expect(() => saving(P, 7.9, -1, N)).toThrow();
+    expect(() => saving(P, 7.9, 7.4, 147.6)).toThrow();
   });
 });
