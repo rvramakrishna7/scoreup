@@ -21,6 +21,8 @@ test("security headers are set on the home page", async ({ request }) => {
   expect(h["x-content-type-options"]).toBe("nosniff");
   expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(h["strict-transport-security"]).toContain("max-age=");
-  expect(h["permissions-policy"]).toContain("camera=()");
+  for (const feature of ["camera=()", "microphone=()", "geolocation=()"]) {
+    expect(h["permissions-policy"]).toContain(feature);
+  }
   expect(h["x-powered-by"]).toBeUndefined();
 });

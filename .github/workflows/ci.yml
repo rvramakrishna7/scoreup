@@ -8,9 +8,11 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded runs only on pull requests. Pushes to main and release always finish,
+# so every merged commit gets a complete `ci` result.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ci:
@@ -18,8 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -31,9 +33,11 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run e2e
       - run: npm audit --audit-level=high
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: playwright-results
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 7
