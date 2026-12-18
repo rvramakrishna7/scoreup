@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { applyMigrations, dbConfigFrom } from "./client";
@@ -54,7 +56,14 @@ describe("migrations on PGlite", () => {
   });
 
   it("is safe to apply twice", async () => {
-    await expect(applyMigrations(pg)).resolves.not.toThrow();
+    await expect(applyMigrations(pg)).resolves.toBeUndefined();
+  });
+
+  it("the role migration itself can run twice while the role exists", async () => {
+    const sqlText = readFileSync(path.join(process.cwd(), "drizzle", "0001_app_role.sql"), "utf8");
+    for (const stmt of sqlText.split("--> statement-breakpoint")) await pg.exec(stmt);
+    const r = await pg.query<{ n: number }>("select count(*)::int as n from pg_roles where rolname = 'scoreup_app'");
+    expect(r.rows[0].n).toBe(1);
   });
 
   describe("app role scoreup_app (least privilege)", () => {
@@ -67,7 +76,7 @@ describe("migrations on PGlite", () => {
 
     it("cannot log in until the owner sets a password", async () => {
       await pg.query("reset role");
-      const r = await pg.query<{ rolcanlogin: boolean; rolpassword: string | null }>(
+      const r = await pg.query<{ rolcanlogin: boolean }>(
         `select rolcanlogin from pg_roles where rolname = 'scoreup_app'`,
       );
       expect(r.rows[0].rolcanlogin).toBe(false);
@@ -88,6 +97,20 @@ describe("migrations on PGlite", () => {
       await expect(pg.query("delete from events")).rejects.toThrow(/permission denied/);
       await expect(pg.query("drop table events")).rejects.toThrow(/must be owner|permission denied/);
       await expect(pg.query("create table t (id int)")).rejects.toThrow(/permission denied/);
+      await expect(pg.query("truncate events")).rejects.toThrow(/permission denied/);
+    });
+
+    it("cannot read the migration journal", async () => {
+      await expect(pg.query("select * from drizzle.__drizzle_migrations")).rejects.toThrow(/permission denied/);
+    });
+
+    it("can run the atomic rate-limit upsert planned for T-008", async () => {
+      const upsert = `insert into rate_counters (key, count, expires_at) values ('anon:x:2026-12-19T10:00', 1, now() + interval '2 minutes')
+         on conflict (key) do update set count = rate_counters.count + 1 returning count`;
+      await pg.query(upsert);
+      const r = await pg.query<{ count: number }>(upsert);
+      expect(r.rows[0].count).toBe(2);
+      await pg.query(`delete from rate_counters where expires_at < now() + interval '1 hour'`);
     });
 
     it("can insert, update and delete rate counters", async () => {
@@ -118,7 +141,31 @@ describe("dbConfigFrom (which database to use)", () => {
     });
   });
 
+  it("a postgres URL that does not parse is refused without echoing it", () => {
+    const bad = "postgresql://u:s3cret@ho st/db";
+    try {
+      dbConfigFrom({ DATABASE_URL: bad });
+      expect.unreachable();
+    } catch (e) {
+      expect(String(e)).toMatch(/not a valid postgres/);
+      expect(String(e)).not.toContain("s3cret");
+    }
+  });
+
   it("anything else is refused", () => {
     expect(() => dbConfigFrom({ DATABASE_URL: "mysql://x" })).toThrow();
+  });
+});
+
+describe("getDb", () => {
+  it("retries after a failed open instead of caching the error", async () => {
+    const { getDb } = await import("./client");
+    const before = process.env.DATABASE_URL;
+    process.env.DATABASE_URL = "mysql://nope";
+    await expect(getDb()).rejects.toThrow();
+    process.env.DATABASE_URL = "";
+    await expect(getDb()).resolves.toBeNull();
+    process.env.DATABASE_URL = before;
+    (globalThis as { __scoreupDb?: unknown }).__scoreupDb = undefined;
   });
 });

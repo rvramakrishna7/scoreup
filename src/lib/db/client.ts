@@ -17,7 +17,15 @@ export function dbConfigFrom(env: Record<string, string | undefined>): DbConfig 
     if (env.VERCEL) throw new Error("DATABASE_URL=pglite:// is not allowed on Vercel; use the Neon URL");
     return { kind: "pglite" };
   }
-  if (/^postgres(ql)?:\/\//.test(url)) return { kind: "neon", url };
+  if (/^postgres(ql)?:\/\//.test(url)) {
+    // A URL the driver cannot parse would be echoed, password included, in its error.
+    try {
+      new URL(url);
+    } catch {
+      throw new Error("DATABASE_URL is not a valid postgres:// URL");
+    }
+    return { kind: "neon", url };
+  }
   throw new Error("DATABASE_URL must be pglite://memory or a postgres:// URL");
 }
 
@@ -30,14 +38,25 @@ export async function applyMigrations(pg: PGlite): Promise<void> {
   await migrate(drizzle(pg), { migrationsFolder: MIGRATIONS_FOLDER });
 }
 
-export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
+/**
+ * The neon-http driver has no transactions, so they are not part of this type. Writes that
+ * must be atomic, such as the rate counters (T-008), are single statements, for example
+ * `insert ... on conflict (key) do update set count = rate_counters.count + 1 returning count`.
+ */
+export type Db = Omit<PgDatabase<PgQueryResultHKT, typeof schema>, "transaction">;
 
-let cached: Promise<Db | null> | undefined;
+// Kept on globalThis so a module reload in `next dev` does not start a new, empty PGlite.
+const store = globalThis as unknown as { __scoreupDb?: Promise<Db | null> };
 
 /** The shared database for this server process, or null when none is configured. */
 export function getDb(): Promise<Db | null> {
-  cached ??= open(dbConfigFrom(process.env));
-  return cached;
+  store.__scoreupDb ??= Promise.resolve()
+    .then(() => open(dbConfigFrom(process.env)))
+    .catch((e: unknown) => {
+      store.__scoreupDb = undefined; // a failed open is retried on the next request
+      throw e;
+    });
+  return store.__scoreupDb;
 }
 
 async function open(config: DbConfig): Promise<Db | null> {
