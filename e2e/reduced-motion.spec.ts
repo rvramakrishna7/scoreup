@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { routes } from "./routes";
+import { routes, type RouteEntry } from "./routes";
+import { seedPersona } from "./seed";
 
 // Reduced motion is emulated, never inferred from CSS. The page must be loaded and
 // hydrated first, so JS-driven animations (count-up) have had their chance to start.
@@ -17,10 +18,11 @@ const readMotion = () => ({
   })),
 });
 
-async function openHydrated(browser: Browser, baseURL: string | undefined, path: string, reducedMotion: "reduce" | "no-preference") {
+async function openHydrated(browser: Browser, baseURL: string | undefined, route: RouteEntry, reducedMotion: "reduce" | "no-preference") {
   const context = await browser.newContext({ baseURL, reducedMotion });
+  if (route.persona) await seedPersona(context, route.persona);
   const page: Page = await context.newPage();
-  await page.goto(path, { waitUntil: "load" });
+  await page.goto(route.path, { waitUntil: "load" });
   await page.waitForSelector("html[data-hydrated='true']");
   return { context, page };
 }
@@ -31,7 +33,7 @@ test.beforeEach(({ browserName }) => {
 
 for (const route of routes) {
   test(`reduced motion: ${route.path} shows its final state at once`, async ({ browser, baseURL }) => {
-    const { context, page } = await openHydrated(browser, baseURL, route.path, "reduce");
+    const { context, page } = await openHydrated(browser, baseURL, route, "reduce");
     try {
       await page.waitForTimeout(50);
       const first = await page.evaluate(readMotion);
@@ -51,7 +53,7 @@ for (const route of routes) {
 
   if (route.motionOnLoad) {
     test(`motion: ${route.path} animates without reduced motion`, async ({ browser, baseURL }) => {
-      const { context, page } = await openHydrated(browser, baseURL, route.path, "no-preference");
+      const { context, page } = await openHydrated(browser, baseURL, route, "no-preference");
       try {
         const r = await page.evaluate(readMotion);
         console.log(`${route.path} no-preference: running=${r.running} total=${r.total}`);

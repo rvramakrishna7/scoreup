@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { routes } from "./routes";
+import { seedPersona } from "./seed";
 
 // No page may scroll sideways, and no visible element may run past the right edge
 // (fixed elements such as a bottom tab bar do not add to scrollWidth, so they are checked
@@ -23,6 +24,7 @@ for (const route of routes) {
         deviceScaleFactor: v.deviceScaleFactor,
       });
       try {
+        if (route.persona) await seedPersona(context, route.persona);
         const page = await context.newPage();
         await page.goto(route.path, { waitUntil: "load" });
         await page.evaluate(() => document.fonts.ready);

@@ -39,6 +39,21 @@ body {
   animation: rise-in 600ms ease-out both;
 }
 
+/* Band bar fill (SPEC section 8: 700 ms). */
+@keyframes band-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.band-fill {
+  transform-origin: left;
+  animation: band-fill 700ms 300ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

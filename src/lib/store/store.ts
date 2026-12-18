@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist, type PersistStorage } from "zustand/middleware";
+import type { Assumptions } from "@/config/assumptions";
 import type { PersonaId } from "@/lib/personas/personas";
 import {
   STATE_VERSION,
@@ -17,6 +18,8 @@ import {
 type Actions = {
   selectPersona: (id: PersonaId) => void;
   dismissNotice: () => void;
+  /** Only call with values from validateAssumptions. */
+  setAssumptions: (a: Assumptions) => void;
 };
 
 export type AppStore = StoredState & Actions;
@@ -55,6 +58,7 @@ export const useAppStore = create<AppStore>()(
       ...freshState(),
       selectPersona: (id) => set(stateForPersona(dataOf(get()), id)),
       dismissNotice: () => set({ noticeSeen: true }),
+      setAssumptions: (assumptions) => set({ assumptions }),
     }),
     {
       name: STORAGE_KEY,
