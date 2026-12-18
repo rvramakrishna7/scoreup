@@ -1,4 +1,5 @@
 import type { PersonaId } from "../src/lib/personas/personas";
+import type { StoredState } from "../src/lib/store/state";
 
 // Every page of the app. Layout and reduced-motion tests run on each entry.
 // Add a route here in the same PR that adds the page.
@@ -8,6 +9,8 @@ export type RouteEntry = {
   motionOnLoad: boolean;
   /** Persona saved in the browser before the page loads, for pages that need one. */
   persona?: PersonaId;
+  /** Extra saved state on top of the persona (for example a simulated score). */
+  state?: Partial<StoredState>;
   /** Test id that must be visible before checks run, so a broken seed cannot pass on an empty state. */
   ready?: string;
   /** True if the page has a JS count-up ([data-count-to]) that must run without reduced motion. */
@@ -18,4 +21,12 @@ export const routes: RouteEntry[] = [
   { path: "/", motionOnLoad: true },
   { path: "/privacy", motionOnLoad: false },
   { path: "/dashboard", motionOnLoad: true, persona: "P2", ready: "score", countUp: true },
+  { path: "/review/details", motionOnLoad: true, persona: "P2", state: { score: 752 }, ready: "loan-details" },
+  {
+    path: "/review/sent",
+    motionOnLoad: true,
+    persona: "P2",
+    state: { score: 752, reviewRequested: true },
+    ready: "request-received",
+  },
 ];

@@ -59,7 +59,7 @@ describe("stateForPersona", () => {
       assumptions: { ...defaultAssumptions, bandRates: { ...defaultAssumptions.bandRates, "800+": 7.0 }, currentRate: 9 },
     };
     const after = stateForPersona(edited, "P1");
-    expect(after.assumptions).toMatchObject({ loanAmount: 45_00_000, tenureYears: 18, currentRate: null });
+    expect(after.assumptions).toMatchObject({ loanAmount: 45_00_000, tenureYears: 18, currentRate: 8.6 });
     expect(after.assumptions.bandRates["800+"]).toBe(7.0);
   });
 

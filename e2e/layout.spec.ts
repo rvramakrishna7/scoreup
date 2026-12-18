@@ -24,7 +24,7 @@ for (const route of routes) {
         deviceScaleFactor: v.deviceScaleFactor,
       });
       try {
-        if (route.persona) await seedPersona(context, route.persona);
+        if (route.persona) await seedPersona(context, route.persona, route.state);
         const page = await context.newPage();
         await page.goto(route.path, { waitUntil: "load" });
         if (route.ready) await expect(page.getByTestId(route.ready)).toBeVisible();

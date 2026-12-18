@@ -54,6 +54,54 @@ body {
   animation: band-fill 700ms 300ms ease-out both;
 }
 
+/* Step transitions between flow steps (SPEC section 8: 250 ms fade + 12 px slide). */
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.step-in {
+  animation: step-in 250ms ease-out both;
+}
+
+/* Band cross: after the band fill, the "New band" label pops in and the nudge is
+   highlighted once (SPEC section 8). */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.new-band {
+  animation: pop 400ms 1000ms ease-out both;
+}
+
+@keyframes nudge-highlight {
+  0% {
+    box-shadow: 0 0 0 0 rgb(225 255 143 / 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgb(225 255 143 / 0);
+  }
+}
+
+.nudge-in {
+  animation:
+    rise-in 400ms 1200ms ease-out both,
+    nudge-highlight 900ms 1600ms ease-out 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

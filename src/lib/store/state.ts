@@ -89,12 +89,13 @@ export function stateForPersona(state: StoredState, id: PersonaId): StoredState 
     ...state,
     personaId: id,
     score: persona.score,
-    // The calculator starts from the persona's mock loan; band rate edits are kept (D-031).
+    // The calculator starts from the persona's mock loan, including its rate; band rate
+    // edits are kept (D-031).
     assumptions: {
       ...state.assumptions,
       loanAmount: persona.loan.outstanding,
       tenureYears: persona.loan.tenureYearsLeft,
-      currentRate: null,
+      currentRate: persona.loan.rate,
     },
     cardSpends: {},
     actionsDone: [],

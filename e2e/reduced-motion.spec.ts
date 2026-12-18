@@ -20,7 +20,7 @@ const readMotion = () => ({
 
 async function openHydrated(browser: Browser, baseURL: string | undefined, route: RouteEntry, reducedMotion: "reduce" | "no-preference") {
   const context = await browser.newContext({ baseURL, reducedMotion });
-  if (route.persona) await seedPersona(context, route.persona);
+  if (route.persona) await seedPersona(context, route.persona, route.state);
   // Record every text a count-up shows from first paint, to see whether it really counted.
   await context.addInitScript(() => {
     const seen: string[] = ((window as unknown as { countSeen: string[] }).countSeen = []);

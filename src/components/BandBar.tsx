@@ -1,7 +1,7 @@
 import { BANDS, bandFor } from "@/lib/score/bands";
 
 // Five score bands; the current one fills in 700 ms (no animation with reduced motion).
-export function BandBar({ score }: { score: number }) {
+export function BandBar({ score, crossed = false }: { score: number; crossed?: boolean }) {
   const current = bandFor(score);
   return (
     <div data-testid="band" aria-label={`Score band ${current.label}`} role="img" className="flex flex-col gap-1.5">
@@ -20,6 +20,11 @@ export function BandBar({ score }: { score: number }) {
         ))}
       </div>
       <span className="text-xs text-white">Band {current.label}</span>
+      {crossed && (
+        <span data-testid="new-band" className="new-band self-start text-xs font-bold text-lime">
+          ★ New band: {current.label}
+        </span>
+      )}
     </div>
   );
 }

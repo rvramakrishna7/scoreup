@@ -7,7 +7,7 @@ import { BandBar } from "./BandBar";
 
 // Score with an 800 ms count-up (SPEC section 8). Screen readers get only the final value.
 // With reduced motion the final value shows at once.
-export function ScoreCard({ score, label }: { score: number; label: string }) {
+export function ScoreCard({ score, label, crossed = false }: { score: number; label: string; crossed?: boolean }) {
   const reduce = useReducedMotion();
   const [counted, setCounted] = useState(SCORE_MIN);
   // Count from the last score shown (300 on first load), so a later score change counts on.
@@ -49,7 +49,7 @@ export function ScoreCard({ score, label }: { score: number; label: string }) {
           {label}
         </span>
       </p>
-      <BandBar score={score} />
+      <BandBar score={score} crossed={crossed} />
       <p data-testid="points-to-next" className="text-sm text-muted">
         {next && points !== null ? `${points} points to ${next.min}` : "You are in the top band"}
       </p>

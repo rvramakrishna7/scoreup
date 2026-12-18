@@ -39,3 +39,10 @@ export function pointsToNextBand(score: number): number | null {
 export function rateForScore(score: number, assumptions: Assumptions): number {
   return assumptions.bandRates[bandFor(score).id];
 }
+
+/** The better band a score moved into since the start score, or null. */
+export function crossedBand(startScore: number, score: number): Band | null {
+  const from = bandFor(startScore);
+  const to = bandFor(score);
+  return BANDS.indexOf(to) > BANDS.indexOf(from) ? to : null;
+}
