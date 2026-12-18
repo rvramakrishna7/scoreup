@@ -1,6 +1,6 @@
 # SPEC: ScoreUp (Demo for Sure)
 
-Version: 1.1 (plan lock after G2, 2026-12-18; 1.1 adds WebKit, early Vercel previews, owner setup order: D-023 to D-026)
+Version: 1.2 (plan lock after G2, 2026-12-18; 1.1 adds WebKit, early Vercel previews, owner setup order: D-023 to D-026; 1.2 applies CR-002: D-027 to D-029)
 Implements: docs/PRD.md v0.3
 Decisions: docs/DECISIONS.md
 Tasks: docs/TASKS.md
@@ -28,6 +28,11 @@ Neon Postgres (aws-ap-southeast-1 Singapore), Drizzle ORM, HTTP driver
 - Dev and test use PGlite (Postgres in-process) through the same Drizzle schema, chosen
   by `DATABASE_URL=pglite://memory`. The app refuses `pglite://` when
   `VERCEL_ENV=production`.
+- Rendering model (CR-002, D-028): `cacheComponents` and `partialPrefetching` are on, as
+  create-next-app 16.5 sets them. Data fetching is dynamic by default: anything that
+  reads the database (`/funnel`, the `/case-study` metrics block) sits inside
+  `<Suspense>` with a fallback, so the static shell still prerenders. No route exports
+  `runtime` (Cache Components runs on the Node.js runtime and rejects that export).
 
 ## 2. Dependencies (approved by G2; nothing else without asking)
 
@@ -36,8 +41,12 @@ Runtime: `next@16.5.3`, `react@19`, `react-dom@19`, `zod@4`, `drizzle-orm@0.45`,
 
 Dev: `typescript` (the version create-next-app 16.5.3 installs), `@types/node`,
 `@types/react`, `@types/react-dom`, `eslint` + `eslint-config-next@16.5.3`,
-`tailwindcss@4` + `@tailwindcss/postcss@4`, `vitest@5`, `@electric-sql/pglite@0.6`,
-`drizzle-kit@0.31`, `@playwright/test@1.66`, `@axe-core/playwright@4` (M2).
+`tailwindcss@4` + `@tailwindcss/turbopack@4` (CR-002, D-027), `vitest@5`,
+`@electric-sql/pglite@0.6`, `drizzle-kit@0.31`, `@playwright/test@1.66`,
+`@axe-core/playwright@4` (M2).
+
+Dependency upgrades, including ones suggested by Next.js CLI output, are Stop-and-ask:
+versions change only with `APPROVED CHANGE` (D-029).
 
 Exact versions are pinned in `package-lock.json` by T-001.
 

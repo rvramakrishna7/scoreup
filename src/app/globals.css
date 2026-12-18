@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* Design tokens measured from sure.financial (PRD section 2, SPEC section 6). */
+@theme inline {
+  --color-bg: #100f0f;
+  --color-surface: #1a1918;
+  --color-lime: #e1ff8f;
+  --color-ink: #100f0f;
+  --color-green: #01875f;
+  --color-orange: #ff9500;
+  --color-muted: #a8a8a8;
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: #ffffff;
+  font-family: var(--font-sans);
+}
+
+/* Entrance used on load. Reduced motion turns every animation off (D-015). */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise-in {
+  animation: rise-in 600ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
