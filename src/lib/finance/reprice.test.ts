@@ -24,6 +24,21 @@ describe("repriceOffer (F3 nudge)", () => {
     expect(repriceOffer(752, 735, { ...ananya, currentRate: 7.3 })).toBeNull();
   });
 
+  it("into 800+ and across two bands", () => {
+    expect(repriceOffer(805, 760, { ...ananya, currentRate: 7.4 })?.possibleRate).toBe(7.15);
+    const rohit = { ...defaultAssumptions, loanAmount: 45_00_000, tenureYears: 18, currentRate: 8.6 };
+    const o = repriceOffer(752, 680, rohit)!;
+    expect(o.fromBand.id).toBe("650-699");
+    expect(o.toBand.id).toBe("750-799");
+    expect(o.possibleRate).toBe(7.4);
+  });
+
+  it("an own rate between the two band rates counts from the own rate", () => {
+    const o = repriceOffer(752, 735, { ...ananya, currentRate: 7.6 })!;
+    expect(o.currentRate).toBe(7.6);
+    expect(Math.round(o.saving.totalInterestDiff)).toBeLessThan(3_68_852);
+  });
+
   it("an empty own rate means the rate of the starting band", () => {
     expect(repriceOffer(752, 735, { ...ananya, currentRate: null })?.currentRate).toBe(7.9);
   });

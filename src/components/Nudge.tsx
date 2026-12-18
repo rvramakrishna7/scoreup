@@ -3,7 +3,19 @@ import { formatRupees } from "@/lib/finance/format";
 import type { RepriceOffer } from "@/lib/finance/reprice";
 
 // F3 entry: shown only after the score crosses into a better band. "Could", never a promise.
-export function Nudge({ offer, years }: { offer: RepriceOffer; years: number }) {
+// Every rupee number opens the assumptions that made it (F8).
+export function Nudge({
+  offer,
+  years,
+  reviewRequested,
+  onOpenAssumptions,
+}: {
+  offer: RepriceOffer;
+  years: number;
+  reviewRequested: boolean;
+  onOpenAssumptions: () => void;
+}) {
+  const link = "underline-offset-4 hover:underline";
   return (
     <section
       aria-labelledby="nudge-heading"
@@ -13,22 +25,42 @@ export function Nudge({ offer, years }: { offer: RepriceOffer; years: number }) 
         You moved up a band
       </h2>
       <p className="text-sm text-muted">Sure could help you save</p>
-      <p data-testid="nudge-saving" className="font-mono text-4xl font-bold text-lime">
+      <a
+        href="#assumptions"
+        onClick={onOpenAssumptions}
+        data-testid="nudge-saving"
+        className={`self-start font-mono text-4xl font-bold text-lime ${link}`}
+      >
         {formatRupees(offer.saving.totalInterestDiff)}
-      </p>
+      </a>
       <p className="text-sm text-muted">
-        less interest over {years} years · {formatRupees(offer.saving.emiDiff)} lower EMI every month, if
-        your bank reviews your rate
+        less interest over {years} years ·{" "}
+        <a href="#assumptions" onClick={onOpenAssumptions} data-testid="nudge-monthly" className={`font-mono text-white underline ${link}`}>
+          {formatRupees(offer.saving.emiDiff)}
+        </a>{" "}
+        lower EMI every month, if your bank reviews your rate
       </p>
       <p className="font-mono text-sm">
         {offer.currentRate}% → {offer.possibleRate}% <span className="text-xs text-muted">illustrative</span>
       </p>
-      <Link
-        href="/review/details"
-        className="mt-1 flex min-h-12 items-center justify-center rounded-full bg-lime px-5 text-sm font-extrabold text-ink hover:brightness-95"
-      >
-        Let Sure review my rate
-      </Link>
+      {reviewRequested ? (
+        <Link
+          href="/review/sent"
+          className="mt-1 flex min-h-12 items-center justify-center rounded-full border border-white/30 px-5 text-sm font-bold"
+        >
+          Review requested · see status
+        </Link>
+      ) : (
+        <Link
+          href="/review/details"
+          className="mt-1 flex min-h-12 items-center justify-center rounded-full bg-lime px-5 text-sm font-extrabold text-ink hover:brightness-95"
+        >
+          Let Sure review my rate
+        </Link>
+      )}
+      <a href="#assumptions" onClick={onOpenAssumptions} className={`self-start text-xs text-muted underline ${link}`}>
+        How we calculated this · Edit assumptions
+      </a>
     </section>
   );
 }

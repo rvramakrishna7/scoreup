@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { NeedPersona } from "@/components/NeedPersona";
 import { DemoStrip, StepShell } from "@/components/StepShell";
 import { validateAssumptions } from "@/config/assumptions";
@@ -20,6 +20,14 @@ export function ReviewDetailsView() {
   const setAssumptions = useAppStore((s) => s.setAssumptions);
   const requestReview = useAppStore((s) => s.requestReview);
   const [editing, setEditing] = useState(false);
+  const editButton = useRef<HTMLButtonElement>(null);
+  const wasEditing = useRef(false);
+
+  // After Save or Cancel, focus returns to "Edit details".
+  useEffect(() => {
+    if (wasEditing.current && !editing) editButton.current?.focus();
+    wasEditing.current = editing;
+  }, [editing]);
 
   if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
   if (!personaId) return <NeedPersona />;
@@ -37,7 +45,12 @@ export function ReviewDetailsView() {
           initial={{ loanAmount: assumptions.loanAmount, currentRate: rate, tenureYears: assumptions.tenureYears }}
           onSave={(patch) => {
             const r = validateAssumptions({ ...assumptions, ...patch });
-            if (!r.ok) return r.errors;
+            if (!r.ok) {
+              // The shared validator says "Your rate"; this screen calls it "Current rate".
+              return Object.fromEntries(
+                Object.entries(r.errors).map(([k, m]) => [k, m.replace(/^Your rate/, "Current rate").replace(/^Enter your rate/, "Enter the current rate")]),
+              );
+            }
             setAssumptions(r.value);
             setEditing(false);
             return null;
@@ -55,6 +68,7 @@ export function ReviewDetailsView() {
       )}
       {!editing && (
         <button
+          ref={editButton}
           type="button"
           onClick={() => setEditing(true)}
           className="self-start text-sm text-white underline underline-offset-4"
@@ -65,6 +79,7 @@ export function ReviewDetailsView() {
 
       <DemoStrip>Demo: mock details only. ScoreUp never asks for your phone number or PAN, and nothing is sent.</DemoStrip>
 
+      {editing && <p className="text-xs text-muted">Save or cancel your edits first.</p>}
       <button
         type="button"
         disabled={editing}
@@ -106,6 +121,16 @@ function EditLoan({
     tenureYears: String(initial.tenureYears),
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLInputElement>("input")?.focus();
+  }, []);
+
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLInputElement>("input[aria-invalid=true]")?.focus();
+  }, [errors]);
+
   const fields: { key: keyof LoanPatch; label: string; mode: "numeric" | "decimal" }[] = [
     { key: "loanAmount", label: "Outstanding (₹)", mode: "numeric" },
     { key: "currentRate", label: "Current rate (%)", mode: "decimal" },
@@ -113,6 +138,7 @@ function EditLoan({
   ];
   return (
     <form
+      ref={formRef}
       className="flex flex-col gap-4 rounded-2xl bg-surface p-5"
       onSubmit={(e) => {
         e.preventDefault();
@@ -172,7 +198,7 @@ function Field({
         className={`rounded-lg border bg-bg px-3 py-2 font-mono text-base outline-none focus-visible:ring-2 focus-visible:ring-white ${error ? "border-orange" : "border-white/15"}`}
       />
       {error && (
-        <p id={`${id}-error`} aria-live="polite" className="text-xs text-orange">
+        <p id={`${id}-error`} className="text-xs text-orange">
           {error}
         </p>
       )}

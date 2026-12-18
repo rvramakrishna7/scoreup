@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { NeedPersona } from "@/components/NeedPersona";
 import { DemoStrip, StepShell } from "@/components/StepShell";
 import { formatRupees } from "@/lib/finance/format";
@@ -18,6 +18,7 @@ export function ReviewSentView() {
   const reviewRequested = useAppStore((s) => s.reviewRequested);
   const assumptions = useAppStore((s) => s.assumptions);
   const [switchAsked, setSwitchAsked] = useState(false);
+  const statusRef = useRef<HTMLParagraphElement>(null);
 
   if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
   if (!personaId) return <NeedPersona />;
@@ -42,8 +43,8 @@ export function ReviewSentView() {
           ✓
         </span>
         <h1 className="text-3xl font-black tracking-tight">Request received</h1>
-        <p className="text-sm text-muted">
-          In the real app, Sure&apos;s team would contact you and talk to your bank for you.
+        <p data-testid="request-note" className="text-sm text-muted">
+          In the real app, Sure&apos;s team would contact you.
         </p>
       </section>
 
@@ -64,25 +65,40 @@ export function ReviewSentView() {
             <span className="text-sm text-muted">Bank said no?</span>
             <span className="text-lg font-bold">Sure can help you switch</span>
           </h2>
-          <p data-testid="switch-saving" className="font-mono text-3xl font-bold text-white">
+          <Link
+            href="/dashboard#assumptions"
+            data-testid="switch-saving"
+            className="self-start font-mono text-3xl font-bold text-white underline-offset-4 hover:underline"
+          >
             {formatRupees(offer.saving.totalInterestDiff)}
-          </p>
+          </Link>
           <p className="text-sm text-muted">
             possible saving at {offer.switchRate}% · illustrative · before switching fees
           </p>
-          {switchAsked ? (
-            <p role="status" className="rounded-xl border border-green/50 px-3 py-2.5 text-sm">
-              Noted. In the real app, Sure&apos;s team would compare lenders with you. Demo: nothing was sent.
-            </p>
-          ) : (
+          {/* Kept mounted so screen readers announce the text when it is filled in. */}
+          <p
+            ref={statusRef}
+            role="status"
+            tabIndex={-1}
+            className={switchAsked ? "rounded-xl border border-green/50 px-3 py-2.5 text-sm outline-none" : "sr-only"}
+          >
+            {switchAsked && "Noted. In the real app, Sure's team would compare lenders with you. Demo: nothing was sent."}
+          </p>
+          {!switchAsked && (
             <button
               type="button"
-              onClick={() => setSwitchAsked(true)}
+              onClick={() => {
+                setSwitchAsked(true);
+                requestAnimationFrame(() => statusRef.current?.focus());
+              }}
               className="flex min-h-12 items-center justify-center rounded-full border border-white/30 px-5 text-sm font-bold hover:border-white/60"
             >
               Explore a switch with Sure
             </button>
           )}
+          <Link href="/dashboard#assumptions" className="self-start text-xs text-muted underline underline-offset-4">
+            How we calculated this · Edit assumptions
+          </Link>
           <p className="text-xs text-muted">
             Switching has fees (processing, legal). Sure earns commissions from lending partners, but that does not
             change its recommendations.
