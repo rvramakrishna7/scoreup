@@ -125,3 +125,22 @@ export function validateAssumptions(input: unknown): ValidationResult {
   }
   return { ok: false, errors };
 }
+
+// Score simulation (SPEC section 7). Illustrative points per reporting cycle, shown to the
+// user as "simulation"; not a bureau model.
+export const SIMULATION_POINTS = {
+  allCardsAtTarget: 12,
+  utilisationReduced: 5,
+  paidOnTime: 5,
+  disputeResolved: 25,
+} as const;
+
+// Card utilisation target in whole percent: "common guidance", not a rule (PRD F4).
+// Compared in integer rupees (balance × 100 <= limit × pct) to avoid float edge cases.
+export const UTILISATION_TARGET_PCT = 30;
+
+// Streak milestones in months (PRD F4 says "for example 6 or 12"; D-032).
+export const STREAK_MILESTONES = [3, 6, 12, 24] as const;
+
+// Lenders report every fortnight (RBI/2024-25/60); the next update date is an estimate.
+export const REPORTING_INTERVAL_DAYS = 14;
