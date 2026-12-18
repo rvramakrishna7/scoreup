@@ -1,6 +1,6 @@
 # SPEC: ScoreUp (Demo for Sure)
 
-Version: 1.0 (plan lock after G2, 2026-12-18)
+Version: 1.1 (plan lock after G2, 2026-12-18; 1.1 adds WebKit, early Vercel previews, owner setup order: D-023 to D-026)
 Implements: docs/PRD.md v0.3
 Decisions: docs/DECISIONS.md
 Tasks: docs/TASKS.md
@@ -285,9 +285,10 @@ Today + 14 days (fortnightly reporting, RBI/2024-25/60), shown as "~<date>, esti
 |---|---|---|
 | Unit | Vitest | finance golden numbers; bands; simulate (each action, cap, band cross); streak (missed month, once per cycle); assumptions validation (empty, negative, rate > 20%, tenure > 30); store migration (bad or old data resets); event schemas; DECISIONS parser |
 | API | Vitest + PGlite | `/api/events`: 202, 400 unknown name, 400 bad props, 413 size, 429 per id and global; `/api/funnel`: ordered rule with a user who skips a step, a user who does steps out of order, mine filter, date range, sample never touches DB; `/api/health` up and down |
-| End to end | Playwright (Chromium) against `next build && next start` with PGlite | each flow in 2 or 3 steps: activation, review + switch, plan + simulate + alert, dispute + Sure help; funnel shows my own clicks |
-| Layout | Playwright | every route in `e2e/routes.ts` at 360, 375 (mobile emulation: `isMobile`, `hasTouch`) and 1440 px: `innerWidth` equals the viewport and `document.scrollWidth <= clientWidth`; on failure, print the elements past the right edge |
-| Reduced motion | Playwright | context with `reducedMotion: 'reduce'`: 50 ms after load the score shows its final value and `document.getAnimations()` has no running animation; with `'no-preference'`, the count-up is running |
+| End to end | Playwright, projects `chromium` and `webkit`, against `next build && next start` with PGlite | main flows (both engines): activation, review + switch, plan + simulate + alert, dispute + Sure help; funnel shows my own clicks |
+| Layout | Playwright, projects `chromium` and `webkit` | every route in `e2e/routes.ts` at 360, 375 (mobile emulation: `isMobile`, `hasTouch`) and 1440 px: `innerWidth` equals the viewport and `document.scrollWidth <= clientWidth`; on failure, print the elements past the right edge |
+| Reduced motion | Playwright, project `chromium` | context with `reducedMotion: 'reduce'`: 50 ms after load the score shows its final value and `document.getAnimations()` has no running animation; with `'no-preference'`, the count-up is running |
+| Real device (G3) | Owner, iPhone Safari | the G3 checklist on the preview URL; WebKit in CI is close to Safari but not the same |
 | Accessibility (M2) | `@axe-core/playwright` | every route, no serious or critical violations |
 | Performance (M2) | Lighthouse | mobile performance 90+, LCP < 2.5 s on the preview URL |
 
@@ -296,9 +297,12 @@ The layout and reduced-motion checks come from the script used on the mockup
 
 ## 11. CI (`.github/workflows/ci.yml`)
 
-On every pull request and every push to `main`: `npm ci` → `npm run lint` →
+On every pull request and every push to `main` and `release`: one job with id and name
+`ci` (this is the required status check name): `npm ci` → `npm run lint` →
 `npm run typecheck` (`tsc --noEmit`) → `npm test` (Vitest, unit + API) →
-`npm run build` → `npm run e2e` (Playwright, installs Chromium) → `npm audit --audit-level=high`.
+`npm run build` → `npx playwright install --with-deps chromium webkit` →
+`npm run e2e` (Chromium and WebKit projects) → `npm audit --audit-level=high`.
+Runs on `ubuntu-latest`, Node 24. Workflow permissions: `contents: read`.
 No secrets are needed in CI (PGlite).
 
 ## 12. Environments, release and rollback
@@ -306,11 +310,17 @@ No secrets are needed in CI (PGlite).
 | Environment | Branch | Database | Who triggers |
 |---|---|---|---|
 | Local | any | PGlite (`pglite://memory`) or a Neon dev branch | developer |
-| Preview | every branch and PR | Neon branch `preview` | Vercel, automatic |
+| Preview | every branch and PR (from T-001) | none until T-012, then Neon branch `preview` | Vercel, automatic |
 | Production | `release` only | Neon `main` branch | merge `main` → `release`, only after G4 |
 
+- Vercel is connected from T-001, so every PR gets a preview URL in a PR comment.
+- Until T-012, previews have no `DATABASE_URL`. Pages work; `/api/events` and
+  `/api/funnel` return `503` and the client ignores it. The app never falls back to
+  PGlite on Vercel (`VERCEL` is set).
 - Vercel production branch is set to `release`. Merging a PR into `main` never releases
   to production.
+- Rulesets (owner, section 14) on `main` and `release`: PR required (0 approvals),
+  no force push, no deletion, linear history, required check `ci`.
 - Merge mode B applies to task PRs into `main`. The `main` → `release` PR is merged only
   after the owner says `APPROVED DEPLOY`.
 - Migrations are additive in v1 (no drops, no renames). They run manually with
@@ -327,10 +337,21 @@ No secrets are needed in CI (PGlite).
 - Main journey check after release: landing → Ananya → simulate → review → sent →
   `/funnel` (mine) shows the clicks.
 
-## 14. Owner actions (cannot be done by the agent)
+## 14. Owner actions (cannot be done by the agent), in time order
 
-- Create the GitHub repository and turn on branch protection for `main` (required CI).
-- Create the Vercel project, set the production branch to `release`, function region
-  `sin1`.
-- Create the Neon project in `aws-ap-southeast-1` and add the env vars in Vercel.
-- Sign-ins and passwords stay with the owner.
+Sign-ins, passwords and tokens stay with the owner. The agent never pushes to `main`
+directly, so the first push of `main` is the owner's.
+
+| # | Action | Needed before |
+|---|---|---|
+| 1 | Create an empty public GitHub repository (no README, .gitignore or license) | T-001 starts |
+| 2 | Push the local `main` (plan lock commit) to it | T-001 starts |
+| 3 | Create the `release` branch from `main` on GitHub | T-001 starts (Vercel tracks it) |
+| 4 | Install GitHub CLI and run `gh auth login`, so the agent can open and merge PRs | T-001 starts |
+| 5 | Repo settings: squash merge only, auto-delete head branches, Actions workflow permissions read-only | T-001 starts |
+| 6 | Rulesets for `main` and `release`: require PR (0 approvals), block force pushes, restrict deletions, require linear history (no status check yet) | T-001 starts |
+| 7 | Vercel: import the repo (Hobby, Next.js preset, Vercel app on this repo only), production branch `release`, function region `sin1`, Node.js 24.x | T-001 starts |
+| 8 | Add the required status check `ci` to both rulesets (possible only after it has run once, on the T-001 PR) | T-001 merge |
+| 9 | Neon: project in `aws-ap-southeast-1`; add `DATABASE_URL` (app role) for Preview and Production in Vercel; keep `DATABASE_URL_MIGRATE` local only | T-012 starts |
+| 10 | Real iPhone Safari check of the preview (WebKit in CI is not real Safari) | G3 |
+| 11 | `APPROVED PREVIEW`, then `APPROVED DEPLOY` | G3, G4 |

@@ -5,9 +5,18 @@ with green CI and a clean review. Progress = 25 + 55 × (ticked / total), rounde
 
 Format: `- [ ] T-000 (feature) Title | Files: ... | Proof: test name`
 
+## Owner setup (full steps in docs/SPEC.md section 14)
+
+- [ ] O-1 to O-7: public GitHub repo, push `main`, `release` branch, GitHub CLI login, repo settings, rulesets, Vercel connected | Needed before T-001 starts
+- [ ] O-8: required status check `ci` on both rulesets | Needed before T-001 merges
+- [ ] O-9: Neon project and Vercel env vars | Needed before T-012 starts
+- [ ] O-10: real iPhone Safari check | Needed at G3
+
+Owner setup items are not tasks and do not count in the percentage.
+
 ## M1: all flows working, deployed (F2 and F3 first)
 
-- [ ] T-001 (guardrails) Scaffold Next.js 16.5.3 + TypeScript + Tailwind 4 (in a temp folder, merged in without replacing AGENTS.md or CLAUDE.md); scripts lint, typecheck, test, build, e2e; Vitest + Playwright setup; CI workflow; `.env.example`; security headers; `vercel.json` region `sin1`; brand config; layout test (360/375/1440, mobile emulation) and reduced-motion test harness over `e2e/routes.ts`, ported from the mockup check script | Files: package.json, next.config.ts, vercel.json, .github/workflows/ci.yml, .env.example, src/config/brand.ts, src/app/layout.tsx, src/app/page.tsx, e2e/routes.ts, e2e/layout.spec.ts, e2e/reduced-motion.spec.ts, vitest.config.ts, playwright.config.ts | Proof: CI green; e2e/layout.spec.ts passes on `/` at 360, 375, 1440; e2e/headers.spec.ts
+- [ ] T-001 (guardrails) Scaffold Next.js 16.5.3 + TypeScript + Tailwind 4 (in a temp folder, merged in without replacing AGENTS.md or CLAUDE.md); `.gitattributes` (LF line endings); Node 24 in `engines`; scripts lint, typecheck, test, build, e2e; Vitest + Playwright setup with projects `chromium` and `webkit`; CI workflow with one job `ci` (installs Chromium and WebKit); `.env.example`; security headers; `vercel.json` region `sin1`; brand config; layout test (360/375/1440, mobile emulation, both engines) and reduced-motion test harness (Chromium) over `e2e/routes.ts`, ported from the mockup check script | Files: package.json, .gitattributes, next.config.ts, vercel.json, .github/workflows/ci.yml, .env.example, src/config/brand.ts, src/app/layout.tsx, src/app/page.tsx, e2e/routes.ts, e2e/layout.spec.ts, e2e/reduced-motion.spec.ts, e2e/headers.spec.ts, vitest.config.ts, playwright.config.ts | Proof: CI job `ci` green; e2e/layout.spec.ts passes on `/` at 360, 375, 1440 in Chromium and WebKit; e2e/headers.spec.ts; Vercel preview URL builds for the PR
 - [ ] T-002 (F2) Finance math: EMI, savings, bands, assumptions defaults and validation | Files: src/lib/finance/*, src/lib/score/bands.ts, src/config/assumptions.ts | Proof: emi.test.ts (₹41,511, ₹39,216, ₹1,537, ₹3,68,852, ₹4,78,215), bands.test.ts, assumptions.test.ts
 - [ ] T-003 (F1, F8) App shell and landing: header with "Demo for Sure" chip, footer, bottom tab bar / top nav, persona picker, personas data, versioned Zustand store, first-load notice, `/privacy` | Files: src/components/{DemoChip,Footer,Nav}.tsx, src/app/page.tsx, src/app/privacy/page.tsx, src/lib/personas/*, src/lib/store/* | Proof: store.test.ts (bad data resets), e2e/landing.spec.ts, layout.spec.ts for `/` and `/privacy`
 - [ ] T-004 (F2) Dashboard: score card with count-up and band bar, rupee gap, assumptions sheet with live update and errors | Files: src/app/dashboard/page.tsx, src/components/{ScoreCard,BandBar,AssumptionsSheet}.tsx | Proof: e2e/dashboard.spec.ts, reduced-motion.spec.ts for `/dashboard`, layout.spec.ts
@@ -18,7 +27,7 @@ Format: `- [ ] T-000 (feature) Title | Files: ... | Proof: test name`
 - [ ] T-009 (F6) Client tracker (anon id, session id, batching, keepalive) wired into F1, F2, F3 | Files: src/lib/events/client.ts, pages from T-003, T-004, T-006 | Proof: client.test.ts, e2e/events.spec.ts (review flow stores `sure_review_requested`)
 - [ ] T-010 (F7) Ordered funnel query, `GET /api/funnel`, sample data | Files: src/lib/funnel/*, src/app/api/funnel/route.ts | Proof: funnel.query.test.ts (user who skips a step, out-of-order user, date range, mine), funnel.api.test.ts (sample never touches DB)
 - [ ] T-011 (F7) `/funnel` page: review flow first, flow picker, date range, "Only my session", "Sample data" toggle | Files: src/app/funnel/page.tsx, src/components/FunnelChart.tsx | Proof: e2e/funnel.spec.ts (my clicks appear with "Only my session"), layout.spec.ts
-- [ ] T-012 (release) Preview deploy: Vercel + Neon wired, migrations run, `/api/health` up from India, cold start measured | Files: docs/STATUS.md, README.md (deploy steps) | Proof: health check output on the preview URL in the PR; owner actions done (SPEC section 14)
+- [ ] T-012 (release) Neon wired to the Vercel previews (Vercel itself is connected since T-001): migrations run, `/api/health` up from India, cold start measured | Files: docs/STATUS.md, README.md (deploy and migration steps) | Proof: health check output on the preview URL in the PR; owner action O-9 done
 - [ ] T-013 (F4) Plan: actions list, utilisation meters with card spend edit and 30% "common guidance" target | Files: src/app/plan/page.tsx, src/components/UtilisationMeter.tsx | Proof: e2e/plan.spec.ts, utilisation.test.ts, layout.spec.ts
 - [ ] T-014 (F4) Due dates with .ics download | Files: src/lib/ics.ts, src/components/DueDates.tsx | Proof: ics.test.ts (valid VEVENT), e2e/plan.spec.ts download check
 - [ ] T-015 (F4) Monthly streak, next update estimate, "Simulate next update", Sure alert handoff | Files: src/components/{Streak,SimulateButton,AlertCard}.tsx | Proof: e2e/plan-simulate.spec.ts (alert fires and nudge appears after band cross)
