@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Montserrat } from "next/font/google";
+import Link from "next/link";
+import { DemoChip } from "@/components/DemoChip";
+import { Footer } from "@/components/Footer";
+import { Nav } from "@/components/Nav";
 import { brand } from "@/config/brand";
 import { HydrationMarker } from "./hydration-marker";
 import "./globals.css";
@@ -32,20 +36,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <HydrationMarker />
         <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <span className="text-xl font-black tracking-tight">
+          <Link href="/" className="text-xl font-black tracking-tight">
             Score<span className="text-lime">Up</span>
-          </span>
-          <span
-            data-testid="demo-chip"
-            className="rounded-full bg-lime px-3 py-1 text-xs font-bold whitespace-nowrap text-ink"
-          >
-            {brand.chip}
-          </span>
+          </Link>
+          <div className="flex items-center gap-6">
+            <Nav />
+            <DemoChip />
+          </div>
         </header>
         <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 sm:px-6">{children}</main>
-        <footer className="mx-auto w-full max-w-6xl px-4 py-6 text-center text-xs text-muted sm:px-6">
-          {brand.footer}
-        </footer>
+        <Footer />
       </body>
     </html>
   );

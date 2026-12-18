@@ -7,4 +7,5 @@ export type RouteEntry = {
   motionOnLoad: boolean;
 };
 
-export const routes: RouteEntry[] = [{ path: "/", motionOnLoad: true }];
+export const routes: RouteEntry[] = [{ path: "/", motionOnLoad: true },
+  { path: "/privacy", motionOnLoad: false }];
