@@ -125,3 +125,15 @@ export function validateAssumptions(input: unknown): ValidationResult {
   }
   return { ok: false, errors };
 }
+
+// Score simulation (SPEC section 7). Illustrative points per reporting cycle, shown to the
+// user as "simulation"; not a bureau model.
+export const SIMULATION_POINTS = {
+  allCardsAtTarget: 12,
+  utilisationReduced: 5,
+  paidOnTime: 5,
+  disputeResolved: 25,
+} as const;
+
+// Card utilisation target: "common guidance", not a rule (PRD F4).
+export const UTILISATION_TARGET = 0.3;
