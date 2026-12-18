@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatRupees } from "@/lib/finance/format";
 import { rupeeGap } from "@/lib/finance/gap";
 import { getPersona } from "@/lib/personas/personas";
@@ -10,6 +10,7 @@ import { AssumptionsSheet } from "./AssumptionsSheet";
 import { ScoreCard } from "./ScoreCard";
 
 const ASSUMPTIONS_HASH = "#assumptions";
+const hashIsAssumptions = () => typeof window !== "undefined" && window.location.hash === ASSUMPTIONS_HASH;
 
 export function DashboardView() {
   const hydrated = useHydrated();
@@ -17,17 +18,26 @@ export function DashboardView() {
   const score = useAppStore((s) => s.score);
   const assumptions = useAppStore((s) => s.assumptions);
   const setAssumptions = useAppStore((s) => s.setAssumptions);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  // The sheet is open while the address ends in #assumptions, so rupee links, the home
+  // page link, reload and Back all agree.
+  const [sheetOpen, setSheetOpen] = useState(hashIsAssumptions);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  // "#assumptions" in the address (from a rupee number or the home page) opens the sheet.
   useEffect(() => {
-    const sync = () => {
-      if (window.location.hash === ASSUMPTIONS_HASH) setSheetOpen(true);
-    };
-    sync();
+    const sync = () => setSheetOpen(hashIsAssumptions());
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
+
+  const openSheet = () => {
+    if (hashIsAssumptions()) setSheetOpen(true);
+    else window.location.hash = ASSUMPTIONS_HASH;
+  };
+  const closeSheet = () => {
+    if (hashIsAssumptions()) history.replaceState(null, "", window.location.pathname);
+    setSheetOpen(false);
+    toggleRef.current?.focus();
+  };
 
   if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
 
@@ -45,8 +55,8 @@ export function DashboardView() {
 
   const persona = getPersona(personaId);
   const gap = rupeeGap(score, assumptions);
-  const openSheet = () => setSheetOpen(true);
   const years = assumptions.tenureYears;
+  const linkClass = "font-mono text-white underline underline-offset-4";
 
   return (
     <div className="flex flex-col gap-6 py-6 md:py-10">
@@ -77,10 +87,18 @@ export function DashboardView() {
               </>
             )}
           </p>
+          {gap.aboveBandRate && (
+            <p data-testid="above-band" className="text-sm text-orange">
+              Your rate is above the {gap.bandRate}% we assume for your band. The difference is not
+              your score; it is the saving below that counts only the score.
+            </p>
+          )}
 
-          {gap.saving && gap.saving.totalInterestDiff > 0 ? (
+          {gap.saving ? (
             <div className="flex flex-col gap-1">
-              <p className="text-sm text-muted">Interest you could save over {years} years</p>
+              <p className="text-sm text-muted">
+                Interest a {gap.next!.min}+ score could save over {years} years
+              </p>
               <a
                 href={ASSUMPTIONS_HASH}
                 onClick={openSheet}
@@ -91,12 +109,7 @@ export function DashboardView() {
               </a>
               <p className="text-sm text-muted">
                 EMI lower by{" "}
-                <a
-                  href={ASSUMPTIONS_HASH}
-                  onClick={openSheet}
-                  data-testid="gap-monthly"
-                  className="font-mono text-white underline underline-offset-4"
-                >
+                <a href={ASSUMPTIONS_HASH} onClick={openSheet} data-testid="gap-monthly" className={linkClass}>
                   {formatRupees(gap.saving.emiDiff)}
                 </a>{" "}
                 a month
@@ -104,18 +117,24 @@ export function DashboardView() {
             </div>
           ) : gap.next ? (
             <p className="text-sm text-muted">At these rates the next band would not lower your rate.</p>
+          ) : gap.aboveBandRate ? (
+            <p className="text-sm text-muted">Your score is in the top band.</p>
           ) : (
             <p className="text-sm text-muted">Your score already gets the best band rate we assume.</p>
           )}
 
           <p className="text-xs text-muted">
-            Illustrative: standard EMI formula on {formatRupees(assumptions.loanAmount)} with {years} years
-            left, at our assumed band rates.{" "}
+            Illustrative: standard EMI formula on{" "}
+            <a href={ASSUMPTIONS_HASH} onClick={openSheet} data-testid="loan-amount" className={linkClass}>
+              {formatRupees(assumptions.loanAmount)}
+            </a>{" "}
+            with {years} years left, at our assumed band rates.{" "}
             <button
+              ref={toggleRef}
               type="button"
-              onClick={() => setSheetOpen((o) => !o)}
+              onClick={sheetOpen ? closeSheet : openSheet}
               aria-expanded={sheetOpen}
-              aria-controls="assumptions"
+              aria-controls={sheetOpen ? "assumptions" : undefined}
               className="text-white underline underline-offset-4"
             >
               {sheetOpen ? "Hide assumptions" : "See and change assumptions"}
@@ -125,15 +144,7 @@ export function DashboardView() {
       </div>
 
       {sheetOpen && (
-        <AssumptionsSheet
-          key={personaId}
-          value={assumptions}
-          onChange={setAssumptions}
-          onClose={() => {
-            setSheetOpen(false);
-            if (window.location.hash === ASSUMPTIONS_HASH) history.replaceState(null, "", window.location.pathname);
-          }}
-        />
+        <AssumptionsSheet key={personaId} value={assumptions} onChange={setAssumptions} onClose={closeSheet} />
       )}
     </div>
   );

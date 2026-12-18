@@ -27,6 +27,7 @@ for (const route of routes) {
         if (route.persona) await seedPersona(context, route.persona);
         const page = await context.newPage();
         await page.goto(route.path, { waitUntil: "load" });
+        if (route.ready) await expect(page.getByTestId(route.ready)).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
 
         const m = await page.evaluate(() => {

@@ -29,19 +29,67 @@ test.describe("dashboard", () => {
     await expect(page.getByText("Illustrative", { exact: false }).first()).toBeVisible();
   });
 
-  test("every rupee number opens the assumptions that made it", async ({ page }) => {
+  for (const id of ["gap-total", "gap-monthly", "loan-amount"]) {
+    test(`rupee number ${id} opens the assumptions that made it`, async ({ page }) => {
+      await seedPersona(page, "P2");
+      await page.goto("/dashboard");
+      const sheet = page.getByRole("region", { name: "Assumptions" });
+      await expect(page.getByTestId("score")).toBeVisible();
+      await expect(sheet).toBeHidden();
+      await page.getByTestId(id).click();
+      await expect(sheet).toBeVisible();
+      await expect(sheet.getByLabel("Loan amount (₹)")).toHaveValue("5000000");
+      await expect(sheet.getByText("Illustrative, edit to match your bank")).toBeVisible();
+      await expect(sheet.getByRole("link", { name: /score is only one part/i })).toHaveAttribute(
+        "href",
+        "https://www.sure.financial/blog/why-cibil-score-alone-doesnt-decide-your-home-loan-rate",
+      );
+    });
+  }
+
+  test("keyboard: opening moves focus into the sheet, Done returns it; Back closes the sheet", async ({ page }) => {
     await seedPersona(page, "P2");
     await page.goto("/dashboard");
+    const toggle = page.getByRole("button", { name: "See and change assumptions" });
+    await toggle.focus();
+    await page.keyboard.press("Enter");
     const sheet = page.getByRole("region", { name: "Assumptions" });
+    await expect(sheet.getByRole("heading", { name: "Assumptions" })).toBeFocused();
+    await sheet.getByRole("button", { name: "Done" }).press("Enter");
     await expect(sheet).toBeHidden();
+    await expect(page.getByRole("button", { name: "See and change assumptions" })).toBeFocused();
+    expect(new URL(page.url()).hash).toBe("");
+
     await page.getByTestId("gap-total").click();
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByLabel("Loan amount (₹)")).toHaveValue("5000000");
-    await expect(sheet.getByText("Illustrative, edit to match your bank")).toBeVisible();
-    await expect(sheet.getByRole("link", { name: /score is only one part/i })).toHaveAttribute(
-      "href",
-      "https://www.sure.financial/blog/why-cibil-score-alone-doesnt-decide-your-home-loan-rate",
-    );
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+  });
+
+  test("the rupees update within 100 ms of an edit", async ({ page }) => {
+    await seedPersona(page, "P2");
+    await page.goto("/dashboard#assumptions");
+    const input = page.getByRole("region", { name: "Assumptions" }).getByLabel("Rate for 750 to 799 (%)");
+    await expect(input).toBeVisible();
+    const ms = await input.evaluate((el: HTMLInputElement) => {
+      return new Promise<number>((resolve) => {
+        const target = document.querySelector("[data-testid=gap-total]")!;
+        const before = target.textContent;
+        const start = performance.now();
+        new MutationObserver((_m, obs) => {
+          if (target.textContent !== before) {
+            obs.disconnect();
+            resolve(performance.now() - start);
+          }
+        }).observe(target, { subtree: true, childList: true, characterData: true });
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+        setter.call(el, "7.25");
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    });
+    console.log(`update took ${ms.toFixed(1)} ms`);
+    expect(ms).toBeLessThan(100);
+    await expect(page.getByTestId("gap-total")).toHaveText("₹4,78,215");
   });
 
   test("editing an assumption updates the rupees without a reload", async ({ page }) => {
@@ -84,8 +132,20 @@ test.describe("dashboard", () => {
     const own = page.getByRole("region", { name: "Assumptions" }).getByLabel("Your rate (%)");
     await own.fill("8.1");
     await expect(page.getByTestId("current-rate")).toHaveText("8.1%");
+    // Only the score's part counts: band rate 7.9% → 7.4%.
+    await expect(page.getByTestId("above-band")).toContainText("7.9%");
+    await expect(page.getByTestId("gap-total")).toHaveText("₹3,68,852");
     await own.fill("");
     await expect(page.getByTestId("current-rate")).toHaveText("7.9%");
+    await expect(page.getByTestId("above-band")).toHaveCount(0);
+  });
+
+  test("an invalid field explains why other edits wait", async ({ page }) => {
+    await seedPersona(page, "P2");
+    await page.goto("/dashboard#assumptions");
+    const sheet = page.getByRole("region", { name: "Assumptions" });
+    await sheet.getByLabel("Years left").fill("abc");
+    await expect(sheet.getByRole("status")).toContainText("Fix the field marked in orange");
   });
 
   test("edits survive a reload", async ({ page }) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BAND_IDS, validateAssumptions, type Assumptions, type BandId } from "@/config/assumptions";
 import { BANDS } from "@/lib/score/bands";
 
@@ -45,6 +45,12 @@ export function AssumptionsSheet({
 }) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(value));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Move focus into the sheet when it opens, so keyboard and screen reader users land here.
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
 
   const update = (key: string, text: string) => {
     const next = { ...draft, [key]: text };
@@ -61,11 +67,13 @@ export function AssumptionsSheet({
   return (
     <section
       id="assumptions"
-      aria-label="Assumptions"
+      aria-labelledby="assumptions-heading"
       className="flex scroll-mt-4 flex-col gap-5 rounded-2xl border border-white/10 bg-surface p-5 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">Assumptions</h2>
+        <h2 id="assumptions-heading" ref={headingRef} tabIndex={-1} className="text-lg font-bold outline-none">
+          Assumptions
+        </h2>
         <button
           type="button"
           onClick={onClose}
@@ -74,6 +82,12 @@ export function AssumptionsSheet({
           Done
         </button>
       </div>
+
+      {Object.keys(errors).length > 0 && (
+        <p role="status" className="text-sm text-orange">
+          Fix the field marked in orange to update the numbers. Until then the last valid result stays.
+        </p>
+      )}
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="sr-only">Your loan</legend>
@@ -152,7 +166,7 @@ function Field({
         onChange={(e) => onInput(name, e.target.value)}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={describedBy}
-        className={`rounded-lg border bg-bg px-3 py-2 font-mono text-base outline-none focus-visible:border-white ${error ? "border-orange" : "border-white/15"}`}
+        className={`rounded-lg border bg-bg px-3 py-2 font-mono text-base outline-none focus-visible:border-white focus-visible:ring-2 focus-visible:ring-white ${error ? "border-orange" : "border-white/15"}`}
       />
       {hint && (
         <p id={`${id}-hint`} className="text-xs text-muted">
@@ -160,7 +174,7 @@ function Field({
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-xs text-orange">
+        <p id={`${id}-error`} aria-live="polite" className="text-xs text-orange">
           {error}
         </p>
       )}

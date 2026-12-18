@@ -8,10 +8,14 @@ export type RouteEntry = {
   motionOnLoad: boolean;
   /** Persona saved in the browser before the page loads, for pages that need one. */
   persona?: PersonaId;
+  /** Test id that must be visible before checks run, so a broken seed cannot pass on an empty state. */
+  ready?: string;
+  /** True if the page has a JS count-up ([data-count-to]) that must run without reduced motion. */
+  countUp?: boolean;
 };
 
 export const routes: RouteEntry[] = [
   { path: "/", motionOnLoad: true },
   { path: "/privacy", motionOnLoad: false },
-  { path: "/dashboard", motionOnLoad: true, persona: "P2" },
+  { path: "/dashboard", motionOnLoad: true, persona: "P2", ready: "score", countUp: true },
 ];

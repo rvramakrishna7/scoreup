@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pointsToNextBand, nextBand, SCORE_MIN } from "@/lib/score/bands";
 import { BandBar } from "./BandBar";
 
@@ -10,16 +10,21 @@ import { BandBar } from "./BandBar";
 export function ScoreCard({ score, label }: { score: number; label: string }) {
   const reduce = useReducedMotion();
   const [counted, setCounted] = useState(SCORE_MIN);
+  // Count from the last score shown (300 on first load), so a later score change counts on.
+  const from = useRef(SCORE_MIN);
   const shown = reduce ? score : counted;
 
   useEffect(() => {
     if (reduce) return;
-    const controls = animate(SCORE_MIN, score, {
+    const controls = animate(from.current, score, {
       duration: 0.8,
       ease: "easeOut",
       onUpdate: (v) => setCounted(Math.round(v)),
     });
-    return () => controls.stop();
+    return () => {
+      controls.stop();
+      from.current = score;
+    };
   }, [score, reduce]);
 
   const next = nextBand(score);
