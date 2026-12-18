@@ -1,12 +1,12 @@
-import { SIMULATION_POINTS, UTILISATION_TARGET } from "@/config/assumptions";
+import { REPORTING_INTERVAL_DAYS, SIMULATION_POINTS, UTILISATION_TARGET_PCT } from "@/config/assumptions";
 import { BANDS, SCORE_MAX, bandFor, type Band } from "./bands";
+
+/** One card in whole rupees: balance at the start of the cycle and after planned payments. */
+export type CycleCard = { limit: number; balanceBefore: number; balanceAfter: number };
 
 export type CycleInput = {
   score: number;
-  /** Per card, balance / limit at the start of the cycle (0 to 1+). */
-  utilisationBefore: number[];
-  /** Per card, the same cards after the user's planned payments. */
-  utilisationAfter: number[];
+  cards: CycleCard[];
   paidOnTime: boolean;
   disputeResolved: boolean;
 };
@@ -24,22 +24,35 @@ export type CycleResult = {
   crossedInto: Band | null;
 };
 
-const isRatio = (x: number) => Number.isFinite(x) && x >= 0;
+const wholeRupees = (x: number) => Number.isInteger(x) && x >= 0;
+
+/** Integer check, no floats: balance / limit <= target %. */
+export function atTarget(balance: number, limit: number): boolean {
+  return balance * 100 <= limit * UTILISATION_TARGET_PCT;
+}
 
 // One simulated reporting cycle (SPEC section 7). Illustrative and labelled "simulation".
+// Utilisation points need an action this cycle: overall utilisation (total balance over
+// total limit) must go down. Then +12 if every card ends at or below target, else +5.
+// Doing nothing earns nothing, even for cards already at target (D-032).
 export function simulateCycle(input: CycleInput): CycleResult {
-  const { score, utilisationBefore: ub, utilisationAfter: ua } = input;
-  if (ub.length !== ua.length) throw new RangeError("before and after must list the same cards");
-  if (![...ub, ...ua].every(isRatio)) throw new RangeError("utilisation must be a ratio >= 0");
+  const { score, cards } = input;
+  for (const c of cards) {
+    if (!wholeRupees(c.balanceBefore) || !wholeRupees(c.balanceAfter) || !wholeRupees(c.limit) || c.limit === 0) {
+      throw new RangeError("card limit and balances must be whole rupees, limit > 0");
+    }
+  }
+  bandFor(score); // validates the score
 
   const parts: CyclePart[] = [];
-  if (ua.length > 0) {
-    const total = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
-    if (ua.every((u) => u <= UTILISATION_TARGET)) {
-      parts.push({ id: "allCardsAtTarget", points: SIMULATION_POINTS.allCardsAtTarget });
-    } else if (total(ua) < total(ub)) {
-      parts.push({ id: "utilisationReduced", points: SIMULATION_POINTS.utilisationReduced });
-    }
+  const totalBefore = cards.reduce((s, c) => s + c.balanceBefore, 0);
+  const totalAfter = cards.reduce((s, c) => s + c.balanceAfter, 0);
+  if (cards.length > 0 && totalAfter < totalBefore) {
+    parts.push(
+      cards.every((c) => atTarget(c.balanceAfter, c.limit))
+        ? { id: "allCardsAtTarget", points: SIMULATION_POINTS.allCardsAtTarget }
+        : { id: "utilisationReduced", points: SIMULATION_POINTS.utilisationReduced },
+    );
   }
   if (input.paidOnTime) parts.push({ id: "paidOnTime", points: SIMULATION_POINTS.paidOnTime });
   if (input.disputeResolved) parts.push({ id: "disputeResolved", points: SIMULATION_POINTS.disputeResolved });
@@ -58,7 +71,14 @@ export function simulateCycle(input: CycleInput): CycleResult {
   };
 }
 
-/** Lenders report every fortnight (RBI/2024-25/60): the next update is an estimate, today + 14 days. */
-export function nextReportingDate(today: Date): Date {
-  return new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000);
+const IST = "Asia/Kolkata";
+
+/**
+ * Estimated next bureau update as a calendar date "YYYY-MM-DD" in India:
+ * today's date in IST plus the reporting interval. An estimate, never a promise.
+ */
+export function nextReportingDate(now: Date): string {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: IST, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  const [y, m, d] = today.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + REPORTING_INTERVAL_DAYS)).toISOString().slice(0, 10);
 }
