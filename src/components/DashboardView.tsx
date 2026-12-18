@@ -1,12 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatRupees } from "@/lib/finance/format";
 import { rupeeGap } from "@/lib/finance/gap";
+import { repriceOffer } from "@/lib/finance/reprice";
 import { getPersona } from "@/lib/personas/personas";
+import { crossedBand } from "@/lib/score/bands";
 import { useAppStore, useHydrated } from "@/lib/store/store";
 import { AssumptionsSheet } from "./AssumptionsSheet";
+import { NeedPersona } from "./NeedPersona";
+import { Nudge } from "./Nudge";
 import { ScoreCard } from "./ScoreCard";
 
 const ASSUMPTIONS_HASH = "#assumptions";
@@ -17,6 +20,7 @@ export function DashboardView() {
   const personaId = useAppStore((s) => s.personaId);
   const score = useAppStore((s) => s.score);
   const assumptions = useAppStore((s) => s.assumptions);
+  const reviewRequested = useAppStore((s) => s.reviewRequested);
   const setAssumptions = useAppStore((s) => s.setAssumptions);
   // The sheet is open while the address ends in #assumptions, so rupee links, the home
   // page link, reload and Back all agree.
@@ -41,20 +45,11 @@ export function DashboardView() {
 
   if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
 
-  if (!personaId) {
-    return (
-      <div className="flex flex-col items-start gap-4 py-16">
-        <h1 className="text-3xl font-black">No borrower picked yet</h1>
-        <p className="text-muted">Pick one of the three mock borrowers to see their score in rupees.</p>
-        <Link href="/" className="rounded-full bg-lime px-5 py-3 text-sm font-bold text-ink">
-          Pick a borrower
-        </Link>
-      </div>
-    );
-  }
+  if (!personaId) return <NeedPersona />;
 
   const persona = getPersona(personaId);
   const gap = rupeeGap(score, assumptions);
+  const offer = repriceOffer(score, persona.score, assumptions);
   const years = assumptions.tenureYears;
   const linkClass = "font-mono text-white underline underline-offset-4";
 
@@ -65,8 +60,10 @@ export function DashboardView() {
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">What your score is worth</h1>
       </header>
 
+      {/* Phone: score, then the nudge, then the gap. Laptop: score left, nudge right (SPEC section 6). */}
       <div className="grid gap-4 md:grid-cols-2">
-        <ScoreCard score={score} label="Mock score" />
+        <ScoreCard score={score} label={score === persona.score ? "Mock score" : "Simulated"} crossed={crossedBand(persona.score, score) !== null} />
+        {offer && <Nudge offer={offer} years={years} reviewRequested={reviewRequested} onOpenAssumptions={openSheet} />}
 
         <section aria-labelledby="gap-heading" className="flex flex-col gap-4 rounded-2xl bg-surface p-5 sm:p-6">
           <h2 id="gap-heading" className="text-sm font-semibold text-muted">
@@ -87,12 +84,17 @@ export function DashboardView() {
               </>
             )}
           </p>
-          {gap.aboveBandRate && (
-            <p data-testid="above-band" className="text-sm text-orange">
-              Your rate is above the {gap.bandRate}% we assume for your band. The difference is not
-              your score; it is the saving below that counts only the score.
-            </p>
-          )}
+          {gap.aboveBandRate &&
+            (offer ? (
+              <p data-testid="above-band" className="text-sm text-muted">
+                Your loan still pays {gap.currentRate}%. The Sure review card shows what a review could change.
+              </p>
+            ) : (
+              <p data-testid="above-band" className="text-sm text-orange">
+                Your rate is above the {gap.bandRate}% we assume for your band. The difference is not
+                your score; it is the saving below that counts only the score.
+              </p>
+            ))}
 
           {gap.saving ? (
             <div className="flex flex-col gap-1">
@@ -103,7 +105,7 @@ export function DashboardView() {
                 href={ASSUMPTIONS_HASH}
                 onClick={openSheet}
                 data-testid="gap-total"
-                className="self-start font-mono text-4xl font-bold text-lime underline-offset-4 hover:underline"
+                className={`self-start font-mono font-bold underline-offset-4 hover:underline ${offer ? "text-2xl text-white" : "text-4xl text-lime"}`}
               >
                 {formatRupees(gap.saving.totalInterestDiff)}
               </a>

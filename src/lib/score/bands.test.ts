@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultAssumptions } from "@/config/assumptions";
-import { BANDS, bandFor, nextBand, pointsToNextBand, rateForScore } from "./bands";
+import { BANDS, bandFor, crossedBand, nextBand, pointsToNextBand, rateForScore } from "./bands";
 
 describe("bands", () => {
   it("has five bands from 300 to 900 with no gaps", () => {
@@ -50,6 +50,12 @@ describe("bands", () => {
     expect(rateForScore(810, defaultAssumptions)).toBe(7.15);
     expect(rateForScore(660, defaultAssumptions)).toBe(8.6);
     expect(rateForScore(600, defaultAssumptions)).toBe(9.5);
+  });
+
+  it("detects a cross into a better band since the start score", () => {
+    expect(crossedBand(735, 752)?.id).toBe("750-799");
+    expect(crossedBand(735, 749)).toBeNull();
+    expect(crossedBand(752, 735)).toBeNull();
   });
 
   it("uses edited band rates", () => {

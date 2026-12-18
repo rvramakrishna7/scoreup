@@ -20,6 +20,7 @@ type Actions = {
   dismissNotice: () => void;
   /** Only call with values from validateAssumptions. */
   setAssumptions: (a: Assumptions) => void;
+  requestReview: () => void;
 };
 
 export type AppStore = StoredState & Actions;
@@ -59,6 +60,7 @@ export const useAppStore = create<AppStore>()(
       selectPersona: (id) => set(stateForPersona(dataOf(get()), id)),
       dismissNotice: () => set({ noticeSeen: true }),
       setAssumptions: (assumptions) => set({ assumptions }),
+      requestReview: () => set({ reviewRequested: true }),
     }),
     {
       name: STORAGE_KEY,
