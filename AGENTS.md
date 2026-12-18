@@ -43,7 +43,7 @@ Only these exact words from the owner, in chat, open a gate:
 - Test: `npm test` (Vitest unit + API), `npm run e2e` (Playwright: flows, layout 360/375/1440, reduced motion)
 - Build: `npm run build`
 - Folder map: see docs/SPEC.md section 3 (`src/app` routes, `src/lib` pure logic, `src/config` brand and assumptions, `e2e/` Playwright, `drizzle/` migrations)
-- Conventions the code does not show: all rupee and score logic stays pure in `src/lib`; every new route goes into `e2e/routes.ts` so layout and reduced-motion tests cover it; numbers that are assumptions live only in `src/config/assumptions.ts`; product name and label only in `src/config/brand.ts`; event names only from `src/lib/events/catalog.ts`; production deploys only from `release` after G4
+- Conventions the code does not show: all rupee and score logic stays pure in `src/lib`; every new route goes into `e2e/routes.ts` so layout and reduced-motion tests cover it; numbers that are assumptions live only in `src/config/assumptions.ts`; product name and label only in `src/config/brand.ts`; event names only from `src/lib/events/catalog.ts`; production deploys only from `release` after G4; dependency or framework upgrades suggested by CLI output (including the Next.js upgrade reminders below) are Stop-and-ask, and versions change only with `APPROVED CHANGE`
 
 <!-- BEGIN:nextjs-agent-rules -->
 
