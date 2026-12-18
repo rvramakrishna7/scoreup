@@ -2,13 +2,13 @@
 
 Chat language: Hinglish (LOCKED on 2026-12-18)
 Lane: New project, steps 1 to 12
-Current step: 9 Review and CI for T-006 (PR open)
-Progress: 36% on main (5 of 26 tasks); 38% when T-006 merges
+Current step: 9 Review and CI for T-007 (PR open)
+Progress: 38% on main (6 of 26 tasks); 40% when T-007 merges
 Gates: G1 2026-12-18 | G2 2026-12-18 | G3 - | G4 -
 Merge mode: B (agent merges task PRs into main when CI is green and the review is clean)
-Current task: T-006 Let Sure review
+Current task: T-007 Database schema and client
 Blocked: none
-Next: T-007 database schema. O-9 (Neon) before T-012
+Next: T-008 events API, rate limits, health. O-9 (Neon, steps in README "Database") before T-012
 
 ## Notes
 - Before G3: verify repo rate, band and switch rates, balance transfer fees, dispute rule, Neon restore window (T-021).
