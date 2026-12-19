@@ -11,11 +11,18 @@ export function Nudge({
   years,
   reviewRequested,
   onOpenAssumptions,
+  assumptionsHref = "#assumptions",
+  alertFiredInto = null,
 }: {
   offer: RepriceOffer;
   years: number;
   reviewRequested: boolean;
-  onOpenAssumptions: () => void;
+  /** Opens the assumptions sheet on this page; leave out to follow assumptionsHref. */
+  onOpenAssumptions?: () => void;
+  /** Where rupee links go: "#assumptions" on the dashboard, "/dashboard#assumptions" elsewhere. */
+  assumptionsHref?: string;
+  /** Band label when the Sure alert the user turned on has fired (PRD F4). */
+  alertFiredInto?: string | null;
 }) {
   const link = "underline-offset-4 hover:underline";
   return (
@@ -30,9 +37,14 @@ export function Nudge({
       <h2 id="nudge-heading" className="text-sm font-bold text-white">
         You moved up a band
       </h2>
+      {alertFiredInto && (
+        <p data-testid="nudge-alert" className="text-sm font-semibold text-lime">
+          Your Sure alert fired: you crossed into {alertFiredInto}.
+        </p>
+      )}
       <p className="text-sm text-muted">Sure could help you save</p>
       <a
-        href="#assumptions"
+        href={assumptionsHref}
         onClick={onOpenAssumptions}
         data-testid="nudge-saving"
         className={`self-start font-mono text-4xl font-bold text-lime ${link}`}
@@ -41,7 +53,7 @@ export function Nudge({
       </a>
       <p className="text-sm text-muted">
         less interest over {years} years ·{" "}
-        <a href="#assumptions" onClick={onOpenAssumptions} data-testid="nudge-monthly" className={`font-mono text-white underline ${link}`}>
+        <a href={assumptionsHref} onClick={onOpenAssumptions} data-testid="nudge-monthly" className={`font-mono text-white underline ${link}`}>
           {formatRupees(offer.saving.emiDiff)}
         </a>{" "}
         lower EMI every month, if your bank reviews your rate
@@ -65,7 +77,7 @@ export function Nudge({
           Let Sure review my rate
         </Link>
       )}
-      <a href="#assumptions" onClick={onOpenAssumptions} className={`self-start text-xs text-muted underline ${link}`}>
+      <a href={assumptionsHref} onClick={onOpenAssumptions} className={`self-start text-xs text-muted underline ${link}`}>
         How we calculated this · Edit assumptions
       </a>
     </section>
