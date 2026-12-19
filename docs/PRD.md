@@ -2,7 +2,7 @@
 
 Credit score coach for home loan borrowers.
 
-Version: 0.8 (G1 approved on v0.2; v0.3 to v0.8 apply CR-001, CR-004, CR-005, CR-006, CR-007 and CR-008, each approved with `APPROVED CHANGE`)
+Version: 0.9 (G1 approved on v0.2; v0.3 to v0.9 apply CR-001, CR-004, CR-005, CR-006, CR-007, CR-008 and CR-009, each approved with `APPROVED CHANGE`)
 Date: 2026-12-18
 Owner: the project owner (interview candidate)
 Final approver: the owner
@@ -351,8 +351,9 @@ M1, polished in M2.
   only the anonymous usage events above leave the browser. A session id for the tab is kept
   in sessionStorage.
 - A short notice on first load says anonymous usage events are collected for the demo
-  funnel, with a link to a privacy note. **[VERIFY]** whether India's DPDP Act 2023 needs
-  more for fully anonymous data; a lawyer should confirm for any real launch.
+  funnel, with a link to a privacy note. Known limit (CR-009): for this demo the notice
+  stays as it is; before any real launch a lawyer confirms compliance with India's DPDP
+  Act 2023.
 - Events older than 90 days can be deleted (manual for now).
 - Database credentials live only in Vercel environment variables. Never in the repo.
 
@@ -402,3 +403,4 @@ None.
 | 0.6 | 2026-12-19 | CR-006 (`APPROVED CHANGE`): Farhan (P3) starts at 728, so the dispute fix (+25 = 753) crosses into 750–799 and F5 ends with a rupee effect and the Sure review path |
 | 0.7 | 2026-12-19 | CR-007 (`APPROVED CHANGE`): F8, a rupee number needs no assumptions link when all its assumptions are written in the same line; the home page drops its "See and change the assumptions" link, so the first screen has no dead-end link |
 | 0.8 | 2026-12-19 | CR-008 (`APPROVED CHANGE`): every rate is the repo rate (6.00%, checked) plus an assumed spread; spreads 800+ 1.90, 750-799 2.15, 700-749 2.65, 650-699 3.35, below 650 4.25, partner lender 2.00; persona rates up 0.75; editing the repo rate moves every rate; switch shown as an assumed Sure partner lender rate with the spread difference; golden numbers recomputed |
+| 0.9 | 2026-12-19 | CR-009 (`APPROVED CHANGE`): the DPDP Act note in section 6 becomes a known limit, not [VERIFY]: the first-load notice stays; a lawyer confirms compliance before any real launch |
