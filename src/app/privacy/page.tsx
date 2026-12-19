@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = pageMetadata("/privacy");
 
 // PRD section 8 and F8.
 export default function PrivacyPage() {
