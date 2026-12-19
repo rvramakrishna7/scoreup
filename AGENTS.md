@@ -27,6 +27,18 @@ Only these exact words from the owner, in chat, open a gate:
 - Never guess silently. Write it down as an assumption or ask.
 - Never say something works unless you ran it. Show the command and its result.
 
+## Owner's OK and running processes (owner rules, 2026-12-19)
+- Decide implementation details inside the SPEC alone.
+- Anything that changes the owner's setup steps, secrets, production settings, or user-visible
+  copy or numbers: propose it under "Need from you" first. It may be non-blocking, but do not
+  apply it before the owner says yes.
+- Mark your own decisions in `docs/DECISIONS.md` as "agent, pending owner review", and list new
+  ones in your next update.
+- For visuals, the approved mockup (`docs/mockup.html`) wins over SPEC text.
+- Stop every process you start (servers, test databases, terminal tabs) before the step ends.
+  Never leave a server running while you wait for the owner. List anything still running in
+  each update, and show proof when you stop something.
+
 ## Never
 - Print, commit or paste secrets.
 - Delete, skip or weaken a test to make it pass.
