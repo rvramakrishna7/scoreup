@@ -19,6 +19,7 @@ export function PlanView() {
   const actionsDone = useAppStore((s) => s.actionsDone);
   const setCardSpend = useAppStore((s) => s.setCardSpend);
   const setActionDone = useAppStore((s) => s.setActionDone);
+  const cycle = useAppStore((s) => s.cycle);
 
   useTrackOnce("plan_viewed", hydrated && personaId !== null);
 
@@ -32,14 +33,19 @@ export function PlanView() {
   return (
     <div className="flex flex-col gap-8 py-6 md:py-10">
       <header className="flex max-w-2xl flex-col gap-2">
-        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{persona.name}&apos;s plan</h1>
+        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+          {persona.name}&apos;s plan
+        </h1>
         <p className="text-sm text-muted">
-          Up to three steps, the biggest estimated score effect first. Points are illustrative
-          estimates from the simulation, not a promise.
+          Up to three steps, the biggest estimated score effect first. Points
+          are illustrative estimates from the simulation, not a promise.
         </p>
       </header>
 
-      <section aria-labelledby="actions-heading" className="flex flex-col gap-3">
+      <section
+        aria-labelledby="actions-heading"
+        className="flex flex-col gap-3"
+      >
         <h2 id="actions-heading" className="text-lg font-bold">
           This month
         </h2>
@@ -47,8 +53,15 @@ export function PlanView() {
           {actions.map((a, i) => {
             const done = actionsDone.includes(a.id);
             return (
-              <li key={a.id} data-testid="plan-action" className="flex flex-col gap-3 rounded-2xl bg-surface p-4 sm:flex-row sm:items-center">
-                <span className="font-mono text-sm text-muted" aria-hidden="true">
+              <li
+                key={a.id}
+                data-testid="plan-action"
+                className="flex flex-col gap-3 rounded-2xl bg-surface p-4 sm:flex-row sm:items-center"
+              >
+                <span
+                  className="font-mono text-sm text-muted"
+                  aria-hidden="true"
+                >
                   {i + 1}
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -56,27 +69,33 @@ export function PlanView() {
                     {a.title}
                   </span>
                   <span className="text-sm text-muted">{a.reason}</span>
-                  <span data-testid="action-impact" className="text-xs text-muted">
-                    {a.points > 0 ? `Estimated +${a.points} points per update (simulation)` : "Helps you stay on time"}
+                  <span
+                    data-testid="action-impact"
+                    className="text-xs text-muted"
+                  >
+                    {a.impact}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  aria-pressed={done}
-                  onClick={() => {
-                    // action_completed goes once per action and cycle, not again after an undo.
-                    if (!done && !actionsDone.includes(a.id) && !sentActions.has(a.id)) {
-                      sentActions.add(a.id);
-                      track("action_completed", { actionId: a.id });
-                    }
-                    setActionDone(a.id, !done);
-                  }}
-                  className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${
-                    done ? "border border-white/30" : "bg-lime text-ink"
-                  }`}
-                >
-                  {done ? "Done. Undo" : "Mark as done"}
-                </button>
+                {a.markable && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      // action_completed goes once per persona, cycle and action in this page
+                      // session; after a reload an undo and a new mark can send it again.
+                      const key = `${personaId}:${cycle}:${a.id}`;
+                      if (!done && !sentActions.has(key)) {
+                        sentActions.add(key);
+                        track("action_completed", { actionId: a.id });
+                      }
+                      setActionDone(a.id, !done);
+                    }}
+                    className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${
+                      done ? "border border-white/30" : "bg-lime text-ink"
+                    }`}
+                  >
+                    {done ? "Done. Undo" : "Mark as done"}
+                  </button>
+                )}
               </li>
             );
           })}
@@ -88,12 +107,17 @@ export function PlanView() {
           Card use
         </h2>
         <p className="text-sm text-muted">
-          {UTILISATION_TARGET_PCT}% is common guidance, not a rule. Edit a spend if the mock number
-          is off; only credit card spend is tracked.
+          Mock card data. {UTILISATION_TARGET_PCT}% is common guidance, not a
+          rule. Edit a spend if the mock number is off; only credit card spend
+          is tracked.
         </p>
         <ul className="grid gap-3 md:grid-cols-2">
           {meters.map((c) => (
-            <UtilisationMeter key={`${c.id}:${c.spend}`} card={c} onSave={(amount) => setCardSpend(c.id, amount)} />
+            <UtilisationMeter
+              key={c.id}
+              card={c}
+              onSave={(amount) => setCardSpend(c.id, amount)}
+            />
           ))}
         </ul>
       </section>

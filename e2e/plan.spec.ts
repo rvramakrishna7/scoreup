@@ -24,8 +24,8 @@ test("P2: three actions ranked by impact, meters at 40% with the amount to pay",
     "Pay this month's dues on time",
     "Set due date reminders",
   ]);
-  await expect(page.getByTestId("action-impact").nth(0)).toContainText("+12 points");
-  await expect(page.getByTestId("action-impact").nth(1)).toContainText("+5 points");
+  await expect(page.getByTestId("action-impact").nth(0)).toHaveText("Estimated +12 points at the next update (simulation)");
+  await expect(page.getByTestId("action-impact").nth(1)).toHaveText("Estimated +5 points at the next update (simulation)");
 
   const a = meter(page, "Card A");
   await expect(a).toContainText("40% used"); // 1,20,000 of 3,00,000
@@ -38,9 +38,13 @@ test("editing card spends updates meters and actions, and survives a reload", as
   await seedPersona(page, "P2");
   await page.goto("/plan");
   const a = meter(page, "Card A");
-  await a.getByLabel("Current spend on Card A").fill("90,000");
-  await a.getByRole("button", { name: "Save" }).click();
+  const input = a.getByLabel("Current spend on Card A");
+  await input.fill("90,000");
+  await input.press("Enter"); // keyboard save; Safari does not focus buttons on click
   await expect(a).toContainText("30% used"); // 90,000 of 3,00,000
+  // Focus stays in the field: the meter is updated, not rebuilt.
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("90000");
   await expect(a).toContainText("At or under 30%");
   // Card B still needs 20,000.
   await expect(page.getByTestId("action-title").first()).toHaveText("Pay ₹20,000 towards your cards");
@@ -59,13 +63,39 @@ test("a bad spend shows an error and changes nothing", async ({ page }) => {
   await seedPersona(page, "P2");
   await page.goto("/plan");
   const a = meter(page, "Card A");
-  for (const bad of ["abc", "-5", "1.5"]) {
+  for (const bad of ["abc", "-5", "1.5", "1,2,3"]) {
     await a.getByLabel("Current spend on Card A").fill(bad);
+    // Typing clears the last error, so each Save below must show it again.
+    await expect(a.getByRole("alert")).toHaveCount(0);
     await a.getByRole("button", { name: "Save" }).click();
     await expect(a.getByRole("alert")).toHaveText("Enter whole rupees, for example 45000.");
   }
+  await a.getByLabel("Current spend on Card A").fill("100000001");
+  await a.getByRole("button", { name: "Save" }).click();
+  await expect(a.getByRole("alert")).toHaveText("Enter ₹10 crore or less.");
   await expect(a).toContainText("40% used");
   expect((await saved(page)).cardSpends).toEqual({});
+});
+
+test("P3: the report check comes first and is not marked done here", async ({ page }) => {
+  await seedPersona(page, "P3");
+  await page.goto("/plan");
+  const first = page.getByTestId("plan-action").first();
+  await expect(first.getByTestId("action-title")).toHaveText("Check your credit report for errors");
+  await expect(first.getByTestId("action-impact")).toHaveText("Estimated +25 points once the wrong loan is removed (simulation)");
+  await expect(first.getByRole("button")).toHaveCount(0);
+});
+
+test("marking paid on time raises the saved streak once, and undo takes it back", async ({ page }) => {
+  await seedPersona(page, "P2");
+  await page.goto("/plan");
+  const paid = page.getByTestId("plan-action").nth(1);
+  await paid.getByRole("button", { name: "Mark as done" }).click();
+  await paid.getByRole("button", { name: "Done. Undo" }).click();
+  await paid.getByRole("button", { name: "Mark as done" }).click();
+  const s = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).state, STORAGE_KEY);
+  expect(s.streakMonths).toBe(1); // +1 month, not +2
+  expect(s.actionsDone).toEqual(["paid-on-time"]);
 });
 
 test("marking an action done is saved and sends action_completed once", async ({ page }) => {

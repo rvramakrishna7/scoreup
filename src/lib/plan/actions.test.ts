@@ -39,6 +39,17 @@ describe("planActions (PRD F4: at most 3, ranked by estimated score impact)", ()
     expect(planActions(getPersona("P2"), { "p2-c1": 90_000 })[0].title).toBe("Pay ₹20,000 towards your cards");
   });
 
+  it("cuts to 3: report error and a card over target drop the reminder", () => {
+    const p = { ...getPersona("P3"), cards: [{ id: "x", name: "Card X", limit: 1_00_000, balance: 50_000, dueDay: 1 }] };
+    expect(ids(planActions(p, {}))).toEqual(["check-report", "reduce-utilisation", "paid-on-time"]);
+  });
+
+  it("the report check is done on its own page, so it cannot be marked done here", () => {
+    const [check] = planActions(getPersona("P3"), {});
+    expect(check.markable).toBe(false);
+    expect(planActions(getPersona("P2"), {}).every((x) => x.markable)).toBe(true);
+  });
+
   it("never shows more than 3 and every action has a one-line reason", () => {
     for (const id of ["P1", "P2", "P3"] as const) {
       const a = planActions(getPersona(id), {});

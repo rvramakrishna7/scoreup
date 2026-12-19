@@ -1,4 +1,4 @@
-import { UTILISATION_TARGET_PCT } from "@/config/assumptions";
+import { LIMITS, UTILISATION_TARGET_PCT } from "@/config/assumptions";
 import type { Persona } from "@/lib/personas/personas";
 
 // Card utilisation for the plan (PRD F4). Whole rupees only. The 30% target is common
@@ -34,25 +34,22 @@ export function cardMeters(persona: Persona, spends: Record<string, number>): Ca
   return persona.cards.map((c) => {
     const edited = Object.hasOwn(spends, c.id);
     const spend = edited ? spends[c.id] : c.balance;
-    return {
-      id: c.id,
-      name: c.name,
-      limit: c.limit,
-      spend,
-      pct: utilisationPct(spend, c.limit),
-      payToTarget: payToTarget(spend, c.limit),
-      edited,
-    };
+    const toPay = payToTarget(spend, c.limit);
+    // Over the target, round up: 30.4% shows as 31%, never "30% used" next to "Pay ₹400".
+    const pct = toPay > 0 ? Math.ceil((spend * 100) / c.limit) : utilisationPct(spend, c.limit);
+    return { id: c.id, name: c.name, limit: c.limit, spend, pct, payToTarget: toPay, edited };
   });
 }
 
-/** ₹10 crore: a typo guard far above any mock card limit. */
-export const MAX_SPEND = 10_00_00_000;
+export type SpendError = { error: "format" | "too-large" };
 
-/** Whole rupees from a text field ("1,20,000" is fine), or null if not valid. */
-export function parseSpend(text: string): number | null {
-  const t = text.trim().replaceAll(",", "");
-  if (!/^\d+$/.test(t)) return null;
-  const n = Number(t);
-  return n <= MAX_SPEND ? n : null;
+/** Plain digits, Indian grouping (1,20,000) or international grouping (120,000). */
+const SPEND_FORMAT = /^(\d+|\d{1,2}(,\d{2})*,\d{3}|\d{1,3}(,\d{3})+)$/;
+
+/** Whole rupees from a text field, or the reason it is not valid. */
+export function parseSpend(text: string): number | SpendError {
+  const t = text.trim();
+  if (!SPEND_FORMAT.test(t)) return { error: "format" };
+  const n = Number(t.replaceAll(",", ""));
+  return n <= LIMITS.maxCardSpend ? n : { error: "too-large" };
 }

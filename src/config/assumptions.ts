@@ -35,7 +35,8 @@ export const defaultAssumptions: Assumptions = {
 
 // maxRatePct and maxTenureYears come from PRD F2. maxLoanAmount (₹10 crore) is an
 // assumption: a sane ceiling for a home loan demo so the UI never shows absurd numbers.
-export const LIMITS = { maxRatePct: 20, maxTenureYears: 30, maxLoanAmount: 10_00_00_000 } as const;
+// maxCardSpend: a typo guard for the plan's card spend edit, far above any mock card limit.
+export const LIMITS = { maxRatePct: 20, maxTenureYears: 30, maxLoanAmount: 10_00_00_000, maxCardSpend: 10_00_00_000 } as const;
 
 const BAND_RATE_LABELS: Record<BandId, string> = {
   below650: "the rate for below 650",

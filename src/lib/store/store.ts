@@ -1,5 +1,6 @@
 "use client";
 
+import type { ACTION_IDS } from "@/lib/events/catalog";
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist, type PersistStorage } from "zustand/middleware";
@@ -24,7 +25,7 @@ type Actions = {
   setAssumptions: (a: Assumptions) => void;
   requestReview: () => void;
   setCardSpend: (cardId: string, amount: number) => void;
-  setActionDone: (actionId: string, done: boolean) => void;
+  setActionDone: (actionId: (typeof ACTION_IDS)[number], done: boolean) => void;
 };
 
 export type AppStore = StoredState & Actions;

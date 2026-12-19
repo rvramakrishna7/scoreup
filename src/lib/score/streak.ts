@@ -33,6 +33,12 @@ export function markPaidOnTime<S extends CycleState>(s: S): S {
   return { ...s, streakMonths: s.streakMonths + 1, actionsDone: [...s.actionsDone, PAID_ACTION_ID] };
 }
 
+/** Undoes this month's mark: -1 month. Only a mark from this month exists (advanceCycle clears it). */
+export function unmarkPaidOnTime<S extends CycleState>(s: S): S {
+  if (!s.actionsDone.includes(PAID_ACTION_ID)) return s;
+  return { ...s, streakMonths: s.streakMonths - 1, actionsDone: s.actionsDone.filter((a) => a !== PAID_ACTION_ID) };
+}
+
 /** Moves to the next simulated month: this month's actions are cleared. */
 export function advanceCycle<S extends CycleState>(s: S): S {
   return { ...s, cycle: s.cycle + 1, actionsDone: [] };

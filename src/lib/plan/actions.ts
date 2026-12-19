@@ -14,9 +14,15 @@ export type PlanAction = {
   title: string;
   /** One line: why this helps. */
   reason: string;
-  /** Estimated points per simulated update; 0 when it helps only indirectly. */
+  /** Estimated points (SPEC section 7); 0 when it helps only indirectly. Used for ranking. */
   points: number;
+  /** How the page states the estimate. */
+  impact: string;
+  /** False when the action is finished on another page (the report check). */
+  markable: boolean;
 };
+
+const nextUpdate = (n: number) => `Estimated +${n} points at the next update (simulation)`;
 
 export const MAX_ACTIONS = 3;
 
@@ -29,6 +35,8 @@ export function planActions(persona: Persona, spends: Record<string, number>): P
       title: "Check your credit report for errors",
       reason: "A loan that is not yours can hold your score down until the bureau corrects it.",
       points: SIMULATION_POINTS.disputeResolved,
+      impact: `Estimated +${SIMULATION_POINTS.disputeResolved} points once the wrong loan is removed (simulation)`,
+      markable: false,
     });
   }
 
@@ -39,6 +47,8 @@ export function planActions(persona: Persona, spends: Record<string, number>): P
       title: `Pay ${formatRupees(toPay)} towards your cards`,
       reason: `Brings each card to ${UTILISATION_TARGET_PCT}% of its limit or less. High card use is a common reason for a lower score.`,
       points: SIMULATION_POINTS.allCardsAtTarget,
+      impact: nextUpdate(SIMULATION_POINTS.allCardsAtTarget),
+      markable: true,
     });
   }
 
@@ -47,6 +57,8 @@ export function planActions(persona: Persona, spends: Record<string, number>): P
     title: "Pay this month's dues on time",
     reason: "Every on-time month adds to your payment history and your streak.",
     points: SIMULATION_POINTS.paidOnTime,
+    impact: nextUpdate(SIMULATION_POINTS.paidOnTime),
+    markable: true,
   });
 
   all.push({
@@ -54,6 +66,8 @@ export function planActions(persona: Persona, spends: Record<string, number>): P
     title: "Set due date reminders",
     reason: "A calendar reminder makes a missed due date less likely.",
     points: 0,
+    impact: "Helps you stay on time",
+    markable: true,
   });
 
   // Stable sort: equal points keep the order above.
