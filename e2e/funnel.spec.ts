@@ -54,7 +54,7 @@ test("review flow is first and the flow picker switches flows", async ({ page })
   await page.getByLabel("Flow").selectOption("activation");
   const labels = FUNNELS.find((f) => f.flow === "activation")!.steps.map((s) => s.label);
   await expect(page.getByTestId("step-label")).toHaveText(labels, { timeout: NET });
-  await expect(page.getByTestId("step-label").nth(1)).toHaveText("Picked a profile");
+  await expect(page.getByTestId("step-label").nth(1)).toHaveText("Picked a borrower"); // matches "Pick a borrower to try" on the home page
 });
 
 test("Sample data shows the banner and the fixed sample counts, and turns Only my session off", async ({ page }) => {
@@ -109,7 +109,7 @@ test("Only my session sends the anon id in the header, never in the URL", async 
 test("when the funnel API is down the page says so calmly", async ({ page }) => {
   await page.route("**/api/funnel**", (route) => route.fulfill({ status: 503, body: "{}" }));
   await page.goto("/funnel");
-  await expect(page.getByTestId("funnel-error")).toBeVisible({ timeout: NET });
+  await expect(page.getByTestId("funnel-error")).toHaveText("Funnel data is not available right now. Try again later.", { timeout: NET });
   await expect(page.getByLabel("Sample data")).toBeEnabled();
 });
 

@@ -6,7 +6,7 @@ import { EVENT_CATALOG, type EventName, type Flow } from "@/lib/events/catalog";
 /** Step labels shown on /funnel. Approved by the owner on 2026-12-19 (D-041). */
 export const STEP_LABELS: Partial<Record<EventName, string>> = {
   landing_viewed: "Opened ScoreUp",
-  persona_selected: "Picked a profile",
+  persona_selected: "Picked a borrower",
   calculator_viewed: "Saw the rupee gap",
   reprice_nudge_shown: "Saw the review nudge",
   sure_review_started: "Started a Sure review",
@@ -42,7 +42,7 @@ export function funnelFor(flow: Flow): FunnelDef {
   return FUNNELS.find((f) => f.flow === flow)!;
 }
 
-/** Flow names in the /funnel picker. Proposed in T-011: pending owner review (D-042). */
+/** Flow names in the /funnel picker. Approved by the owner on 2026-12-19 (D-042). */
 export const FLOW_NAMES: Record<Flow, string> = {
   review: "Sure review (key conversion)",
   activation: "First visit",

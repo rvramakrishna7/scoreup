@@ -1,7 +1,7 @@
 import type { FunnelStepCount } from "@/lib/funnel/query";
 
 // Steps as horizontal bars, width relative to step 1. Counts only, no ids (F7).
-// Copy proposed in T-011: pending owner review (D-042).
+// Copy approved by the owner on 2026-12-19 (D-042).
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
 

@@ -40,6 +40,10 @@ Only these exact words from the owner, in chat, open a gate:
 - Mark your own decisions in `docs/DECISIONS.md` as "agent, pending owner review", and list new
   ones in your next update.
 - For visuals, the approved mockup (`docs/mockup.html`) wins over SPEC text.
+- Copy that follows the approved mockup, the PRD and the existing tone is pre-approved
+  (owner, 2026-12-19): apply it and list it in the next update; the owner may veto it later.
+  Still ask first for new numbers or claims, privacy or honesty text, prices, and legal text.
+- E2E speed: run new or changed e2e tests 3 times; run the whole e2e suite once.
 - Stop every process you start (servers, test databases, terminal tabs) before the step ends.
   Never leave a server running while you wait for the owner. List anything still running in
   each update, and show proof when you stop something.

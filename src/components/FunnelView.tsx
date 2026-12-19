@@ -10,7 +10,7 @@ import { useAppStore, useHydrated } from "@/lib/store/store";
 import { FunnelChart } from "./FunnelChart";
 
 // F7. Reads GET /api/funnel from the browser, so the page never blocks on the database.
-// Copy proposed in T-011: pending owner review (D-042).
+// Copy approved by the owner on 2026-12-19 (D-042).
 
 const RANGES = [
   { days: 7, label: "Last 7 days" },
@@ -150,7 +150,7 @@ export function FunnelView() {
         )}
         {result.status === "error" && (
           <p data-testid="funnel-error" className="rounded-xl border border-white/20 px-4 py-3 text-sm text-muted">
-            Funnel data is not available right now. Try again later, or turn on Sample data.
+            Funnel data is not available right now. Try again later.
           </p>
         )}
         {empty && (

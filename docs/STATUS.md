@@ -2,13 +2,13 @@
 
 Chat language: Hinglish (LOCKED on 2026-12-18)
 Lane: New project, steps 1 to 12
-Current step: 9 Review and CI for T-011 (PR open, merge waits for the owner: D-042 page copy)
-Progress: 46% on main (10 of 26 tasks); 48% when T-011 merges
+Current step: waiting for O-9 (Neon) from the owner before T-012
+Progress: 48% (11 of 26 tasks)
 Gates: G1 2026-12-18 | G2 2026-12-18 | G3 - | G4 -
 Merge mode: B (agent merges task PRs into main when CI is green and the review is clean)
-Current task: T-011 Funnel page
-Blocked: T-011 merge waits for the owner's yes on the D-042 page copy
-Next: O-9 (Neon) from the owner before T-012
+Current task: none (T-012 next)
+Blocked: T-012 needs O-9 (Neon), owner doing it now
+Next: verify O-9, then T-012
 
 ## Notes
 - Before G3: verify repo rate, band and switch rates, balance transfer fees, dispute rule, Neon restore window (T-021).
