@@ -32,12 +32,13 @@ test.describe("landing", () => {
     await expect(page.getByRole("region", { name: "About usage data" })).toBeHidden();
   });
 
-  test("the home promise says what it assumes and links to the assumptions", async ({ page }) => {
+  test("the home promise states every assumption in its own lines, with no dead-end link (PRD F8 v0.7)", async ({ page }) => {
     await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("on a ₹50 lakh home loan");
     const line = page.getByTestId("promise-assumptions");
     await expect(line).toContainText("7.9% vs 7.4%");
     await expect(line).toContainText("20 years");
-    await expect(line.getByRole("link")).toHaveAttribute("href", "/dashboard#assumptions");
+    await expect(line.getByRole("link")).toHaveCount(0);
   });
 
   test("picking a persona saves it and navigates to /dashboard (dashboard content: T-004)", async ({ page }) => {
