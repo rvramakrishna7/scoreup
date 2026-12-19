@@ -15,4 +15,3 @@ Next: T-009 client tracker. O-9 (Neon) before T-012
 - Repo setting `delete_branch_on_merge` is off; the agent merges with `--delete-branch`.
 - Known until later tasks: /plan, /report, /funnel, /case-study links return 404.
 - Open question for the owner: SPEC section 6 says lime only for the primary button and key rupee number, but the approved mockup v3 also uses lime for the logo "Up", the chip, the active tab and the notice border. The code follows the mockup.
-- Note for the next PRD revision: PRD F6 says oversized payloads get HTTP 400; the approved SPEC section 5 and the code use 413. Fix through the change process.

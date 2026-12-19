@@ -2,7 +2,7 @@
 
 Credit score coach for home loan borrowers.
 
-Version: 0.3 (G1 approved on v0.2; v0.3 applies CR-001, approved with `APPROVED CHANGE`)
+Version: 0.4 (G1 approved on v0.2; v0.3 applies CR-001 and v0.4 applies CR-004, both approved with `APPROVED CHANGE`)
 Date: 2026-12-18
 Owner: the project owner (interview candidate)
 Final approver: the owner
@@ -232,7 +232,7 @@ Entry: the reprice nudge on the dashboard. Then 2 steps.
   API route with: event name, anonymous user id, session id, persona id, flow, step,
   timestamp, and safe properties (numbers and enums only, no free text).
 - Given an event, when the API receives it, then it validates the schema, rejects unknown
-  event names and oversized payloads with HTTP 400, and stores valid events in Postgres.
+  event names with HTTP 400 and oversized payloads with HTTP 413, and stores valid events in Postgres.
 - Rate limit: a per anonymous id limit and a global daily cap. Given either is passed,
   when an event arrives, then the API returns HTTP 429 and stores nothing extra.
   A Vercel firewall rule is added only if the free plan supports it at no cost.
@@ -380,3 +380,4 @@ None.
 | 0.1 | 2026-12-18 | First draft |
 | 0.2 | 2026-12-18 | Name set to ScoreUp. Q1, Q2, Q4, Q5 decided. Fortnightly reporting and 30% utilisation guidance verified by the owner. Repo rate, band rates and dispute rule stay [VERIFY] until G3. Streak changed to monthly on-time payments. "Simulate next update" added to F4. Added F9 case study page and F10 share preview |
 | 0.3 | 2026-12-18 | CR-001 (`APPROVED CHANGE`): label "Demo for Sure" (footer and OG: "Demo for Sure · not an official Sure product"). Every main flow ends in a Sure action; DIY paths removed. F3 rewritten as "Let Sure review your rate" with a balance transfer option. Sure handoffs added to F4 (alert) and F5 (dispute help). Key conversion is `sure_review_requested`. Funnel order rule and "Sample data" toggle added to F7. Basic motion moved into M1. Region A (both Singapore) and Neon decided |
+| 0.4 | 2026-12-19 | CR-004 (`APPROVED CHANGE`): F6 returns HTTP 413 (not 400) for an oversized body, matching SPEC section 5 and the code |

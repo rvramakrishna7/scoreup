@@ -1,7 +1,7 @@
 # SPEC: ScoreUp (Demo for Sure)
 
 Version: 1.3 (plan lock after G2, 2026-12-18; 1.1 adds WebKit, early Vercel previews, owner setup order: D-023 to D-026; 1.2 applies CR-002: D-027 to D-029; 1.3 applies CR-003: D-034, D-035)
-Implements: docs/PRD.md v0.3
+Implements: docs/PRD.md v0.4
 Decisions: docs/DECISIONS.md
 Tasks: docs/TASKS.md
 
