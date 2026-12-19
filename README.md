@@ -43,21 +43,41 @@ See [.env.example](.env.example). Values live only in Vercel and a local `.env.l
 
 ### Neon setup (owner, O-9)
 
-1. Create the Neon project in `aws-ap-southeast-1`. Its default branch `main` is production.
-2. On your machine, put the owner connection string for `main` in `.env.local` as
+1. Create the Neon project in `aws-ap-southeast-1`. Its default branch is the production
+   branch; in this project it is named `production` (older Neon projects call it `main`).
+2. On your machine, put the owner connection string for `production` in `.env.local` as
    `DATABASE_URL_MIGRATE=...` (never committed), then run `npm run db:migrate`.
    This creates the tables and the app role `scoreup_app` without a login. All pending
    migrations run in one transaction; if it fails, nothing is changed and you can run it again.
-3. Give the app role a login with `psql`, connected as the owner role to `main`:
-   `ALTER ROLE scoreup_app LOGIN;` then `\password scoreup_app` and enter a long generated
-   password. `psql` sends it hashed, so it is not saved as plain text in any query history.
-   Do not run `ALTER ROLE ... PASSWORD '...'` in the Neon SQL editor.
-   See "psql on Windows" below for installing and connecting.
-4. Create the Neon branch `preview` from `main`. It copies the tables and the role.
+3. Give the app role a login and password with `psql`, connected as the owner role to
+   `production` (see "psql on Windows" below). Tested by the owner on Neon, 2026-12-19:
+   ```
+   ALTER ROLE scoreup_app LOGIN;
+   \prompt 'pw: ' pw
+   ALTER ROLE scoreup_app WITH PASSWORD :'pw';
+   \unset pw
+   ```
+   Use a long generated password that is only for this app. Where it does and does not go:
+   - Not in the command line, your shell history or psql history (only `:'pw'` is).
+   - `\prompt` shows the password on screen while you type or paste it, so do this with
+     no screen sharing or recording, and clear the terminal afterwards.
+   - `ALTER ROLE ... PASSWORD` sends it to the server as plain SQL text, so it can appear
+     in server-side statement logs. Neon's logging was not checked. If logs are ever
+     exposed, rotate the password.
+   - Do not type it into the Neon SQL editor.
+   - The earlier version of this step used `\password scoreup_app`. It was never tested on
+     Neon, and it fails there: Neon only accepts plain-text passwords, and `\password` sends
+     a hashed one.
+   - The Neon Console cannot reset the password of a role created without one (as
+     `scoreup_app` is, by the migration), so use `psql` as above.
+4. After step 3, create the Neon branch `preview` from `production`. It copies the tables,
+   the role and its password, so Preview and Production share the `scoreup_app` password
+   until it is changed on `preview` (open question for the owner, T-012).
 5. In Vercel, set `DATABASE_URL` to the `scoreup_app` connection string (`sslmode=require`):
-   for **Preview**, the `preview` branch host; for **Production**, the `main` branch host.
+   for **Preview**, the `preview` branch host; for **Production**, the `production` branch host.
+   Mark it Sensitive.
    Previews must never write to the production branch.
-6. Later migrations: run `npm run db:migrate` against `preview` first, then `main`, before
+6. Later migrations: run `npm run db:migrate` against `preview` first, then `production`, before
    the release merge.
 
 The app role can only read and insert events and manage rate counters (D-033).
@@ -70,12 +90,31 @@ The app role can only read and insert events and manage rate counters (D-033).
    In the installer, only "Command Line Tools" is needed; untick the server and the rest.
 3. Put it on the PATH for the current window only:
    `$env:Path += ';C:\Program Files\PostgreSQL\18\bin'`
-4. Connect to Neon `main` as the owner role without putting the password in the command
+4. Connect to Neon `production` as the owner role without putting the password in the command
    (it would be saved in your PowerShell history). Use the host, database and user from
    the Neon connection details; `psql` then asks for the password:
-   `psql "host=<main host> dbname=<database> user=<owner role> sslmode=require"`
-5. Run `ALTER ROLE scoreup_app LOGIN;`, then `\password scoreup_app` (type the new
-   password twice), then `\q`.
+   `psql "host=<production host> dbname=<database> user=<owner role> sslmode=require"`
+5. Run the four lines of step 3 in "Neon setup" (not `\password`, which fails on Neon),
+   then `\q`.
+
+### Check a preview (manual)
+
+Previews are behind Vercel Authentication, so open them in your own browser while signed in
+to Vercel (`curl` gets a 302 to the Vercel login).
+
+1. Open `https://scoreup-git-<branch>-rvramakrishna7s-projects.vercel.app/api/health` after
+   the preview has been idle for a few minutes. Expect `{"ok":true,"db":"up","ms":...}`.
+   The first call includes the Neon and function cold start.
+2. Refresh right away. `ms` is now the warm database round trip.
+3. `/funnel` should show real counts (not the error note) and "Only my session" your clicks.
+   This proves the app role can insert and read events, which `select 1` does not.
+
+Measured on the T-012 preview (owner, 2026-12-19, one sample each; Vercel `sin1`, Neon
+`aws-ap-southeast-1`): cold `ms` 1511, warm `ms` 87. `ms` is the `select 1` round trip measured inside the
+function, so a cold page load also adds the function start.
+
+Automated checks on protected previews would need a Vercel "Protection Bypass for
+Automation" token kept as a GitHub secret. Not set up; it needs the owner's yes first.
 
 ## Branches and releases
 

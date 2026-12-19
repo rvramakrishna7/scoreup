@@ -9,7 +9,7 @@ Format: `- [ ] T-000 (feature) Title | Files: ... | Proof: test name`
 
 - [ ] O-1 to O-7: public GitHub repo, push `main`, `release` branch, GitHub CLI login, repo settings, rulesets, Vercel connected | Needed before T-001 starts
 - [ ] O-8: required status check `ci` on both rulesets | Needed before T-001 merges
-- [ ] O-9: Neon project and Vercel env vars | Needed before T-012 starts
+- [x] O-9: Neon project and Vercel env vars | Needed before T-012 starts
 - [ ] O-10: real iPhone Safari check | Needed at G3
 
 Owner setup items are not tasks and do not count in the percentage.
@@ -27,7 +27,7 @@ Owner setup items are not tasks and do not count in the percentage.
 - [x] T-009 (F6) Client tracker (anon id, session id, batching, keepalive) wired into F1, F2, F3 | Files: src/lib/events/{client,track}.ts, src/lib/db/client.ts, playwright.config.ts, pages from T-003, T-004, T-006 | Proof: client.test.ts, e2e/events.spec.ts (review flow stores `sure_review_requested`)
 - [x] T-010 (F7) Ordered funnel query, `GET /api/funnel`, sample data | Files: src/lib/funnel/*, src/app/api/funnel/route.ts | Proof: funnel.query.test.ts (user who skips a step, out-of-order user, date range, mine), funnel.api.test.ts (sample never touches DB)
 - [x] T-011 (F7) `/funnel` page: review flow first, flow picker, date range, "Only my session", "Sample data" toggle | Files: src/app/funnel/page.tsx, src/components/FunnelChart.tsx, src/components/FunnelView.tsx, src/lib/funnel/definitions.ts (FLOW_NAMES), src/lib/funnel/dates.ts, e2e/routes.ts | Proof: e2e/funnel.spec.ts (my clicks appear with "Only my session"), layout.spec.ts
-- [ ] T-012 (release) Neon wired to the Vercel previews (Vercel itself is connected since T-001): migrations run, `/api/health` up from India, cold start measured | Files: docs/STATUS.md, README.md (deploy and migration steps) | Proof: health check output on the preview URL in the PR; owner action O-9 done
+- [x] T-012 (release) Neon wired to the Vercel previews (Vercel itself is connected since T-001): migrations run, `/api/health` up from India, cold start measured | Files: docs/STATUS.md, README.md (deploy and migration steps) | Proof: health check output on the preview URL in the PR; owner action O-9 done
 - [ ] T-013 (F4) Plan: actions list, utilisation meters with card spend edit and 30% "common guidance" target | Files: src/app/plan/page.tsx, src/components/UtilisationMeter.tsx | Proof: e2e/plan.spec.ts, utilisation.test.ts, layout.spec.ts
 - [ ] T-014 (F4) Due dates with .ics download | Files: src/lib/ics.ts, src/components/DueDates.tsx | Proof: ics.test.ts (valid VEVENT), e2e/plan.spec.ts download check
 - [ ] T-015 (F4) Monthly streak, next update estimate, "Simulate next update", Sure alert handoff | Files: src/components/{Streak,SimulateButton,AlertCard}.tsx | Proof: e2e/plan-simulate.spec.ts (alert fires and nudge appears after band cross)

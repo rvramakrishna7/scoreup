@@ -2,13 +2,13 @@
 
 Chat language: Hinglish (LOCKED on 2026-12-18)
 Lane: New project, steps 1 to 12
-Current step: waiting for O-9 (Neon) from the owner before T-012
-Progress: 48% (11 of 26 tasks)
+Current step: 9 Review and CI for T-012
+Progress: 48% on main (11 of 26 tasks); 50% when T-012 merges
 Gates: G1 2026-12-18 | G2 2026-12-18 | G3 - | G4 -
 Merge mode: B (agent merges task PRs into main when CI is green and the review is clean)
-Current task: none (T-012 next)
-Blocked: T-012 needs O-9 (Neon), owner doing it now
-Next: verify O-9, then T-012
+Current task: T-012 Neon wired to previews (O-9 done 2026-12-19; preview health cold 1511 ms, warm 87 ms)
+Blocked: none
+Next: T-013 Plan actions list
 
 ## Notes
 - Before G3: verify repo rate, band and switch rates, balance transfer fees, dispute rule, Neon restore window (T-021).
