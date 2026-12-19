@@ -41,3 +41,13 @@ export const FUNNELS: FunnelDef[] = FLOW_ORDER.map((flow) => ({
 export function funnelFor(flow: Flow): FunnelDef {
   return FUNNELS.find((f) => f.flow === flow)!;
 }
+
+/** Flow names in the /funnel picker. Proposed in T-011: pending owner review (D-042). */
+export const FLOW_NAMES: Record<Flow, string> = {
+  review: "Sure review (key conversion)",
+  activation: "First visit",
+  switch: "Switch offer",
+  plan: "Action plan",
+  alert: "Band alert",
+  dispute: "Report check and dispute help",
+};
