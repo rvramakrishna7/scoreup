@@ -91,6 +91,24 @@ The app role can only read and insert events and manage rate counters (D-033).
 5. Run the four lines of step 3 in "Neon setup" (not `\password`, which fails on Neon),
    then `\q`.
 
+### Check a preview (manual)
+
+Previews are behind Vercel Authentication, so open them in your own browser while signed in
+to Vercel (`curl` gets a 302 to the Vercel login).
+
+1. Open `https://scoreup-git-<branch>-rvramakrishna7s-projects.vercel.app/api/health` after
+   the preview has been idle for a few minutes. Expect `{"ok":true,"db":"up","ms":...}`.
+   The first call includes the Neon and function cold start.
+2. Refresh right away. `ms` is now the warm database round trip.
+3. `/funnel` should show real counts (not the error note) and "Only my session" your clicks.
+
+Measured on the T-012 preview (owner, 2026-12-19; Vercel `sin1`, Neon `aws-ap-southeast-1`):
+cold `ms` 1511, warm `ms` 87. `ms` is the `select 1` round trip measured inside the
+function, so a cold page load also adds the function start.
+
+Automated checks on protected previews would need a Vercel "Protection Bypass for
+Automation" token kept as a GitHub secret. Not set up; it needs the owner's yes first.
+
 ## Branches and releases
 
 - Work happens in task branches with a pull request into `main`. CI (`ci`) must pass.
