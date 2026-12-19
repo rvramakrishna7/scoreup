@@ -49,6 +49,7 @@ Owner setup items are not tasks and do not count in the percentage.
 ## M3: extras (only after the owner approves each one)
 
 None yet. Candidates from step 4: spread check, nudge copy A/B test, enquiry guard, share card, PostHog adapter, FD secured card tip.
+Candidate from the owner (2026-12-19): on `/funnel`, show a summary of all flows, or open the first flow that has data, so a first-time viewer does not see only zeros. Not built.
 
 ## Bugs and small changes
 
