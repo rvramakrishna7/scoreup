@@ -35,7 +35,7 @@ export function ReportView() {
     <StepShell step={1} of={3}>
       <p className="text-sm text-muted">Check my report</p>
       <h1 className="text-3xl font-black tracking-tight">Your mock credit report</h1>
-      <p className="text-sm text-muted">Mock report items. ScoreUp never pulls a real report and does not file anything with a bureau.</p>
+      <p id="report-mock-note" className="text-sm text-muted">Mock report items. ScoreUp never pulls a real report and does not file anything with a bureau.</p>
       {!anyFlagged && (
         <div className="flex flex-col items-start gap-3 rounded-2xl border border-green/60 p-4">
           <p className="font-semibold">No issues found in this mock report.</p>
@@ -44,7 +44,7 @@ export function ReportView() {
           </Link>
         </div>
       )}
-      <div data-testid="report-items" className="flex flex-col gap-5">
+      <div data-testid="report-items" data-mock-data="report-mock-note" className="flex flex-col gap-5">
         {SECTIONS.map((sec) => (
           <section key={sec.id} aria-labelledby={`sec-${sec.id}`} className="flex flex-col gap-2">
             <h2 id={`sec-${sec.id}`} className="text-sm font-bold tracking-wide text-muted uppercase">

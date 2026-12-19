@@ -78,11 +78,18 @@ export function PlanView() {
 
       <section
         aria-labelledby="actions-heading"
+        data-mock-data="actions-mock-note"
         className="flex flex-col gap-3"
       >
-        <h2 id="actions-heading" className="text-lg font-bold">
-          This month
-        </h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="actions-heading" className="text-lg font-bold">
+            This month
+          </h2>
+          {/* F8 (COPY.md C-702): the card amounts in these steps are mock data. */}
+          <span id="actions-mock-note" className="rounded-full border border-white/15 px-2 py-0.5 text-xs text-muted">
+            Mock data
+          </span>
+        </div>
         <ol data-testid="plan-actions" className="flex flex-col gap-3">
           {actions.map((a, i) => {
             const done = actionsDone.includes(a.id);
@@ -150,11 +157,11 @@ export function PlanView() {
         <AlertCard points={alert.points} threshold={alert.threshold} band={alert.band} enabled={alertEnabled} onEnable={enableAlert} />
       )}
 
-      <section aria-labelledby="cards-heading" className="flex flex-col gap-3">
+      <section aria-labelledby="cards-heading" data-mock-data="cards-mock-note" className="flex flex-col gap-3">
         <h2 id="cards-heading" className="text-lg font-bold">
           Card use
         </h2>
-        <p className="text-sm text-muted">
+        <p id="cards-mock-note" className="text-sm text-muted">
           Mock card data. {UTILISATION_TARGET_PCT}% is common guidance, not a
           rule. Edit a spend if the mock number is off; only credit card spend
           is tracked.

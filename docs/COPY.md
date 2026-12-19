@@ -161,7 +161,7 @@ Uses existing text only: "Simulated", "Estimate", "How we calculated this",
 | ID | Text | Kind | Source |
 |---|---|---|---|
 | C-701 | Estimate | honesty | PRD F8 (label on every estimated value without one today) |
-| C-702 | Mock data | honesty | brand.footer, PRD F8 |
+| C-702 | Mock data | honesty | brand.footer, PRD F8; used as a label on the plan steps (T-020) |
 
 ## T-021 Sources
 

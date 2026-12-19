@@ -2,13 +2,13 @@
 
 Chat language: Hinglish (LOCKED on 2026-12-18)
 Lane: New project, steps 1 to 12
-Current step: 9 Review and CI for T-019; next T-020
-Progress: 63% on main (18 of 26 tasks); 65% when T-019 merges
+Current step: 9 Review and CI for T-020; next T-021
+Progress: 64% on main (19 of 27 tasks; T-027 added); 66% when T-020 merges
 Gates: G1 2026-12-18 | G2 2026-12-18 | G3 - | G4 -
 Merge mode: B (agent merges task PRs into main when CI is green and the review is clean)
-Current task: T-019 metadata and share images
+Current task: T-020 honesty pass
 Blocked: none
-Next: T-020 honesty pass
+Next: T-021 source checks
 
 ## Notes
 - Before G3: verify repo rate, band and switch rates, balance transfer fees, dispute rule, Neon restore window (T-021).

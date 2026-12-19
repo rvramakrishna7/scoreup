@@ -100,6 +100,9 @@ export function ReviewSentView() {
               Explore a switch with Sure
             </button>
           )}
+          {!switchAsked && (
+            <p className="text-xs text-muted">Demo: nothing is sent to Sure.</p>
+          )}
           <Link href="/dashboard#assumptions" className="self-start text-xs text-muted underline underline-offset-4">
             How we calculated this · Edit assumptions
           </Link>

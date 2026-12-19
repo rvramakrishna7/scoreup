@@ -114,7 +114,10 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="text-right font-mono text-sm">{value}</dd>
+      {/* The loan details are the assumptions themselves (F8), editable on this step. */}
+      <dd data-assumption-value className="text-right font-mono text-sm">
+        {value}
+      </dd>
     </div>
   );
 }
