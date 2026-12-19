@@ -32,4 +32,6 @@ export const routes: RouteEntry[] = [
   // Sample data would need a click; real data on a fresh server shows the empty state or the steps.
   { path: "/funnel", motionOnLoad: false, ready: "funnel-steps" },
   { path: "/plan", motionOnLoad: false, persona: "P2", ready: "plan-actions" },
+  { path: "/report", motionOnLoad: true, persona: "P3", ready: "report-items" },
+  { path: "/report/issue?item=p3-pl&mark=not-mine", motionOnLoad: true, persona: "P3", ready: "issue-form" },
 ];

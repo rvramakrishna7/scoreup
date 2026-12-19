@@ -34,7 +34,9 @@ async function openHydrated(browser: Browser, baseURL: string | undefined, route
   const page: Page = await context.newPage();
   await page.goto(route.path, { waitUntil: "load" });
   await page.waitForSelector("html[data-hydrated='true']");
-  if (route.ready) await expect(page.getByTestId(route.ready)).toBeVisible();
+  // The first /api/funnel request of a run boots the in-memory database (PGlite), which can
+    // take over 5 s under parallel load; the check itself is unchanged.
+    if (route.ready) await expect(page.getByTestId(route.ready)).toBeVisible({ timeout: 15_000 });
   return { context, page };
 }
 
