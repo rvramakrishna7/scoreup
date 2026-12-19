@@ -95,6 +95,7 @@ export function CaseStudyMetrics() {
                 <dd className="text-sm text-muted">
                   <InlineCode text={r.definition} />
                 </dd>
+                {r.note && <dd className="text-sm text-muted">{r.note}</dd>}
               </div>
             ))}
             <div
