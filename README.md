@@ -52,6 +52,7 @@ See [.env.example](.env.example). Values live only in Vercel and a local `.env.l
    `ALTER ROLE scoreup_app LOGIN;` then `\password scoreup_app` and enter a long generated
    password. `psql` sends it hashed, so it is not saved as plain text in any query history.
    Do not run `ALTER ROLE ... PASSWORD '...'` in the Neon SQL editor.
+   See "psql on Windows" below for installing and connecting.
 4. Create the Neon branch `preview` from `main`. It copies the tables and the role.
 5. In Vercel, set `DATABASE_URL` to the `scoreup_app` connection string (`sslmode=require`):
    for **Preview**, the `preview` branch host; for **Production**, the `main` branch host.
@@ -60,6 +61,21 @@ See [.env.example](.env.example). Values live only in Vercel and a local `.env.l
    the release merge.
 
 The app role can only read and insert events and manage rate counters (D-033).
+
+### psql on Windows
+
+1. Check whether it is installed (PowerShell):
+   `& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' --version` should print `psql (PostgreSQL) 18.x`.
+2. If not: `winget install --id PostgreSQL.PostgreSQL.18 --source winget --interactive`.
+   In the installer, only "Command Line Tools" is needed; untick the server and the rest.
+3. Put it on the PATH for the current window only:
+   `$env:Path += ';C:\Program Files\PostgreSQL\18\bin'`
+4. Connect to Neon `main` as the owner role without putting the password in the command
+   (it would be saved in your PowerShell history). Use the host, database and user from
+   the Neon connection details; `psql` then asks for the password:
+   `psql "host=<main host> dbname=<database> user=<owner role> sslmode=require"`
+5. Run `ALTER ROLE scoreup_app LOGIN;`, then `\password scoreup_app` (type the new
+   password twice), then `\q`.
 
 ## Branches and releases
 
