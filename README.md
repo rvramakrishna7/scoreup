@@ -71,8 +71,9 @@ See [.env.example](.env.example). Values live only in Vercel and a local `.env.l
    - The Neon Console cannot reset the password of a role created without one (as
      `scoreup_app` is, by the migration), so use `psql` as above.
 4. After step 3, create the Neon branch `preview` from `production`. It copies the tables,
-   the role and its password, so Preview and Production share the `scoreup_app` password
-   until it is changed on `preview` (open question for the owner, T-012).
+   the role and its password. Then give `scoreup_app` its own password on `preview` (connect
+   to the `preview` host, run the same four lines). Each environment has its own
+   credentials; never copy production secrets to preview (D-043).
 5. In Vercel, set `DATABASE_URL` to the `scoreup_app` connection string (`sslmode=require`):
    for **Preview**, the `preview` branch host; for **Production**, the `production` branch host.
    Mark it Sensitive.
@@ -102,7 +103,14 @@ The app role can only read and insert events and manage rate counters (D-033).
 Previews are behind Vercel Authentication, so open them in your own browser while signed in
 to Vercel (`curl` gets a 302 to the Vercel login).
 
-1. Open `https://scoreup-git-<branch>-rvramakrishna7s-projects.vercel.app/api/health` after
+- After a merge, check the `main` preview:
+  `https://scoreup-git-main-rvramakrishna7s-projects.vercel.app`. A task branch URL keeps
+  pointing at that branch's last deployment.
+- Vercel env var changes apply only to new deployments. After changing `DATABASE_URL`,
+  redeploy (Vercel > Deployments > Redeploy) before checking. An old deployment keeps the
+  old value and can answer `"db":"down"`.
+
+1. Open `<preview URL>/api/health` after
    the preview has been idle for a few minutes. Expect `{"ok":true,"db":"up","ms":...}`.
    The first call includes the Neon and function cold start.
 2. Refresh right away. `ms` is now the warm database round trip.
@@ -110,7 +118,9 @@ to Vercel (`curl` gets a 302 to the Vercel login).
    This proves the app role can insert and read events, which `select 1` does not.
 
 Measured on the T-012 preview (owner, 2026-12-19, one sample each; Vercel `sin1`, Neon
-`aws-ap-southeast-1`): cold `ms` 1511, warm `ms` 87. `ms` is the `select 1` round trip measured inside the
+`aws-ap-southeast-1`): cold `ms` 1511, warm `ms` 87. After the preview password change, on the `main` preview:
+cold `ms` 1646, and `/funnel` "First visit" with "Only my session" showed the owner's clicks
+at every step. `ms` is the `select 1` round trip measured inside the
 function, so a cold page load also adds the function start.
 
 Automated checks on protected previews would need a Vercel "Protection Bypass for
