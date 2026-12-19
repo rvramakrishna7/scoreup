@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { UTILISATION_TARGET_PCT } from "@/config/assumptions";
 import { track, useTrackOnce } from "@/lib/events/track";
 import { planActions } from "@/lib/plan/actions";
@@ -8,7 +9,6 @@ import { getPersona } from "@/lib/personas/personas";
 import { useAppStore, useHydrated } from "@/lib/store/store";
 import { repriceOffer } from "@/lib/finance/reprice";
 import { alertOffer, streakSummary } from "@/lib/plan/update";
-import { crossedBand } from "@/lib/score/bands";
 import { nextReportingDate } from "@/lib/score/simulate";
 import { shortDate } from "@/lib/plan/dueDates";
 import { AlertCard } from "./AlertCard";
@@ -38,6 +38,8 @@ export function PlanView() {
   const reviewRequested = useAppStore((s) => s.reviewRequested);
   const simulateUpdate = useAppStore((s) => s.simulateUpdate);
   const enableAlert = useAppStore((s) => s.enableAlert);
+  // The band the alert fired into in this page visit's last simulated update (PRD F4).
+  const [alertFiredInto, setAlertFiredInto] = useState<string | null>(null);
 
   useTrackOnce("plan_viewed", hydrated && personaId !== null);
 
@@ -48,11 +50,9 @@ export function PlanView() {
   const actions = planActions(persona, cardSpends);
   const meters = cardMeters(persona, cardSpends);
   const now = new Date();
-  const streak = streakSummary(useAppStore.getState());
+  const streak = streakSummary({ personaId, streakMonths, cycle, actionsDone });
   const offer = repriceOffer(score, persona.score, assumptions);
-  const crossed = crossedBand(persona.score, score);
   const alert = alertOffer(score);
-  void streakMonths; // re-render when the streak changes
 
   return (
     <div className="flex flex-col gap-8 py-6 md:py-10">
@@ -72,7 +72,7 @@ export function PlanView() {
           years={assumptions.tenureYears}
           reviewRequested={reviewRequested}
           assumptionsHref="/dashboard#assumptions"
-          alertFiredInto={alertEnabled && crossed ? crossed.label : null}
+          alertFiredInto={alertFiredInto}
         />
       )}
 
@@ -138,9 +138,15 @@ export function PlanView() {
 
       <Streak streak={streak} nextUpdate={shortDate(nextReportingDate(now))} />
 
-      <SimulateButton onSimulate={simulateUpdate} />
+      <SimulateButton
+        onSimulate={() => {
+          const { result, alertFired } = simulateUpdate();
+          setAlertFiredInto(alertFired?.label ?? null);
+          return result;
+        }}
+      />
 
-      {alert && (alert.threshold > score) && (
+      {alert && (
         <AlertCard points={alert.points} threshold={alert.threshold} band={alert.band} enabled={alertEnabled} onEnable={enableAlert} />
       )}
 

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { UTILISATION_TARGET_PCT } from "@/config/assumptions";
 import { track } from "@/lib/events/track";
 import type { CycleResult } from "@/lib/score/simulate";
 
 // PRD F4, T-015: "Simulate next update". Illustrative, labelled "Simulation" (F8).
 
 const PART_LABELS: Record<string, string> = {
-  allCardsAtTarget: "Cards at or under 30%",
+  allCardsAtTarget: `Cards at or under ${UTILISATION_TARGET_PCT}%`,
   utilisationReduced: "Card use reduced",
   paidOnTime: "Paid on time",
   disputeResolved: "Wrong loan removed",
@@ -35,7 +36,7 @@ export function SimulateButton({ onSimulate }: { onSimulate: () => CycleResult }
       >
         Simulate next update
       </button>
-      <div data-testid="sim-result" role="status" className="flex flex-col gap-1 empty:hidden">
+      <div data-testid="sim-result" role="status" className="flex flex-col gap-1">
         {result && (
           <>
             <p>

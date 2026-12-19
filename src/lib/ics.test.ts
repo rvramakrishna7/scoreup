@@ -39,6 +39,30 @@ describe("buildIcs (RFC 5545)", () => {
   });
 });
 
+describe("buildIcs folding with the real EMI title and COPY.md C-109 note", () => {
+  const real = {
+    uid: "p2-emi-2027-01-05",
+    date: "2027-01-05",
+    title: "Pay Home loan EMI · Sample Housing Finance (mock) (ScoreUp reminder)",
+    note: "Mock due date from the ScoreUp demo. Paying by this date keeps your streak going.",
+  };
+  const text = buildIcs(real, NOW);
+  const lines = text.split("\r\n").filter(Boolean);
+  const unfold = (t: string) => t.replaceAll("\r\n ", "");
+
+  it("folds long lines: continuations start with one space, every line within 75 octets", () => {
+    expect(lines.some((l) => l.startsWith(" "))).toBe(true);
+    for (const l of lines) expect(new TextEncoder().encode(l).length, l).toBeLessThanOrEqual(75);
+  });
+
+  it("unfolds back to the exact text, with the 2-byte · intact", () => {
+    const u = unfold(text).split("\r\n");
+    expect(u).toContain("SUMMARY:Pay Home loan EMI · Sample Housing Finance (mock) (ScoreUp reminder)");
+    expect(u).toContain("DESCRIPTION:Mock due date from the ScoreUp demo. Paying by this date keeps your streak going.");
+    expect(text).not.toContain("\uFFFD");
+  });
+});
+
 describe("icsFileName", () => {
   it("is safe and names the item and date", () => {
     expect(icsFileName("Card A", "2027-01-12")).toBe("scoreup-card-a-2027-01-12.ics");

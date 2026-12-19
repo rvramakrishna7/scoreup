@@ -4,7 +4,7 @@ One list of every new user-visible string, claim and number for the rest of M1. 
 approves it once; after that, text from this file needs no further approval (AGENTS.md,
 speed rules). Text that is not here, or that changes meaning, still needs the owner's yes.
 
-- `{…}` is filled in by the app. Rupee amounts use Indian format (₹4,20,000, ₹4.2 lakh).
+- `{…}` is filled in by the app. Band ranges use the app's existing labels ("750 to 799"). Rupee amounts use Indian format (₹4,20,000, ₹4.2 lakh).
 - **Kind:** copy (plain UI text), claim (a statement about credit, lenders or bureaus),
   number (a fixed value shown or used), honesty (demo or privacy text).
 - **Source** for claims and numbers. "PRD" means docs/PRD.md; "SPEC" means docs/SPEC.md.
@@ -26,7 +26,7 @@ Status: approved by the owner on 2026-12-19, with CR-006 (Farhan 728) and "Examp
 | C-107 | Mock due dates. | honesty | PRD F8 |
 | C-108 | Calendar event title: "Pay {Card A} (ScoreUp reminder)" | copy | PRD F4 |
 | C-109 | Calendar event note: "Mock due date from the ScoreUp demo. Paying by this date keeps your streak going." | copy | PRD F4 |
-| N-101 | Event: all-day on the due date, with a reminder at 09:00 IST the day before | number | agent choice, follows PRD F4 |
+| N-101 | Event: all-day on the due date, with a reminder at 09:00 the day before (the device's time) | number | agent choice, follows PRD F4 |
 | N-102 | Mock EMI due day: P1 7th, P2 5th, P3 10th of each month (new field on the mock loan) | number | mock data, like the card due days |
 | N-103 | "Next due date": the next date with that day of the month, counted from today in IST; a due day past the month's last day moves to the last day | number | agent choice |
 
@@ -34,12 +34,12 @@ Status: approved by the owner on 2026-12-19, with CR-006 (Farhan 728) and "Examp
 
 | ID | Text | Kind | Source |
 |---|---|---|---|
-| C-201 | {7} months | copy | mockup |
+| C-201 | {7} months (1 month) | copy | mockup |
 | C-202 | on-time payments in a row | copy | mockup |
 | C-203 | {7} of {12} months to the next milestone | copy | PRD F4, STREAK_MILESTONES 3, 6, 12, 24 (D-032) |
 | C-204 | Past {24} months. Keep going. | copy | agent, after the last milestone |
 | C-205 | Your streak restarted after a late payment {3} months ago. Every on-time month from now counts. | copy | PRD F4 (neutral, no shaming); P1 history |
-| C-206 | Mark "Pay this month's dues on time" as done to add this month. | copy | PRD F4 |
+| C-206 | Mark “Pay this month's dues on time” as done to add this month. | copy | PRD F4 |
 | C-207 | This month is marked as paid on time. | copy | PRD F4 |
 | C-208 | Next score update | copy | mockup |
 | C-209 | ~{2 Jan} · estimate | copy | mockup |
@@ -50,6 +50,8 @@ Status: approved by the owner on 2026-12-19, with CR-006 (Farhan 728) and "Examp
 | C-213 | Simulated score: {752} (▲ {17}) | copy | mockup ("▲ 17", "Simulated") |
 | C-214 | Simulation | honesty | PRD F4, F8 |
 | C-215 | Cards at or under 30%: +12 · Card use reduced: +5 · Paid on time: +5 | number | SIMULATION_POINTS, SPEC section 7 |
+| C-224 | Wrong loan removed: +{25} | number | SIMULATION_POINTS.disputeResolved (T-017) |
+| C-225 | Screen reader only: "Streak and next update", "Simulate the next score update", "Streak, {n} of {m} months" | copy | agent, accessibility labels |
 | C-216 | No actions marked done this cycle, so the simulated score did not change. | copy | D-032 |
 | C-217 | New band: {750–799} | copy | PRD section 7 (motion) |
 | C-218 | Sure will tell you when you cross {750} | copy | PRD F4 |

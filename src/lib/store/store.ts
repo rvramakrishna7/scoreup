@@ -3,6 +3,7 @@
 import type { ACTION_IDS } from "@/lib/events/catalog";
 import { simulatePlanUpdate } from "@/lib/plan/update";
 import type { CycleResult } from "@/lib/score/simulate";
+import type { Band } from "@/lib/score/bands";
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist, type PersistStorage } from "zustand/middleware";
@@ -29,7 +30,7 @@ type Actions = {
   setCardSpend: (cardId: string, amount: number) => void;
   setActionDone: (actionId: (typeof ACTION_IDS)[number], done: boolean) => void;
   /** One simulated reporting cycle (T-015, D-044); returns what changed. */
-  simulateUpdate: () => CycleResult;
+  simulateUpdate: () => { result: CycleResult; alertFired: Band | null };
   enableAlert: () => void;
 };
 
@@ -74,9 +75,9 @@ export const useAppStore = create<AppStore>()(
       setCardSpend: (cardId, amount) => set(withCardSpend(dataOf(get()), cardId, amount)),
       setActionDone: (actionId, done) => set(withActionDone(dataOf(get()), actionId, done)),
       simulateUpdate: () => {
-        const { state, result } = simulatePlanUpdate(dataOf(get()));
+        const { state, result, alertFired } = simulatePlanUpdate(dataOf(get()));
         set(state);
-        return result;
+        return { result, alertFired };
       },
       enableAlert: () => set({ alertEnabled: true }),
     }),

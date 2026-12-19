@@ -90,16 +90,41 @@ test("alert on, then a simulated update crosses 750: the alert fires and the nud
   await expect(page.getByRole("link", { name: /Let Sure review my rate/ })).toBeVisible();
 
   const s = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).state, STORAGE_KEY);
-  expect([s.score, s.cycle, s.alertEnabled, s.actionsDone]).toEqual([752, 1, true, []]);
+  // The alert fired, so it is off now (it cannot fire again for another band by itself).
+  expect([s.score, s.cycle, s.alertEnabled, s.actionsDone]).toEqual([752, 1, false, []]);
   expect(s.cardSpends).toEqual({ "p2-c1": 90_000, "p2-c2": 60_000 });
 
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await expect.poll(events, { timeout: 15_000 }).toContain('"score_update_simulated"');
   const all = events();
-  expect(all).toContain('"sure_alert_offered"');
-  expect(all).toContain('"sure_alert_enabled"');
+  const count = (name: string) => all.split(`"${name}"`).length - 1;
+  // One view, one tap, one simulate: exactly one of each.
+  expect(count("sure_alert_offered")).toBe(1);
+  expect(count("sure_alert_enabled")).toBe(1);
+  expect(count("score_update_simulated")).toBe(1);
   expect(all).toContain('"delta":17');
   expect(all).toContain('"bandCrossed":true');
+});
+
+test("crossing without the alert: the nudge shows but says nothing about an alert", async ({ page }) => {
+  await seedPersona(page, "P2");
+  await page.goto("/plan");
+  await page.getByTestId("plan-action").nth(0).getByRole("button", { name: "Mark as done" }).click();
+  await page.getByTestId("plan-action").nth(1).getByRole("button", { name: "Mark as done" }).click();
+  await page.getByRole("button", { name: "Simulate next update" }).click();
+  await expect(page.getByRole("link", { name: /Let Sure review my rate/ })).toBeVisible();
+  await expect(page.getByTestId("nudge-alert")).toHaveCount(0);
+});
+
+test("after a simulated band cross the plan has no horizontal scroll at 360 px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await seedPersona(page, "P2", { alertEnabled: true });
+  await page.goto("/plan");
+  await page.getByTestId("plan-action").nth(0).getByRole("button", { name: "Mark as done" }).click();
+  await page.getByTestId("plan-action").nth(1).getByRole("button", { name: "Mark as done" }).click();
+  await page.getByRole("button", { name: "Simulate next update" }).click();
+  await expect(page.getByTestId("nudge-alert")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
 
 test("a simulated update with nothing done says so and keeps the score", async ({ page }) => {

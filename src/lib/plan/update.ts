@@ -1,4 +1,4 @@
-import { nextBand } from "@/lib/score/bands";
+import { nextBand, type Band } from "@/lib/score/bands";
 import { simulateCycle, type CycleResult } from "@/lib/score/simulate";
 import { PAID_ACTION_ID, advanceCycle, nextMilestone, streakFromHistory, totalStreak } from "@/lib/score/streak";
 import { getPersona } from "@/lib/personas/personas";
@@ -14,7 +14,14 @@ const REDUCE = "reduce-utilisation";
  * current spend to min(spend, 30% target balance) and the spends are saved, so the same
  * pay-down cannot earn twice. Paid on time counts if marked. Then the next month starts.
  */
-export function simulatePlanUpdate(state: StoredState): { state: StoredState; result: CycleResult } {
+export type PlanUpdate = {
+  state: StoredState;
+  result: CycleResult;
+  /** The band the user's Sure alert fired into, or null. A fired alert turns off. */
+  alertFired: Band | null;
+};
+
+export function simulatePlanUpdate(state: StoredState): PlanUpdate {
   if (!state.personaId) throw new Error("no persona");
   const persona = getPersona(state.personaId);
   const paid = state.actionsDone.includes(REDUCE);
@@ -33,7 +40,9 @@ export function simulatePlanUpdate(state: StoredState): { state: StoredState; re
   const cardSpends = paid
     ? { ...state.cardSpends, ...Object.fromEntries(cards.map((c) => [c.id, c.balanceAfter])) }
     : state.cardSpends;
-  return { state: advanceCycle({ ...state, score: result.after, cardSpends }), result };
+  const alertFired = state.alertEnabled && result.crossedInto ? result.crossedInto : null;
+  const alertEnabled = alertFired ? false : state.alertEnabled;
+  return { state: advanceCycle({ ...state, score: result.after, cardSpends, alertEnabled }), result, alertFired };
 }
 
 /** PRD F4: the alert card shows when the score is within 30 points below the next band. */
@@ -48,7 +57,7 @@ export function alertOffer(score: number): { points: number; threshold: number; 
 
 export type StreakSummary = { months: number; milestone: number | null; lateMonthsAgo: number | null; markedThisMonth: boolean };
 
-export function streakSummary(state: StoredState): StreakSummary {
+export function streakSummary(state: Pick<StoredState, "personaId" | "streakMonths" | "cycle" | "actionsDone">): StreakSummary {
   if (!state.personaId) throw new Error("no persona");
   const history = getPersona(state.personaId).paymentHistory;
   const months = totalStreak(history, state.streakMonths);

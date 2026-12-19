@@ -15,7 +15,8 @@ function download(name: string, text: string) {
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  // Safari can start the download after a quick revoke, so wait a minute (as FileSaver.js does).
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export function DueDates({ persona, now }: { persona: Persona; now: Date }) {

@@ -46,6 +46,27 @@ describe("simulatePlanUpdate (T-015, D-044)", () => {
   });
 });
 
+describe("the Sure alert fires only in an update that crosses a band with the alert on", () => {
+  const ready = (alert: boolean) => {
+    let s = withActionDone(p("P2"), "reduce-utilisation", true);
+    s = withActionDone(s, "paid-on-time", true);
+    return { ...s, alertEnabled: alert };
+  };
+  it("alert on and 735 → 752 crosses 750: fires into 750 to 799, then the alert is off", () => {
+    const { state, alertFired } = simulatePlanUpdate(ready(true));
+    expect(alertFired?.label).toBe("750 to 799");
+    expect(state.alertEnabled).toBe(false);
+  });
+  it("alert off: crossing does not fire", () => {
+    expect(simulatePlanUpdate(ready(false)).alertFired).toBeNull();
+  });
+  it("alert on, no band cross (735 → 740): nothing fires and the alert stays on", () => {
+    const { state, alertFired } = simulatePlanUpdate({ ...withActionDone(p("P2"), "paid-on-time", true), alertEnabled: true });
+    expect(alertFired).toBeNull();
+    expect(state.alertEnabled).toBe(true);
+  });
+});
+
 describe("alertOffer (PRD F4: within 30 points of the next band)", () => {
   it("P2 735 is 15 from 750–799; P3 728 is 22 from 750–799; P1 680 is 20 from 700–749", () => {
     expect(alertOffer(735)).toEqual({ points: 15, threshold: 750, band: "750 to 799" });
