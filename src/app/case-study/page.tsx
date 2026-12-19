@@ -91,7 +91,7 @@ export default function CaseStudyPage() {
       </Section>
 
       <Section id="next">
-        <p className="text-muted">A PostHog adapter for experiments; an A/B test of the review nudge copy; a funnel summary across flows; Lighthouse mobile 90+; a lawyer&apos;s check of the DPDP Act before any real launch.</p>
+        <p className="text-muted">A PostHog adapter for experiments; an A/B test of the review nudge copy; a funnel summary across flows; one combined funnel request for all flows, to cut reads at higher traffic; Lighthouse mobile 90+; a lawyer&apos;s check of the DPDP Act before any real launch.</p>
       </Section>
     </article>
   );

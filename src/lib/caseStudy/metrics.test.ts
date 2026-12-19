@@ -49,6 +49,10 @@ describe("metricRows", () => {
     expect(m.rows[1].definition).toBe("% of users shown the reprice nudge who reach `sure_review_requested`.");
   });
 
+  it("the plan metric says streak length is not counted (it never leaves the browser)", () => {
+    expect(m.rows.map((r) => r.note)).toEqual([null, null, "Streak length stays in each browser, so it is not counted here.", null]);
+  });
+
   it("missing flows count as zero", () => {
     expect(metricRows({}).key).toBe(0);
     expect(metricRows({}).rows.every((r) => r.from === 0 && r.pct === null)).toBe(true);

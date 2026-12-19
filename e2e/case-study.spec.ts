@@ -45,6 +45,7 @@ test("problem, user, cuts and next steps use the approved text", async ({ page }
   await expect(page.locator("#user")).toContainText("Farhan (728, an error on his report)");
   await expect(page.locator("#cut")).toContainText("bureau pulls, KYC, OTP and login");
   await expect(page.locator("#next")).toContainText("a lawyer's check of the DPDP Act before any real launch");
+  await expect(page.locator("#next")).toContainText("one combined funnel request for all flows, to cut reads at higher traffic");
   await expect(page.getByText("Demo for Sure").first()).toBeVisible();
 });
 
@@ -58,6 +59,7 @@ test("metrics lead with sure_review_requested and count my request (live, aggreg
   await expect(metrics).toContainText("Live counts, last 30 days, anonymous events only.");
   await expect(metrics.getByRole("link", { name: "See the funnel" })).toHaveAttribute("href", "/funnel");
   await expect(metrics.getByTestId("metric")).toHaveCount(4);
+  await expect(metrics.getByTestId("metric").nth(2)).toContainText("Streak length stays in each browser, so it is not counted here.");
   await expect(metrics).toContainText("% of users shown the reprice nudge who reach sure_review_requested.");
   const before = await keyCount(page);
 

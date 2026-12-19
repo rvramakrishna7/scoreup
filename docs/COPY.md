@@ -130,10 +130,11 @@ If T-021 cannot verify C-310 and C-316 to C-319, the app shows "Ask the bureau w
 | C-509 | Activation · Review conversion · Action plan engagement · Dispute conversion · Drop-off per step | copy | PRD section 3 (definitions shown as written there) |
 | C-510 | Live counts, last 30 days, anonymous events only. See the funnel | copy | PRD F9, F7 |
 | C-511 | No events yet. | copy | F7 empty state |
-| C-512 | Next steps: a PostHog adapter for experiments; an A/B test of the review nudge copy; a funnel summary across flows; Lighthouse mobile 90+; a lawyer's check of the DPDP Act before any real launch. | copy | PRD sections 7, 8, TASKS M2/M3 candidates |
+| C-512 | Next steps: a PostHog adapter for experiments; an A/B test of the review nudge copy; a funnel summary across flows; one combined funnel request for all flows, to cut reads at higher traffic; Lighthouse mobile 90+; a lawyer's check of the DPDP Act before any real launch. | copy | PRD sections 7, 8, TASKS M2/M3 candidates; owner added the combined request 2026-12-19 |
 | C-513 | Section labels (C-503) are the headings; C-504 to C-508 and C-512 are shown without their "Label:" prefix, first word capitalised | copy | owner approved 2026-12-19 (D-049) |
 | C-514 | Metric value: {25} of {40} ({63}%); no percentage when the first step has 0 users | number | owner approved 2026-12-19 |
 | C-515 | Key conversion label: Requested a Sure review (the /funnel step label, D-041) | copy | owner approved 2026-12-19 |
+| C-516 | Streak length stays in each browser, so it is not counted here. | honesty | on the Action plan engagement metric (streak is not an event); owner 2026-12-19 |
 
 ## T-019 Metadata and share images
 

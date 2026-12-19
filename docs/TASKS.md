@@ -44,7 +44,7 @@ Owner setup items are not tasks and do not count in the percentage.
 - [ ] T-023 (a11y) Accessibility: axe on every route, keyboard paths, focus states, contrast | Proof: e2e/a11y.spec.ts
 - [ ] T-024 (layout) Laptop layouts for every screen (two columns where useful) | Proof: layout.spec.ts plus screenshots in the PR
 - [ ] T-025 (perf) Performance budget: Lighthouse mobile 90+, LCP < 2.5 s on the preview URL | Proof: Lighthouse report in the PR
-- [ ] T-026 (F9) Case study polish | Proof: e2e/case-study.spec.ts, layout.spec.ts
+- [ ] T-026 (F9) Case study polish: show the featured decisions D-002, D-003, D-004, D-006, D-007, D-009, D-010, D-012 (a "featured" mark in DECISIONS.md, owner 2026-12-19), each with its why, plus a link to the full log on GitHub | Proof: e2e/case-study.spec.ts, layout.spec.ts
 
 ## M3: extras (only after the owner approves each one)
 
@@ -53,4 +53,4 @@ Candidate from the owner (2026-12-19): on `/funnel`, show a summary of all flows
 
 ## Bugs and small changes
 
-None yet.
+- [x] S-001 Case study: streak honesty line (C-516) and the combined funnel request in Next steps (C-512) | Files: src/lib/caseStudy/metrics.ts, src/app/case-study/* | Proof: metrics.test.ts, e2e/case-study.spec.ts
