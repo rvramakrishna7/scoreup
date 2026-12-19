@@ -3,10 +3,10 @@ import { EVENT_CATALOG, type EventName, type Flow } from "@/lib/events/catalog";
 // Funnels come from the event catalog: each flow's events in step order (SPEC section 5).
 // The review flow comes first: it ends in the key conversion, sure_review_requested (F7).
 
-/** Step labels shown on /funnel. Proposed in T-010: pending owner review (D-041). */
+/** Step labels shown on /funnel. Approved by the owner on 2026-12-19 (D-041). */
 export const STEP_LABELS: Partial<Record<EventName, string>> = {
   landing_viewed: "Opened ScoreUp",
-  persona_selected: "Picked a borrower",
+  persona_selected: "Picked a profile",
   calculator_viewed: "Saw the rupee gap",
   reprice_nudge_shown: "Saw the review nudge",
   sure_review_started: "Started a Sure review",

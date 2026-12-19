@@ -28,6 +28,9 @@ Only these exact words from the owner, in chat, open a gate:
 - Never say something works unless you ran it. Show the command and its result.
 - In tests, every expected number comes from the PRD/SPEC golden numbers or from a
   calculation written next to it (a comment or a helper). Never a guess.
+- Tests use realistic data shapes: several events with the same timestamp in one batch,
+  more than one batch, and timezone and midnight (IST/UTC) boundaries. Tests that depend
+  on "now" use a fixed clock.
 
 ## Owner's OK and running processes (owner rules, 2026-12-19)
 - Decide implementation details inside the SPEC alone.
