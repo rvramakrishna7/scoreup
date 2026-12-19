@@ -25,6 +25,8 @@ export type Persona = {
   loan: MockLoan;
   cards: MockCard[];
   paymentHistory: PaymentMonth[];
+  /** True if the mock credit report has an error to check (F5). */
+  reportHasErrors?: boolean;
 };
 
 export const PERSONAS: readonly Persona[] = [
@@ -60,6 +62,7 @@ export const PERSONAS: readonly Persona[] = [
     loan: { lender: "Demo Bank (mock)", outstanding: 38_00_000, rate: 7.9, tenureYearsLeft: 15 },
     cards: [{ id: "p3-c1", name: "Card A", limit: 1_50_000, balance: 30_000, dueDay: 8 }],
     paymentHistory: ["on_time", "on_time", "on_time", "on_time", "on_time", "on_time"],
+    reportHasErrors: true,
   },
 ];
 

@@ -1,7 +1,12 @@
 import { z } from "zod";
-import { defaultAssumptions, validateAssumptions, type Assumptions } from "@/config/assumptions";
+import { LIMITS, defaultAssumptions, validateAssumptions, type Assumptions } from "@/config/assumptions";
 import { getPersona, type PersonaId } from "@/lib/personas/personas";
 import { SCORE_MAX, SCORE_MIN } from "@/lib/score/bands";
+import { PAID_ACTION_ID, markPaidOnTime, unmarkPaidOnTime } from "@/lib/score/streak";
+import type { ACTION_IDS } from "@/lib/events/catalog";
+
+type ActionId = (typeof ACTION_IDS)[number];
+const REDUCE_ACTION_ID: ActionId = "reduce-utilisation";
 
 // Browser state saved under localStorage "scoreup:v1" (SPEC section 4). Pure helpers,
 // so the rules can be unit tested without a browser.
@@ -58,7 +63,7 @@ const storedSchema = z.object({
   anonId: z.uuid(),
   personaId: z.enum(["P1", "P2", "P3"]).nullable(),
   assumptions: z.unknown(),
-  cardSpends: z.record(z.string(), z.number().nonnegative()),
+  cardSpends: z.record(z.string(), z.number().int().nonnegative().max(LIMITS.maxCardSpend)),
   actionsDone: z.array(z.string()),
   streakMonths: z.number().int().nonnegative(),
   cycle: z.number().int().nonnegative(),
@@ -105,6 +110,27 @@ export function stateForPersona(state: StoredState, id: PersonaId): StoredState 
     reviewRequested: false,
     disputeHelpRequested: false,
   };
+}
+
+/**
+ * Saves an edited card spend (whole rupees) for a card of the current persona; else no change.
+ * A changed spend changes the amount the pay-down action asks for, so a done pay-down is
+ * cleared (D-044).
+ */
+export function withCardSpend(state: StoredState, cardId: string, amount: number): StoredState {
+  if (!state.personaId || !Number.isInteger(amount) || amount < 0 || amount > LIMITS.maxCardSpend) return state;
+  const card = getPersona(state.personaId).cards.find((c) => c.id === cardId);
+  if (!card) return state;
+  const before = Object.hasOwn(state.cardSpends, cardId) ? state.cardSpends[cardId] : card.balance;
+  const actionsDone = before === amount ? state.actionsDone : state.actionsDone.filter((a) => a !== REDUCE_ACTION_ID);
+  return { ...state, cardSpends: { ...state.cardSpends, [cardId]: amount }, actionsDone };
+}
+
+/** Marks an action done (once) or not done for this cycle. Paid on time also moves the streak. */
+export function withActionDone(state: StoredState, actionId: ActionId, done: boolean): StoredState {
+  if (actionId === PAID_ACTION_ID) return done ? markPaidOnTime(state) : unmarkPaidOnTime(state);
+  const rest = state.actionsDone.filter((a) => a !== actionId);
+  return { ...state, actionsDone: done ? [...rest, actionId] : rest };
 }
 
 type StringStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
