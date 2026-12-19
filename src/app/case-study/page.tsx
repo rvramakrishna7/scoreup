@@ -65,7 +65,8 @@ export default function CaseStudyPage() {
 
       <Section id="decisions">
         <p className="text-muted">Taken from docs/DECISIONS.md in the repo, each with its reason.</p>
-        <ol className="flex flex-col gap-3">
+        {/* Quoted records, not claims of this page (the F8 rupee check skips them). */}
+        <ol data-quoted-record className="flex flex-col gap-3">
           {decisions.map((d) => (
             <li key={d.id} data-testid="decision" className="flex flex-col gap-1 rounded-2xl bg-surface p-4">
               <p className="font-mono text-xs text-muted">

@@ -35,7 +35,7 @@ Owner setup items are not tasks and do not count in the percentage.
 - [x] T-017 (F5) Step 3: Sure dispute help, estimated score and rupee effect, status tracker | Files: src/app/report/help/page.tsx | Proof: e2e/report.spec.ts stores `sure_dispute_help_requested` in 3 steps
 - [x] T-018 (F9) `/case-study` simple version, decisions parsed from docs/DECISIONS.md, live metrics | Files: src/app/case-study/page.tsx, src/lib/decisions.ts | Proof: decisions.test.ts, e2e/case-study.spec.ts, layout.spec.ts
 - [x] T-019 (F10) Metadata and OG images for `/`, `/case-study`, `/funnel` | Files: src/app/**/opengraph-image.tsx, metadata exports | Proof: e2e/meta.spec.ts (unique titles, og:title, og:description, og:image 1200x630, footer label)
-- [ ] T-020 (F8) Honesty pass: every rupee number links to its assumptions, simulated and estimated labels, "Demo: nothing was sent" on every Sure action | Files: components from earlier tasks | Proof: e2e/honesty.spec.ts
+- [x] T-020 (F8) Honesty pass: every rupee number links to its assumptions, simulated and estimated labels, "Demo: nothing was sent" on every Sure action | Files: components from earlier tasks | Proof: e2e/honesty.spec.ts
 - [ ] T-021 (sources) Verify [VERIFY] items (repo rate, band and switch rates, BT fees, dispute rule, Neon restore window) and update defaults; if a requirement changes, raise a change request | Files: src/config/assumptions.ts, docs/PRD.md sources table (facts only) | Proof: assumptions.test.ts updated, sources dated in the PR
 
 ## M2: polish
@@ -45,6 +45,7 @@ Owner setup items are not tasks and do not count in the percentage.
 - [ ] T-024 (layout) Laptop layouts for every screen (two columns where useful) | Proof: layout.spec.ts plus screenshots in the PR
 - [ ] T-025 (perf) Performance budget: Lighthouse mobile 90+, LCP < 2.5 s on the preview URL | Proof: Lighthouse report in the PR
 - [ ] T-026 (F9) Case study polish: show the featured decisions D-002, D-003, D-004, D-006, D-007, D-009, D-010, D-012 (a "featured" mark in DECISIONS.md, owner 2026-12-19), each with its why, plus a link to the full log on GitHub | Proof: e2e/case-study.spec.ts, layout.spec.ts
+- [ ] T-027 (F10) Share image heading in Montserrat (one weight, 800 or 900) to match the site; the font file stays within the 500 KB image bundle limit (owner, 2026-12-19: the first thing Sure sees when the link is shared) | Files: src/lib/og/image.tsx | Proof: e2e/meta.spec.ts (1200 x 630 PNG), the image checked by eye in the PR
 
 ## M3: extras (only after the owner approves each one)
 
