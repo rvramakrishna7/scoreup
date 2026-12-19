@@ -37,7 +37,7 @@ function Section({ id, children }: { id: (typeof SECTIONS)[number]["id"]; childr
 
 export default function CaseStudyPage() {
   return (
-    <article className="flex max-w-3xl flex-col gap-10 py-8 md:py-14">
+    <article className="stagger flex max-w-3xl flex-col gap-10 py-8 md:py-14">
       <h1 className="text-4xl font-black tracking-tight">Case study</h1>
 
       <nav aria-labelledby="toc-heading" className="flex flex-col gap-2 rounded-2xl bg-surface p-4">

@@ -28,7 +28,7 @@ export function PersonaPicker() {
       <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">
         {last ? "Or try someone else" : "Pick a borrower to try"}
       </h2>
-      <ul className="grid gap-3 md:grid-cols-3">
+      <ul className="stagger grid gap-3 md:grid-cols-3">
         {PERSONAS.map((p) => (
           <li key={p.id}>
             <button
@@ -39,7 +39,7 @@ export function PersonaPicker() {
                 track("persona_selected");
                 router.push("/dashboard");
               }}
-              className="flex h-full w-full flex-col gap-2 rounded-2xl border border-white/10 bg-surface p-5 text-left transition-colors hover:border-lime/60 focus-visible:border-lime"
+              className="flex h-full w-full flex-col gap-2 rounded-2xl border border-white/10 bg-surface p-5 text-left hover:border-lime/60 focus-visible:border-lime"
             >
               <span className="flex items-baseline justify-between gap-3">
                 <span className="text-lg font-bold">{p.name}</span>

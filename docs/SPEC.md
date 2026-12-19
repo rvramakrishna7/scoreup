@@ -278,6 +278,13 @@ Today + 14 days (fortnightly reporting, RBI/2024-25/60), shown as "~<date>, esti
 - `prefers-reduced-motion: reduce` (Motion `useReducedMotion` + CSS media query): final
   state at once, no running animations.
 
+M2 polish (T-022, D-056):
+- Lists (persona cards, plan steps, funnel steps) and the privacy and case study pages
+  enter one item after another: 400 ms rise, 60 ms apart, up to 8 items.
+- The assumptions sheet slides in over 250 ms when it opens.
+- Buttons and links ease colour changes over 150 ms and press in to 98% scale.
+- All of it stops under reduced motion (`e2e/motion.spec.ts`, `e2e/reduced-motion.spec.ts`).
+
 ## 9. Security (OWASP ASVS Level 1 scope)
 
 - Input: Zod on every API input; body size cap; event name allowlist; date range cap.

@@ -6,7 +6,7 @@ export const metadata: Metadata = pageMetadata("/privacy");
 // PRD section 8 and F8.
 export default function PrivacyPage() {
   return (
-    <article className="flex max-w-2xl flex-col gap-6 py-8 md:py-14">
+    <article className="stagger flex max-w-2xl flex-col gap-6 py-8 md:py-14">
       <h1 className="text-4xl font-black tracking-tight">Privacy</h1>
       <p className="text-muted">
         ScoreUp is a demo with mock data. It never asks for your name, phone number, email, PAN

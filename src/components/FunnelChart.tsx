@@ -8,7 +8,7 @@ const fmt = (n: number) => n.toLocaleString("en-IN");
 export function FunnelChart({ steps, keyConversion }: { steps: FunnelStepCount[]; keyConversion?: string }) {
   const top = Math.max(steps[0]?.users ?? 0, 1);
   return (
-    <ol data-testid="funnel-steps" className="flex flex-col gap-3">
+    <ol data-testid="funnel-steps" className="stagger flex flex-col gap-3">
       {steps.map((s, i) => {
         const isKey = s.name === keyConversion;
         return (
