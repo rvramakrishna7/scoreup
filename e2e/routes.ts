@@ -29,4 +29,6 @@ export const routes: RouteEntry[] = [
     state: { score: 752, reviewRequested: true },
     ready: "request-received",
   },
+  // Sample data would need a click; real data on a fresh server shows the empty state or the steps.
+  { path: "/funnel", motionOnLoad: false, ready: "funnel-steps" },
 ];
