@@ -31,16 +31,16 @@ your score → "Let Sure review your rate" when you cross into a better band, an
 | Featured story: borrower with diligent repayments, 8.45% → 7.5%, ~₹6 lakh saved | Quoted on https://www.sure.financial/ , linking to https://economictimes.indiatimes.com/wealth/borrow/home-loan-getting-costlier-how-a-higher-credit-score-can-save-you-lakhs-even-when-interest-rates-rise/articleshow/134997480.cms | Sure's quote checked 2026-12-18. ET article itself **[VERIFY]**: blocked for my browser |
 | Featured story: "emailed my bank, highlighted the improvement in my credit score", ~₹14 lakh saved | Same as above | Same as above, **[VERIFY]** |
 | Rate = RBI repo rate (5.25%) + spread; score is one input to the spread; above ~750 more score changes the rate little; same 790 score can be 0.75% apart (₹50L, 20 yrs: ₹2,295/month, ~₹5.5L total) | https://www.sure.financial/blog/why-cibil-score-alone-doesnt-decide-your-home-loan-rate (published 11 Jun 2026, updated 12 Jun 2026) | 2026-12-18 |
-| Credit report errors and unknown loans hurt the score; how to fix | https://www.sure.financial/blog/hidden-loans-in-your-name | Title and link checked 2026-12-18; body not read yet |
+| Credit report errors and unknown loans hurt the score; how to fix | https://www.sure.financial/blog/hidden-loans-in-your-name (published 20 Feb 2026) | Body read 2026-12-19: says errors can hurt like fraud and that score damage can linger; it does not say "until corrected" in those words |
 | Lenders look at existing loans, FOIR and the credit report | https://www.sure.financial/blog/loans-credit-report-home-loan-eligibility | Title and link checked 2026-12-18; body not read yet |
 | Visual style: dark background `#100F0F`, lime accent `#E1FF8F`, navy `#1D283A`, green `#01875F`, orange `#FF9500`, light grey `#D8D8D8`; Montserrat (headings at weight 900), JetBrains Mono for numbers | Computed styles read from https://www.sure.financial/ in the browser | 2026-12-18. Exact brand tokens are not published, so these are measured, not official |
 | JD: build end to end, own adoption, read funnels, run experiments, think about 10x scale; PostHog listed | https://www.sure.financial/careers/product-engineer-intern | 2026-12-18 (page says the role is no longer accepting applications) |
 | Lenders report credit information to bureaus every fortnight | RBI circular RBI/2024-25/60, 8 Aug 2024: https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12718 | Verified by the owner, 2026-12-18 |
 | Keeping card utilisation below ~30% | Common guidance on bank pages. Shown in the app as "common guidance", never as a rule | Verified by the owner, 2026-12-18 |
-| Bureau must resolve a dispute within 30 days, or pay compensation per day of delay | RBI circular | **[VERIFY]** before G3 |
-| Current RBI repo rate (the blog says 5.25%) | RBI website | **[VERIFY]** before G3 |
-| Default score band rates in F2 and the switch rate in F3 | Current published bank rates | **[VERIFY]** before G3 |
-| Typical balance transfer fees (processing, legal) | Lender fee pages | **[VERIFY]** before G3 |
+| A credit information complaint must be resolved within 30 calendar days of first filing, or the complainant gets ₹100 per calendar day of delay (shared between the lender and the bureau); in force six months after the circular | RBI/2023-24/72, 26 Oct 2023: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554&Mode=0 | Verified 2026-12-19 (circular text read) |
+| RBI policy repo rate is 6.00%, raised by 50 bps on 4 Dec 2026 (the blog's 5.25% is older) | https://www.rbi.org.in/ and the MPC resolution https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64116 | Verified 2026-12-19 |
+| Default score band rates in F2 and the switch rate in F3 | Current published bank rates | Not verified 2026-12-19: the SBI and Bank of Baroda rate pages did not load (redirect to 404); third-party pages disagree. **[VERIFY]** |
+| Typical balance transfer fees (processing, legal) | Lender fee pages | Not verified 2026-12-19; the app shows no fee number, only "before switching fees" |
 | Neon has no Mumbai region; closest is Singapore (`aws-ap-southeast-1`). Vercel has `sin1` (Singapore) and `bom1` (Mumbai) | https://neon.com/docs/introduction/regions , https://vercel.com/docs/regions | 2026-12-18 |
 
 Every [VERIFY] item must be checked before gate G3 (preview). Until then, the app does

@@ -340,7 +340,7 @@ No secrets are needed in CI (PGlite).
   `npm run db:migrate` against the target before the release merge.
 - Rollback: Vercel Instant Rollback to the previous production deployment, then revert
   on `release`. Events data is non-critical; Neon point-in-time restore covers it
-  (retention on the free plan **[VERIFY]**).
+  (free plan: up to 6 hours of history, up to 1 GB of changes; https://neon.com/docs/introduction/plans, checked 2026-12-19).
 - Version: `package.json` version, tagged `v<x.y.z>` on `release`.
 
 ## 13. Monitoring
