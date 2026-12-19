@@ -107,6 +107,19 @@ export function stateForPersona(state: StoredState, id: PersonaId): StoredState 
   };
 }
 
+/** Saves an edited card spend (whole rupees) for a card of the current persona; else no change. */
+export function withCardSpend(state: StoredState, cardId: string, amount: number): StoredState {
+  if (!state.personaId || !Number.isInteger(amount) || amount < 0) return state;
+  if (!getPersona(state.personaId).cards.some((c) => c.id === cardId)) return state;
+  return { ...state, cardSpends: { ...state.cardSpends, [cardId]: amount } };
+}
+
+/** Marks an action done (once) or not done for this cycle. */
+export function withActionDone(state: StoredState, actionId: string, done: boolean): StoredState {
+  const rest = state.actionsDone.filter((a) => a !== actionId);
+  return { ...state, actionsDone: done ? [...rest, actionId] : rest };
+}
+
 type StringStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type StorageValue = { state: unknown; version?: number };
 

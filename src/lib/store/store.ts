@@ -12,6 +12,8 @@ import {
   parseStoredState,
   safeStorage,
   stateForPersona,
+  withActionDone,
+  withCardSpend,
   type StoredState,
 } from "./state";
 
@@ -21,6 +23,8 @@ type Actions = {
   /** Only call with values from validateAssumptions. */
   setAssumptions: (a: Assumptions) => void;
   requestReview: () => void;
+  setCardSpend: (cardId: string, amount: number) => void;
+  setActionDone: (actionId: string, done: boolean) => void;
 };
 
 export type AppStore = StoredState & Actions;
@@ -61,6 +65,8 @@ export const useAppStore = create<AppStore>()(
       dismissNotice: () => set({ noticeSeen: true }),
       setAssumptions: (assumptions) => set({ assumptions }),
       requestReview: () => set({ reviewRequested: true }),
+      setCardSpend: (cardId, amount) => set(withCardSpend(dataOf(get()), cardId, amount)),
+      setActionDone: (actionId, done) => set(withActionDone(dataOf(get()), actionId, done)),
     }),
     {
       name: STORAGE_KEY,
