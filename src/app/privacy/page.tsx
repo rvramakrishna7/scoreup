@@ -9,7 +9,8 @@ export default function PrivacyPage() {
       <h1 className="text-4xl font-black tracking-tight">Privacy</h1>
       <p className="text-muted">
         ScoreUp is a demo with mock data. It never asks for your name, phone number, email, PAN
-        or credit report, and no Sure action in it sends anything.
+        or credit report, and no Sure action in it sends anything to Sure. To show a live
+        funnel, it records anonymous usage events, described below.
       </p>
 
       <section className="flex flex-col gap-2">
@@ -18,7 +19,8 @@ export default function PrivacyPage() {
           Your chosen persona, assumption edits, your demo progress (simulated score, actions
           done, card spends, streak, update count, and whether you asked for a review, an alert
           or dispute help), whether you closed the usage notice, and a random anonymous id are
-          kept in this browser&apos;s localStorage. Clearing site data removes them.
+          kept in this browser&apos;s localStorage. A session id for this tab is kept in
+          sessionStorage. Clearing site data removes them.
         </p>
       </section>
 

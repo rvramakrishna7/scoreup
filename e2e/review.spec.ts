@@ -68,7 +68,9 @@ test.describe("Let Sure review your rate", () => {
     await expect(details).toContainText("7.9%");
     await expect(details.locator("div", { hasText: "Years left" }).locator("dd")).toHaveText("20");
     await expect(details.locator("div", { hasText: "Credit score" }).locator("dd")).toHaveText("752 (simulated)");
-    await expect(page.getByText(/Demo: mock details only/)).toBeVisible();
+    await expect(
+      page.getByText("Demo: nothing is sent to Sure. ScoreUp uses mock details only and never asks for your phone number or PAN.", { exact: true }),
+    ).toBeVisible();
     // No phone, PAN, name or email fields exist.
     // In edit mode too: only the three loan fields exist.
     await page.getByRole("button", { name: "Edit details" }).click();
@@ -84,7 +86,7 @@ test.describe("Let Sure review your rate", () => {
     await expect(page.getByText("Step 2 of 2")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Request received");
     await expect(page.getByTestId("request-note")).toHaveText("In the real app, Sure's team would contact you.");
-    await expect(page.getByText("Demo: nothing was sent", { exact: false })).toBeVisible();
+    await expect(page.getByText("Demo: nothing was sent to Sure. No one will contact you.", { exact: true })).toBeVisible();
 
     const sw = page.getByRole("region", { name: "Bank said no? Sure can help you switch" });
     await expect(sw.getByTestId("switch-saving")).toHaveText("₹4,78,215");
@@ -96,7 +98,7 @@ test.describe("Let Sure review your rate", () => {
     );
     await expect(sw.getByTestId("switch-saving")).toHaveAttribute("href", "/dashboard#assumptions");
     await sw.getByRole("button", { name: "Explore a switch with Sure" }).click();
-    await expect(sw.getByRole("status")).toContainText("Demo: nothing was sent");
+    await expect(sw.getByRole("status")).toHaveText("Noted. In the real app, Sure's team would compare lenders with you. Demo: nothing was sent to Sure.");
     await expect(sw.getByRole("status")).toBeFocused();
     await noPromiseCopy(page);
   });

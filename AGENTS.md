@@ -26,6 +26,8 @@ Only these exact words from the owner, in chat, open a gate:
 - During steps 6 to 9, work on one task from `docs/TASKS.md` at a time. Do nothing outside it.
 - Never guess silently. Write it down as an assumption or ask.
 - Never say something works unless you ran it. Show the command and its result.
+- In tests, every expected number comes from the PRD/SPEC golden numbers or from a
+  calculation written next to it (a comment or a helper). Never a guess.
 
 ## Owner's OK and running processes (owner rules, 2026-12-19)
 - Decide implementation details inside the SPEC alone.

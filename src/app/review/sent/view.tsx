@@ -59,7 +59,7 @@ export function ReviewSentView() {
         ))}
       </ol>
 
-      <DemoStrip>Demo: nothing was sent. No one will contact you.</DemoStrip>
+      <DemoStrip>Demo: nothing was sent to Sure. No one will contact you.</DemoStrip>
 
       {offer && (
         <section aria-labelledby="switch-heading" className="flex flex-col gap-3 rounded-2xl bg-surface p-5 sm:p-6">
@@ -85,7 +85,7 @@ export function ReviewSentView() {
             tabIndex={-1}
             className={switchAsked ? "rounded-xl border border-green/50 px-3 py-2.5 text-sm outline-none" : "sr-only"}
           >
-            {switchAsked && "Noted. In the real app, Sure's team would compare lenders with you. Demo: nothing was sent."}
+            {switchAsked && "Noted. In the real app, Sure's team would compare lenders with you. Demo: nothing was sent to Sure."}
           </p>
           {!switchAsked && (
             <button
