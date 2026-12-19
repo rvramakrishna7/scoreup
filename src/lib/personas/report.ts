@@ -15,9 +15,14 @@ export type ReportItem = {
   shownStatus: string;
   /** Why it looks wrong and which step-1 button fits, or null. */
   suspicious: { reason: string; mark: StepOneMark } | null;
+  /** Removing it is the one fix with a score estimate (SPEC section 7: +25, a wrong loan). */
+  removesWrongLoan: boolean;
 };
 
-function farhanReport(p: Persona): ReportItem[] {
+type Draft = Omit<ReportItem, "removesWrongLoan">;
+const WRONG_LOANS = new Set(["p3-pl"]);
+
+function farhanReport(p: Persona): Draft[] {
   return [
     { id: "p3-hl", section: "loans", name: `Home loan · ${p.loan.lender}`, amount: p.loan.outstanding, shownStatus: "Open · paid on time", suspicious: null },
     {
@@ -41,7 +46,7 @@ function farhanReport(p: Persona): ReportItem[] {
   ];
 }
 
-function cleanReport(p: Persona): ReportItem[] {
+function cleanReport(p: Persona): Draft[] {
   const key = p.id.toLowerCase();
   return [
     { id: `${key}-hl`, section: "loans", name: `Home loan · ${p.loan.lender}`, amount: p.loan.outstanding, shownStatus: "Open", suspicious: null },
@@ -51,7 +56,7 @@ function cleanReport(p: Persona): ReportItem[] {
 }
 
 export function reportFor(p: Persona): ReportItem[] {
-  return p.id === "P3" ? farhanReport(p) : cleanReport(p);
+  return (p.id === "P3" ? farhanReport(p) : cleanReport(p)).map((i) => ({ ...i, removesWrongLoan: WRONG_LOANS.has(i.id) }));
 }
 
 /** A flagged item of this persona's report, or null (unknown or not flagged). */

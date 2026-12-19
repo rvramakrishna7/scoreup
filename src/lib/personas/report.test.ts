@@ -48,6 +48,13 @@ describe("reportFor", () => {
   });
 });
 
+describe("removesWrongLoan (SPEC section 7: +25 only for removing a wrong loan)", () => {
+  it("only P3's Example Finance loan", () => {
+    const flagged = PERSONAS.flatMap((p) => reportFor(p)).filter((i) => i.removesWrongLoan);
+    expect(flagged.map((i) => i.id)).toEqual(["p3-pl"]);
+  });
+});
+
 describe("findReportItem", () => {
   it("finds a suspicious item of the persona, and nothing else", () => {
     expect(findReportItem(getPersona("P3"), "p3-pl")?.name).toBe("Personal loan · Example Finance (mock)");

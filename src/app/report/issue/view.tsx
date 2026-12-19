@@ -8,22 +8,13 @@ import { StepShell } from "@/components/StepShell";
 import { DISPUTE_ISSUES } from "@/lib/events/catalog";
 import { flushEvents, track } from "@/lib/events/track";
 import { getPersona } from "@/lib/personas/personas";
+import { ISSUE_LABELS, isIssue, type Issue } from "@/lib/personas/issues";
 import { findReportItem } from "@/lib/personas/report";
 import { useAppStore, useHydrated } from "@/lib/store/store";
 
 // PRD F5 step 2: issue type and what proof is usually needed. The proof lines (COPY.md
 // C-316 to C-319) are [VERIFY] until T-021, so the approved fallback shows for now.
 
-type Issue = (typeof DISPUTE_ISSUES)[number];
-
-export const ISSUE_LABELS: Record<Issue, string> = {
-  "not-mine": "It is not mine",
-  "wrong-status": "The status is wrong (for example, closed shown as open)",
-  "wrong-amount": "The amount is wrong",
-  duplicate: "It appears twice",
-};
-
-const isIssue = (x: string | null): x is Issue => (DISPUTE_ISSUES as readonly string[]).includes(x ?? "");
 
 /** Remounts the view when the item or mark changes, so the preselected issue follows the URL. */
 export function IssueRoute() {
