@@ -2,6 +2,11 @@
 const grouped = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 const oneDecimal = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 });
 
+/** 8.65%, 8.00%: rates always with two decimals, as in the PRD tables. */
+export function formatRate(pct: number): string {
+  return `${pct.toFixed(2)}%`;
+}
+
 /** ₹4,20,000 */
 export function formatRupees(amount: number): string {
   const sign = amount < 0 ? "−" : "";

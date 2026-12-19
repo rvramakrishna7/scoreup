@@ -13,7 +13,8 @@ import { findReportItem } from "@/lib/personas/report";
 import { useAppStore, useHydrated } from "@/lib/store/store";
 
 // PRD F5 step 2: issue type and what proof is usually needed. The proof lines (COPY.md
-// C-316 to C-319) are [VERIFY] until T-021, so the approved fallback shows for now.
+// C-316 to C-319) could not be checked in T-021 (the CIBIL pages refused automated reads),
+// so the approved fallback stays (COPY.md rule under C-319).
 
 
 /** Remounts the view when the item or mark changes, so the preselected issue follows the URL. */

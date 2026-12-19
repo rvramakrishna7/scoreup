@@ -1,12 +1,13 @@
 import { FirstLoadNotice } from "@/components/FirstLoadNotice";
 import { PersonaPicker } from "@/components/PersonaPicker";
-import { defaultAssumptions as a } from "@/config/assumptions";
-import { formatLakh } from "@/lib/finance/format";
+import { defaultAssumptions as a, rates } from "@/config/assumptions";
+import { formatLakh, formatRate } from "@/lib/finance/format";
 import { saving } from "@/lib/finance/savings";
 
 // The promise uses the default assumptions: moving from the 700-749 band rate to the
-// 750-799 band rate on the default loan. Illustrative, like every rate here.
-const promise = saving(a.loanAmount, a.bandRates["700-749"], a.bandRates["750-799"], a.tenureYears * 12);
+// 750-799 band rate on the default loan. Rate = repo + assumed spread (PRD F2 v0.8).
+const r = rates(a).bandRates;
+const promise = saving(a.loanAmount, r["700-749"], r["750-799"], a.tenureYears * 12);
 
 export default function Home() {
   return (
@@ -19,8 +20,10 @@ export default function Home() {
           {formatLakh(a.loanAmount)} home loan.
         </h1>
         <p id="promise-assumptions" data-testid="promise-assumptions" className="text-xs text-muted">
-          Illustrative: {a.bandRates["700-749"]}% vs {a.bandRates["750-799"]}% a year (our assumed
-          rates for 700 to 749 and 750 to 799), {a.tenureYears} years left.
+          Illustrative: {formatRate(r["700-749"])} vs {formatRate(r["750-799"])} a year: the repo rate{" "}
+          {formatRate(a.repoRate)} plus our assumed spreads for 700 to 749 ({formatRate(a.bandSpreads["700-749"])}) and
+          750 to 799 ({formatRate(a.bandSpreads["750-799"])}), {a.tenureYears} years left. Assumed spreads, shaped by
+          Sure&apos;s blog example. Not bank data.
         </p>
         <p className="max-w-2xl text-base text-muted">
           See what your credit score is worth in rupees, the 2 or 3 actions that move it, and

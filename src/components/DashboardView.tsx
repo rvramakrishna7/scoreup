@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ASSUMPTION_FIELDS, roundRupees } from "@/lib/events/catalog";
 import { TrackOnce, track } from "@/lib/events/track";
-import { formatRupees } from "@/lib/finance/format";
+import { formatRate, formatRupees } from "@/lib/finance/format";
+import type { Assumptions } from "@/config/assumptions";
 import { rupeeGap } from "@/lib/finance/gap";
 import { repriceOffer } from "@/lib/finance/reprice";
 import { getPersona } from "@/lib/personas/personas";
@@ -16,6 +17,17 @@ import { ScoreCard } from "./ScoreCard";
 
 const ASSUMPTIONS_HASH = "#assumptions";
 const hashIsAssumptions = () => typeof window !== "undefined" && window.location.hash === ASSUMPTIONS_HASH;
+
+// Event field names stay as in the tracking plan; each names the rate the user moved, now
+// edited through its spread (PRD F2 v0.8).
+const FIELD_KEY: Record<(typeof ASSUMPTION_FIELDS)[number], keyof Assumptions> = {
+  loanAmount: "loanAmount",
+  tenureYears: "tenureYears",
+  currentRate: "currentSpread",
+  repoRate: "repoRate",
+  bandRates: "bandSpreads",
+  switchRate: "switchSpread",
+};
 
 export function DashboardView() {
   const hydrated = useHydrated();
@@ -81,7 +93,7 @@ export function DashboardView() {
           </h2>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-lg">
             <span>
-              Now <span data-testid="current-rate">{gap.currentRate}%</span>
+              Now <span data-testid="current-rate">{formatRate(gap.currentRate)}</span>
             </span>
             {gap.next && gap.nextRate !== null && (
               <>
@@ -89,7 +101,7 @@ export function DashboardView() {
                   →
                 </span>
                 <span>
-                  At {gap.next.min}+ <span data-testid="next-rate">{gap.nextRate}%</span>
+                  At {gap.next.min}+ <span data-testid="next-rate">{gap.nextRate === null ? null : formatRate(gap.nextRate)}</span>
                 </span>
               </>
             )}
@@ -97,11 +109,11 @@ export function DashboardView() {
           {gap.aboveBandRate &&
             (offer ? (
               <p data-testid="above-band" className="text-sm text-muted">
-                Your loan still pays {gap.currentRate}%. The Sure review card shows what a review could change.
+                Your loan still pays {formatRate(gap.currentRate)}. The Sure review card shows what a review could change.
               </p>
             ) : (
               <p data-testid="above-band" className="text-sm text-orange">
-                Your rate is above the {gap.bandRate}% we assume for your band. The difference is not
+                Your rate is above the {formatRate(gap.bandRate)} we assume for your band. The difference is not
                 your score; it is the saving below that counts only the score.
               </p>
             ))}
@@ -161,7 +173,8 @@ export function DashboardView() {
           value={assumptions}
           onChange={(next) => {
             for (const f of ASSUMPTION_FIELDS) {
-              if (JSON.stringify(next[f]) !== JSON.stringify(assumptions[f]) && !changedFields.current.has(f)) {
+              const k = FIELD_KEY[f];
+              if (JSON.stringify(next[k]) !== JSON.stringify(assumptions[k]) && !changedFields.current.has(f)) {
                 changedFields.current.add(f);
                 track("assumption_changed", { field: f });
               }

@@ -1,4 +1,4 @@
-import type { Assumptions } from "@/config/assumptions";
+import { rates, type Assumptions } from "@/config/assumptions";
 import { bandFor, nextBand, pointsToNextBand, rateForScore, type Band } from "@/lib/score/bands";
 import { saving, type Saving } from "./savings";
 
@@ -27,8 +27,9 @@ export function rupeeGap(score: number, a: Assumptions): RupeeGap {
   const band = bandFor(score);
   const next = nextBand(score);
   const bandRate = rateForScore(score, a);
-  const currentRate = a.currentRate ?? bandRate;
-  const nextRate = next ? a.bandRates[next.id] : null;
+  const r = rates(a);
+  const currentRate = r.currentRate ?? bandRate;
+  const nextRate = next ? r.bandRates[next.id] : null;
   const from = Math.min(currentRate, bandRate);
   return {
     band,

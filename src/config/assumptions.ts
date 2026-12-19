@@ -1,8 +1,9 @@
 import { z } from "zod";
 
 // The only place for numbers that are assumptions (AGENTS.md conventions).
-// All are illustrative and editable by the user (PRD F2). [VERIFY] before G3 (T-021):
-// repo rate, every band rate and the switch rate.
+// All are illustrative and editable by the user (PRD F2). Every rate is the RBI repo rate plus
+// a spread (PRD F2 v0.8, CR-008): the repo rate is a checked fact (6.00%, RBI MPC, 4 Dec 2026);
+// the spreads are assumptions shaped by Sure's blog example, not bank data.
 
 export const BAND_IDS = ["below650", "650-699", "700-749", "750-799", "800+"] as const;
 export type BandId = (typeof BAND_IDS)[number];
@@ -11,39 +12,60 @@ export type Assumptions = {
   loanAmount: number;
   /** Remaining tenure in years; must be a whole number of months (e.g. 12.5). */
   tenureYears: number;
-  /** The borrower's own rate; null (or an empty field) means "use my score band's rate". */
-  currentRate: number | null;
+  /** The borrower's own spread over the repo rate; null (or an empty field) means "use my score band's spread". */
+  currentSpread: number | null;
   repoRate: number;
-  bandRates: Record<BandId, number>;
-  switchRate: number;
+  bandSpreads: Record<BandId, number>;
+  /** Assumed spread through a Sure partner lender (a switch), not a quote. */
+  switchSpread: number;
 };
 
 export const defaultAssumptions: Assumptions = {
   loanAmount: 50_00_000,
   tenureYears: 20,
-  currentRate: null,
-  repoRate: 5.25,
-  bandRates: {
-    "800+": 7.15,
-    "750-799": 7.4,
-    "700-749": 7.9,
-    "650-699": 8.6,
-    below650: 9.5,
+  currentSpread: null,
+  repoRate: 6,
+  bandSpreads: {
+    "800+": 1.9,
+    "750-799": 2.15,
+    "700-749": 2.65,
+    "650-699": 3.35,
+    below650: 4.25,
   },
-  switchRate: 7.25,
+  switchSpread: 2,
 };
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Rate = repo + spread, rounded to 2 decimals so 6.00 + 2.65 is 8.65, not 8.649999. */
+export const rateFrom = (repoRate: number, spread: number) => round2(repoRate + spread);
+
+/** The spread that gives this rate at the current repo rate (e.g. a rate typed on the review step). */
+export const spreadFor = (a: Pick<Assumptions, "repoRate">, rate: number) => round2(rate - a.repoRate);
+
+export type Rates = { bandRates: Record<BandId, number>; switchRate: number; currentRate: number | null };
+
+/** Every rate the app shows, from the repo rate and the spreads. Pure. */
+export function rates(a: Assumptions): Rates {
+  return {
+    bandRates: Object.fromEntries(BAND_IDS.map((id) => [id, rateFrom(a.repoRate, a.bandSpreads[id])])) as Record<BandId, number>,
+    switchRate: rateFrom(a.repoRate, a.switchSpread),
+    currentRate: a.currentSpread === null ? null : rateFrom(a.repoRate, a.currentSpread),
+  };
+}
 
 // maxRatePct and maxTenureYears come from PRD F2. maxLoanAmount (₹10 crore) is an
 // assumption: a sane ceiling for a home loan demo so the UI never shows absurd numbers.
 // maxCardSpend: a typo guard for the plan's card spend edit, far above any mock card limit.
-export const LIMITS = { maxRatePct: 20, maxTenureYears: 30, maxLoanAmount: 10_00_00_000, maxCardSpend: 10_00_00_000 } as const;
+// maxSpreadPct (10%): an assumption, far above any real home loan spread; it keeps typos out.
+export const LIMITS = { maxRatePct: 20, maxSpreadPct: 10, maxTenureYears: 30, maxLoanAmount: 10_00_00_000, maxCardSpend: 10_00_00_000 } as const;
 
-const BAND_RATE_LABELS: Record<BandId, string> = {
-  below650: "the rate for below 650",
-  "650-699": "the rate for 650 to 699",
-  "700-749": "the rate for 700 to 749",
-  "750-799": "the rate for 750 to 799",
-  "800+": "the rate for 800+",
+const BAND_SPREAD_LABELS: Record<BandId, string> = {
+  below650: "the spread for below 650",
+  "650-699": "the spread for 650 to 699",
+  "700-749": "the spread for 700 to 749",
+  "750-799": "the spread for 750 to 799",
+  "800+": "the spread for 800+",
 };
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -69,6 +91,14 @@ const rate = (label: string) =>
       .max(LIMITS.maxRatePct, { error: `${capitalise(label)} must be ${LIMITS.maxRatePct}% or less` }),
   );
 
+const spread = (label: string) =>
+  numberInput(label).pipe(
+    z
+      .number()
+      .min(0, { error: `${capitalise(label)} cannot be negative` })
+      .max(LIMITS.maxSpreadPct, { error: `${capitalise(label)} must be ${LIMITS.maxSpreadPct}% or less` }),
+  );
+
 const isWholeMonths = (years: number) => Math.abs(years * 12 - Math.round(years * 12)) < 1e-9;
 
 const schema = z.object({
@@ -87,20 +117,36 @@ const schema = z.object({
       .max(LIMITS.maxTenureYears, { error: `Tenure must be ${LIMITS.maxTenureYears} years or less` })
       .refine(isWholeMonths, { error: "Tenure must be a whole number of months (e.g. 12.5 years)" }),
   ),
-  currentRate: z.preprocess(
+  currentSpread: z.preprocess(
     (v) => (v === undefined || (typeof v === "string" && v.trim() === "") ? null : v),
-    z.union([z.null(), rate("your rate")]),
+    z.union([z.null(), spread("your spread")]),
   ),
   repoRate: rate("the repo rate"),
-  bandRates: z.object({
-    below650: rate(BAND_RATE_LABELS.below650),
-    "650-699": rate(BAND_RATE_LABELS["650-699"]),
-    "700-749": rate(BAND_RATE_LABELS["700-749"]),
-    "750-799": rate(BAND_RATE_LABELS["750-799"]),
-    "800+": rate(BAND_RATE_LABELS["800+"]),
+  bandSpreads: z.object({
+    below650: spread(BAND_SPREAD_LABELS.below650),
+    "650-699": spread(BAND_SPREAD_LABELS["650-699"]),
+    "700-749": spread(BAND_SPREAD_LABELS["700-749"]),
+    "750-799": spread(BAND_SPREAD_LABELS["750-799"]),
+    "800+": spread(BAND_SPREAD_LABELS["800+"]),
   }),
-  switchRate: rate("the switch rate"),
+  switchSpread: spread("the partner lender spread"),
 });
+
+/**
+ * A rate typed on the review step ("Current rate") becomes the borrower's spread over the repo
+ * rate, so it keeps moving with the repo rate. Errors use the screen's own words.
+ */
+export function ownRateToSpread(
+  a: Pick<Assumptions, "repoRate">,
+  input: unknown,
+): { ok: true; spread: number } | { ok: false; error: string } {
+  const r = rate("the current rate").safeParse(input);
+  if (!r.success) return { ok: false, error: r.error.issues[0].message };
+  const s = spreadFor(a, r.data);
+  if (s < 0) return { ok: false, error: `Current rate cannot be below the repo rate (${a.repoRate.toFixed(2)}%)` };
+  if (s > LIMITS.maxSpreadPct) return { ok: false, error: `Current rate must be ${rateFrom(a.repoRate, LIMITS.maxSpreadPct).toFixed(2)}% or less` };
+  return { ok: true, spread: s };
+}
 
 export type ValidationResult =
   | { ok: true; value: Assumptions }
@@ -119,7 +165,7 @@ export function validateAssumptions(input: unknown): ValidationResult {
     // A union of null | rate reports one issue per branch; keep the rate branch's message.
     if (issue.code === "invalid_union") {
       const inner = issue.errors.flat().find((i) => i.code !== "invalid_type" || i.expected !== "null");
-      errors[key] ??= inner?.message ?? "Enter your rate";
+      errors[key] ??= inner?.message ?? "Enter your spread";
       continue;
     }
     errors[key] ??= issue.message;

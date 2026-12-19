@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLakh, formatRupees } from "./format";
+import { formatLakh, formatRate, formatRupees } from "./format";
 
 describe("Indian rupee formats (PRD: ₹4,20,000 and ₹4.2 lakh)", () => {
   it("groups digits the Indian way and rounds to the rupee", () => {
@@ -15,5 +15,13 @@ describe("Indian rupee formats (PRD: ₹4,20,000 and ₹4.2 lakh)", () => {
     expect(formatLakh(50_00_000)).toBe("₹50 lakh");
     expect(formatLakh(1_25_00_000)).toBe("₹1.3 crore");
     expect(formatLakh(45_000)).toBe("₹45,000");
+  });
+});
+
+describe("formatRate (two decimals, as in the PRD tables)", () => {
+  it("shows 8.65%, 8.00% and 7.90%", () => {
+    expect(formatRate(8.65)).toBe("8.65%");
+    expect(formatRate(8)).toBe("8.00%");
+    expect(formatRate(7.9)).toBe("7.90%");
   });
 });

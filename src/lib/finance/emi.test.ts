@@ -32,14 +32,16 @@ describe("emi", () => {
 });
 
 describe("saving", () => {
+  // PRD golden numbers v0.8: 8.65% EMI 43,867.01, 8.15% EMI 42,289.97, 8.00% EMI 41,822.00.
   it("gives the monthly and total difference between two rates", () => {
-    const s = saving(P, 7.9, 7.4, N);
-    expect(Math.round(s.emiDiff)).toBe(1_537);
-    expect(Math.round(s.totalInterestDiff)).toBe(3_68_852);
+    const s = saving(P, 8.65, 8.15, N);
+    expect(Math.round(s.emiDiff)).toBe(1_577); // 43,867.01 − 42,289.97 = 1,577.04
+    expect(Math.round(s.totalInterestDiff)).toBe(3_78_490); // 1,577.04 × 240 = 3,78,489.66
   });
 
   it("gives the switch-rate saving", () => {
-    expect(Math.round(saving(P, 7.9, 7.25, N).totalInterestDiff)).toBe(4_78_215);
+    // (43,867.01 − 41,822.00) × 240 = 2,045.01 × 240 = 4,90,802.37
+    expect(Math.round(saving(P, 8.65, 8, N).totalInterestDiff)).toBe(4_90_802);
   });
 
   it("is zero for the same rate and negative for a higher rate", () => {

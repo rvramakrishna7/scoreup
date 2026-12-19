@@ -160,8 +160,9 @@
 <div class="page">
   <div class="notice">
     <strong>Static design mockup v3 (PRD v0.3), for review before G2.</strong> Not app code. Persona: Ananya (fictional).
-    Numbers use the standard EMI formula on ₹50,00,000 with 20 years left: 7.90% now, 7.40% after a review (illustrative band rate),
-    7.25% after a switch (illustrative, before fees). Band and switch rates are still [VERIFY].
+    Numbers use the standard EMI formula on ₹50,00,000 with 20 years left. Rate = repo 6.00% + an assumed spread:
+    8.65% now (spread 2.65%), 8.15% after a review (spread 2.15%), 8.00% through a Sure partner lender (spread 2.00%,
+    not a quote, before fees). Assumed spreads, shaped by Sure's blog example. Not bank data.
   </div>
   <h1 class="doc">ScoreUp: Let Sure review your rate</h1>
   <p class="note">Flow: Dashboard nudge → Step 1 confirm loan details → Step 2 request received, with the "Bank said no?" switch option.
@@ -190,9 +191,9 @@
           <div class="card nudge">
             <p class="label" style="color:var(--lime)">You moved up a band</p>
             <h3>Sure could help you save</h3>
-            <div class="rupees">₹3,68,852</div>
-            <p class="rupees-sub">less interest over 20 years · <span class="mono">₹1,537</span> lower EMI every month, if your bank reviews your rate</p>
-            <div class="rates"><span class="old">7.90%</span><span class="arrow">→</span><span class="new">7.40%</span><span class="tag">illustrative</span></div>
+            <div class="rupees">₹3,78,490</div>
+            <p class="rupees-sub">less interest over 20 years · <span class="mono">₹1,577</span> lower EMI every month, if your bank reviews your rate</p>
+            <div class="rates"><span class="old">8.65%</span><span class="arrow">→</span><span class="new">8.15%</span><span class="tag">illustrative</span></div>
             <button class="btn btn-primary">Let Sure review my rate →</button>
             <a class="link">How we calculated this · Edit assumptions</a>
           </div>
@@ -223,7 +224,7 @@
           <div class="card" style="padding:4px 16px">
             <div class="kv"><span>Lender</span><b>Demo Bank<span class="edit">Edit</span></b></div>
             <div class="kv"><span>Outstanding</span><b>₹50,00,000<span class="edit">Edit</span></b></div>
-            <div class="kv"><span>Current rate</span><b>7.90%<span class="edit">Edit</span></b></div>
+            <div class="kv"><span>Current rate</span><b>8.65%<span class="edit">Edit</span></b></div>
             <div class="kv"><span>Years left</span><b>20<span class="edit">Edit</span></b></div>
             <div class="kv"><span>Credit score</span><b>752</b></div>
           </div>
@@ -257,8 +258,9 @@
           <div class="card bt">
             <p class="label">Bank said no?</p>
             <h4>Sure can help you switch to a new lender</h4>
-            <div class="rupees">₹4,78,215</div>
-            <p class="rupees-sub">possible saving at <span class="mono">7.25%</span> <span class="tag">illustrative</span> · before switching fees</p>
+            <div class="rupees">₹4,90,802</div>
+            <p class="rupees-sub">possible saving at <span class="mono">8.00%</span> <span class="tag">illustrative</span> · before switching fees</p>
+            <p class="rupees-sub">An assumed rate through a Sure partner lender, not a quote: your spread <span class="mono">2.65%</span> → partner <span class="mono">2.00%</span>.</p>
             <button class="btn btn-secondary">Explore a switch with Sure</button>
             <p class="disclose">Switching has fees (processing, legal). Sure earns commissions from lending partners, but that does not change its recommendations.</p>
           </div>
@@ -284,7 +286,7 @@
           <div class="desk-grid">
             <div>
               <h1 class="hello">Your score just<br>moved up a band.</h1>
-              <p class="who"><b>Ananya</b> · Home loan ₹50L · 20 yrs left · 7.90% now</p>
+              <p class="who"><b>Ananya</b> · Home loan ₹50L · 20 yrs left · 8.65% now</p>
               <div class="two">
                 <div class="card">
                   <p class="label">Your credit score</p>
@@ -301,18 +303,18 @@
                   <div class="mini">
                     Loan outstanding <b>₹50,00,000</b><br>
                     Years left <b>20</b><br>
-                    Current rate <b>7.90%</b><br>
-                    Band 750 to 799 <b>7.40%</b> (illustrative)<br>
-                    Repo rate <b>5.25%</b> [VERIFY]
+                    Current rate <b>8.65%</b><br>
+                    Band 750 to 799 <b>8.15%</b> (repo + assumed spread 2.15%)<br>
+                    Repo rate <b>6.00%</b> (RBI, 4 Dec 2026)
                   </div>
                   <a class="link">Edit assumptions</a>
                 </div>
               </div>
               <div class="card nudge">
                 <p class="label" style="color:var(--lime)">Sure could help you save</p>
-                <div class="rupees">₹3,68,852</div>
-                <p class="rupees-sub">less interest over 20 years · <span class="mono">₹1,537</span> lower EMI every month, if your bank reviews your rate</p>
-                <div class="rates" style="margin-bottom:0"><span class="old">7.90%</span><span class="arrow">→</span><span class="new">7.40%</span><span class="tag">illustrative</span></div>
+                <div class="rupees">₹3,78,490</div>
+                <p class="rupees-sub">less interest over 20 years · <span class="mono">₹1,577</span> lower EMI every month, if your bank reviews your rate</p>
+                <div class="rates" style="margin-bottom:0"><span class="old">8.65%</span><span class="arrow">→</span><span class="new">8.15%</span><span class="tag">illustrative</span></div>
               </div>
             </div>
 
@@ -323,7 +325,7 @@
               <p class="lead">Confirm your loan details. Sure's team uses these to ask your bank for a better rate.</p>
               <div class="kv"><span>Lender</span><b>Demo Bank<span class="edit">Edit</span></b></div>
               <div class="kv"><span>Outstanding</span><b>₹50,00,000<span class="edit">Edit</span></b></div>
-              <div class="kv"><span>Current rate</span><b>7.90%<span class="edit">Edit</span></b></div>
+              <div class="kv"><span>Current rate</span><b>8.65%<span class="edit">Edit</span></b></div>
               <div class="kv"><span>Years left</span><b>20<span class="edit">Edit</span></b></div>
               <div class="kv"><span>Credit score</span><b>752</b></div>
               <div class="demo-strip"><span>ⓘ</span><span><b>Demo:</b> nothing is sent to Sure. ScoreUp uses mock details only and never asks for your phone number or PAN.</span></div>

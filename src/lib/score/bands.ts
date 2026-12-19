@@ -1,4 +1,4 @@
-import type { Assumptions, BandId } from "@/config/assumptions";
+import { rates, type Assumptions, type BandId } from "@/config/assumptions";
 
 export const SCORE_MIN = 300;
 export const SCORE_MAX = 900;
@@ -37,7 +37,7 @@ export function pointsToNextBand(score: number): number | null {
 }
 
 export function rateForScore(score: number, assumptions: Assumptions): number {
-  return assumptions.bandRates[bandFor(score).id];
+  return rates(assumptions).bandRates[bandFor(score).id];
 }
 
 /** The better band a score moved into since the start score, or null. */

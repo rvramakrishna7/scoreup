@@ -36,7 +36,7 @@ Owner setup items are not tasks and do not count in the percentage.
 - [x] T-018 (F9) `/case-study` simple version, decisions parsed from docs/DECISIONS.md, live metrics | Files: src/app/case-study/page.tsx, src/lib/decisions.ts | Proof: decisions.test.ts, e2e/case-study.spec.ts, layout.spec.ts
 - [x] T-019 (F10) Metadata and OG images for `/`, `/case-study`, `/funnel` | Files: src/app/**/opengraph-image.tsx, metadata exports | Proof: e2e/meta.spec.ts (unique titles, og:title, og:description, og:image 1200x630, footer label)
 - [x] T-020 (F8) Honesty pass: every rupee number links to its assumptions, simulated and estimated labels, "Demo: nothing was sent" on every Sure action | Files: components from earlier tasks | Proof: e2e/honesty.spec.ts
-- [ ] T-021 (sources) Verify [VERIFY] items (repo rate, band and switch rates, BT fees, dispute rule, Neon restore window) and update defaults; if a requirement changes, raise a change request | Files: src/config/assumptions.ts, docs/PRD.md sources table (facts only) | Proof: assumptions.test.ts updated, sources dated in the PR
+- [x] T-021 (sources) Verify [VERIFY] items (repo rate, band and switch rates, BT fees, dispute rule, Neon restore window) and update defaults; if a requirement changes, raise a change request | Files: src/config/assumptions.ts, docs/PRD.md sources table (facts only) | Proof: assumptions.test.ts updated, sources dated in the PR
 
 ## M2: polish
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { roundRupees } from "@/lib/events/catalog";
 import { TrackOnce, track } from "@/lib/events/track";
-import { formatRupees } from "@/lib/finance/format";
+import { formatRate, formatRupees } from "@/lib/finance/format";
 import type { RepriceOffer } from "@/lib/finance/reprice";
 
 // F3 entry: shown only after the score crosses into a better band. "Could", never a promise.
@@ -59,7 +59,7 @@ export function Nudge({
         lower EMI every month, if your bank reviews your rate
       </p>
       <p className="font-mono text-sm">
-        {offer.currentRate}% → {offer.possibleRate}% <span className="text-xs text-muted">illustrative</span>
+        {formatRate(offer.currentRate)} → {formatRate(offer.possibleRate)} <span className="text-xs text-muted">illustrative</span>
       </p>
       {reviewRequested ? (
         <Link

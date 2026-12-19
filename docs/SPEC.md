@@ -60,7 +60,7 @@ src/app/api/funnel/route.ts
 src/app/api/health/route.ts
 src/components/             UI parts (ScoreCard, BandBar, Nudge, StepShell, DemoChip, Footer ...)
 src/config/brand.ts         product name "ScoreUp", label "Demo for Sure", footer text
-src/config/assumptions.ts   default loan, bands, switch rate, repo rate (all [VERIFY] before G3)
+src/config/assumptions.ts   default loan, repo rate (checked), band and partner spreads (assumptions); rate = repo + spread
 src/lib/finance/            emi.ts, savings.ts            (pure)
 src/lib/score/              bands.ts, simulate.ts, streak.ts (pure)
 src/lib/personas/           personas.ts (P1, P2, P3 mock data)
@@ -83,7 +83,7 @@ Unit and API tests sit next to the code as `*.test.ts`.
 
 ```ts
 type StoredState = {
-  version: 1;
+  version: 2;                  // v2: assumptions hold repo rate + spreads (PRD v0.8)
   anonId: string;              // crypto.randomUUID(), created on first visit
   personaId: 'P1' | 'P2' | 'P3' | null;
   assumptions: Assumptions;    // user edits over defaults
@@ -234,12 +234,16 @@ notice border and the band fill (D-034). For visuals, the approved mockup
 - `emi(principal, annualRatePct, months)` = P·r·(1+r)^n / ((1+r)^n − 1), r = rate/1200.
 - `saving(principal, fromRate, toRate, months)` returns `{ emiDiff, totalInterestDiff }`.
 - Rounded to the rupee only for display. Golden tests: ₹50L, 240 months:
-  7.90% → ₹41,511; 7.15% → ₹39,216; 7.90% vs 7.40% → ₹1,537/month, ₹3,68,852 total;
-  7.90% vs 7.25% → ₹4,78,215 total.
+  7.90% → ₹41,511; 7.15% → ₹39,216 (Sure blog check of the formula). Defaults (PRD v0.8):
+  8.65% → ₹43,867.01; 8.15% → ₹42,289.97; 8.00% → ₹41,822.00; 8.65% vs 8.15% → ₹1,577/month,
+  ₹3,78,490 total; 8.65% vs 8.00% → ₹4,90,802 total. P3 (₹38L, 180 months) 8.65% vs 8.15%:
+  ₹37,754.97 − ₹36,644.60 = ₹1,110.37 × 180 = ₹1,99,866.
+- Rates (`src/config/assumptions.ts`): `rates(a)` gives every rate as repo + spread, rounded
+  to 2 decimals; `spreadFor` turns a typed rate into a spread. Rates show with 2 decimals.
 
 ### Bands (`src/lib/score/bands.ts`)
 
-`<650`, `650–699`, `700–749`, `750–799`, `800+`, each mapped to the editable rate in
+`<650`, `650–699`, `700–749`, `750–799`, `800+`, each mapped to repo + the editable spread in
 `assumptions`. Score range 300 to 900.
 
 ### Score simulation (`src/lib/score/simulate.ts`), illustrative, labelled "Simulated"

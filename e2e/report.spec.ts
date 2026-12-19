@@ -22,6 +22,7 @@ test("P3: step 1 flags the wrong loan and the closed card with reasons", async (
   await expect(flagged.nth(0)).toContainText("Personal loan · Example Finance (mock)");
   await expect(flagged.nth(0)).toContainText("Looks wrong: you have no loan with this lender in your records.");
   await expect(flagged.nth(1)).toContainText("Looks wrong: you closed this card in Mar 2025, but it shows as open.");
+  await expect(page.getByTestId("report-errors-note")).toHaveText("Errors like these can lower a score until the bureau corrects them.");
 });
 
 test("P3: Not mine opens step 2 with that issue chosen; Confirm issue sends the event", async ({ page }) => {
@@ -63,6 +64,7 @@ for (const id of ["P1", "P2"] as const) {
     await seedPersona(page, id);
     await page.goto("/report");
     await expect(page.getByText("No issues found in this mock report.")).toBeVisible();
+    await expect(page.getByTestId("report-errors-note")).toHaveCount(0);
     await expect(page.getByTestId("report-item-flagged")).toHaveCount(0);
     await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
     await page.waitForTimeout(1_000);
@@ -104,8 +106,8 @@ test("without a borrower the report asks to pick one", async ({ page }) => {
 
 // T-017 (F5 step 3). Text from docs/COPY.md C-401 to C-414.
 // Rupee line: 728 + 25 = 753 crosses into 750 to 799. Picking P3 sets the assumptions to his loan
-// (₹38L, 15 years = 180 months, current 7.90%). EMI at 7.90% = 36,095.75; at 7.40% = 35,010.88;
-// (36,095.75 − 35,010.88) × 180 = 1,95,276.65 → ₹1,95,277.
+// (₹38L, 15 years = 180 months, current 6.00 + 2.65 = 8.65%). EMI at 8.65% = 37,754.97; at 8.15% = 36,644.60;
+// (37,754.97 − 36,644.60) × 180 = 1,110.37 × 180 = 1,99,866.26 → ₹1,99,866.
 test("P3: three steps end in Sure dispute help with the estimate, tracker and review path", async ({ page }) => {
   const events = recordEvents(page);
   await seedPersona(page, "P3");
@@ -120,7 +122,7 @@ test("P3: three steps end in Sure dispute help with the estimate, tracker and re
   await expect(help).toContainText("Personal loan · Example Finance (mock): It is not mine");
   await expect(help).toContainText("Estimated score after the fix: 753");
   await expect(help.getByText("Estimate", { exact: true })).toBeVisible();
-  await expect(help).toContainText("That moves you to the 750 to 799 band: about ₹1,95,277 less interest over the loan (estimate).");
+  await expect(help).toContainText("That moves you to the 750 to 799 band: about ₹1,99,866 less interest over the loan (estimate).");
   await expect(help.getByRole("link", { name: "How we calculated this" })).toHaveAttribute("href", "/dashboard#assumptions");
   await expect(help).toContainText("Demo: nothing is sent to Sure.");
 
@@ -132,6 +134,15 @@ test("P3: three steps end in Sure dispute help with the estimate, tracker and re
   await expect(tracker.getByRole("listitem")).toHaveText(["Raised", "Under review", "Resolved"]);
   await expect(tracker.locator('[aria-current="step"]')).toHaveText("Raised");
   await expect(page.getByText("Mock status for the demo.")).toBeVisible();
+  // C-413, verified in T-021 (RBI/2023-24/72), with its source.
+  const rule = page.getByTestId("dispute-rule");
+  await expect(rule).toContainText(
+    "RBI rules: a credit report complaint should be resolved within 30 days of filing, or you get ₹100 for each day of delay.",
+  );
+  await expect(rule.getByRole("link", { name: "RBI circular" })).toHaveAttribute(
+    "href",
+    "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554&Mode=0",
+  );
   await expect(page.getByRole("link", { name: "Once it is fixed, let Sure review your rate" })).toHaveAttribute("href", "/review/details");
 
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));

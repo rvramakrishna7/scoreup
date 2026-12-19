@@ -37,7 +37,7 @@ test("activation: landing, persona and calculator events are stored", async ({ p
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect.poll(rec.names, { timeout: NET }).toEqual(["landing_viewed", "persona_selected", "calculator_viewed"]);
   expect(rec.sent[1]).toMatchObject({ persona: "P2", flow: "activation", step: 2 });
-  expect(rec.sent[2].props).toEqual({ gapRupees: 369000 }); // ₹3,68,852 (7.9% → 7.4%) rounded
+  expect(rec.sent[2].props).toEqual({ gapRupees: 378000 }); // ₹3,78,490 (8.65% → 8.15%) rounded to the nearest ₹1,000
   // One or more batches, depending on timing; every one is stored.
   await expect.poll(rec.allStored, { timeout: NET }).toBe(true);
   expect(rec.anonIds.size).toBe(1);
@@ -74,10 +74,10 @@ test("review flow stores sure_review_requested and the switch events", async ({ 
     .poll(() => rec.names().filter((n) => [...review, ...sw].includes(n)), { timeout: NET })
     .toEqual([...review, ...sw]);
   const by = (n: string) => rec.sent.find((e) => e.name === n)!;
-  expect(by("reprice_nudge_shown").props).toEqual({ fromBand: "700-749", toBand: "750-799", savingRupees: 369000 });
+  expect(by("reprice_nudge_shown").props).toEqual({ fromBand: "700-749", toBand: "750-799", savingRupees: 378000 });
   expect(by("loan_details_confirmed").props).toEqual({ edited: false });
-  expect(by("sure_review_requested")).toMatchObject({ flow: "review", step: 4, persona: "P2", props: { savingRupees: 369000 } });
-  expect(by("switch_offer_shown").props).toEqual({ savingRupees: 478000 });
+  expect(by("sure_review_requested")).toMatchObject({ flow: "review", step: 4, persona: "P2", props: { savingRupees: 378000 } });
+  expect(by("switch_offer_shown").props).toEqual({ savingRupees: 491000 }); // ₹4,90,802 (8.65% → 8.00%) rounded
   await expect.poll(rec.allStored, { timeout: NET }).toBe(true);
 });
 

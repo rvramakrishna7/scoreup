@@ -36,6 +36,12 @@ export function ReportView() {
       <p className="text-sm text-muted">Check my report</p>
       <h1 className="text-3xl font-black tracking-tight">Your mock credit report</h1>
       <p id="report-mock-note" className="text-sm text-muted">Mock report items. ScoreUp never pulls a real report and does not file anything with a bureau.</p>
+      {/* C-310, checked in T-021 against the Sure blog "hidden loans in your name". */}
+      {anyFlagged && (
+        <p data-testid="report-errors-note" className="text-sm text-muted">
+          Errors like these can lower a score until the bureau corrects them.
+        </p>
+      )}
       {!anyFlagged && (
         <div className="flex flex-col items-start gap-3 rounded-2xl border border-green/60 p-4">
           <p className="font-semibold">No issues found in this mock report.</p>

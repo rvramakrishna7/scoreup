@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { BAND_IDS, validateAssumptions, type Assumptions, type BandId } from "@/config/assumptions";
+import { BAND_IDS, rates, validateAssumptions, type Assumptions, type BandId } from "@/config/assumptions";
+import { formatRate } from "@/lib/finance/format";
 import { BANDS } from "@/lib/score/bands";
 
 const SURE_BLOG =
@@ -12,27 +13,28 @@ type Draft = Record<string, string>;
 const toDraft = (a: Assumptions): Draft => ({
   loanAmount: String(a.loanAmount),
   tenureYears: String(a.tenureYears),
-  currentRate: a.currentRate === null ? "" : String(a.currentRate),
+  currentSpread: a.currentSpread === null ? "" : String(a.currentSpread),
   repoRate: String(a.repoRate),
-  switchRate: String(a.switchRate),
-  ...Object.fromEntries(BAND_IDS.map((id) => [`bandRates.${id}`, String(a.bandRates[id])])),
+  switchSpread: String(a.switchSpread),
+  ...Object.fromEntries(BAND_IDS.map((id) => [`bandSpreads.${id}`, String(a.bandSpreads[id])])),
 });
 
 const fromDraft = (d: Draft) => ({
   loanAmount: d.loanAmount,
   tenureYears: d.tenureYears,
-  currentRate: d.currentRate,
+  currentSpread: d.currentSpread,
   repoRate: d.repoRate,
-  switchRate: d.switchRate,
-  bandRates: Object.fromEntries(BAND_IDS.map((id) => [id, d[`bandRates.${id}`]])),
+  switchSpread: d.switchSpread,
+  bandSpreads: Object.fromEntries(BAND_IDS.map((id) => [id, d[`bandSpreads.${id}`]])),
 });
 
 const bandLabel = (id: BandId) => {
   const label = BANDS.find((b) => b.id === id)!.label;
-  return `Rate for ${id === "below650" ? "below 650" : label} (%)`;
+  return `Spread for ${id === "below650" ? "below 650" : label} (%)`;
 };
 
-// PRD F2: every assumption can be seen and edited. Valid edits apply at once; an invalid
+// PRD F2: every assumption can be seen and edited. Every rate is the repo rate plus a spread
+// (v0.8): the sheet edits the spreads and shows the rate each one gives. Valid edits apply at once; an invalid
 // field shows its error and the last valid result stays.
 export function AssumptionsSheet({
   value,
@@ -46,6 +48,8 @@ export function AssumptionsSheet({
   const [draft, setDraft] = useState<Draft>(() => toDraft(value));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Rates from the last valid assumptions (valid edits apply at once).
+  const shown = rates(value);
 
   // Move focus into the sheet when it opens, so keyboard and screen reader users land here.
   useEffect(() => {
@@ -94,20 +98,28 @@ export function AssumptionsSheet({
         <Field name="loanAmount" label="Loan amount (₹)" draft={draft} errors={errors} onInput={update} inputMode="numeric" />
         <Field name="tenureYears" label="Years left" draft={draft} errors={errors} onInput={update} />
         <Field
-          name="currentRate"
-          label="Your rate (%)"
-          hint="Leave empty to use your score band's rate."
+          name="repoRate"
+          label="Repo rate (%)"
+          hint="RBI policy repo rate, 6.00% since 4 Dec 2026. Every rate here moves with it."
           draft={draft}
           errors={errors}
           onInput={update}
         />
-        <Field name="repoRate" label="Repo rate (%)" draft={draft} errors={errors} onInput={update} />
+        <Field
+          name="currentSpread"
+          label="Your spread (%)"
+          hint="Your rate minus the repo rate. Leave empty to use your score band's spread."
+          rate={shown.currentRate}
+          draft={draft}
+          errors={errors}
+          onInput={update}
+        />
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-semibold">Rates by score band</legend>
+        <legend className="text-sm font-semibold">Spreads by score band</legend>
         <p className="text-xs text-muted">
-          Illustrative, edit to match your bank. Rate = repo rate + a spread, and{" "}
+          Assumed spreads, shaped by Sure&apos;s blog example. Not bank data. Rate = repo rate + spread, and{" "}
           <a href={SURE_BLOG} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-4">
             score is only one part of the spread
           </a>
@@ -115,15 +127,24 @@ export function AssumptionsSheet({
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           {[...BAND_IDS].reverse().map((id) => (
-            <Field key={id} name={`bandRates.${id}`} label={bandLabel(id)} draft={draft} errors={errors} onInput={update} />
+            <Field
+              key={id}
+              name={`bandSpreads.${id}`}
+              label={bandLabel(id)}
+              rate={shown.bandRates[id]}
+              draft={draft}
+              errors={errors}
+              onInput={update}
+            />
           ))}
         </div>
       </fieldset>
 
       <Field
-        name="switchRate"
-        label="Switch rate (%)"
-        hint="Used when Sure helps you move your loan to another lender."
+        name="switchSpread"
+        label="Partner lender spread (%)"
+        hint="An assumed rate through a Sure partner lender, not a quote. Used when Sure helps you switch."
+        rate={shown.switchRate}
         draft={draft}
         errors={errors}
         onInput={update}
@@ -136,6 +157,7 @@ function Field({
   name,
   label,
   hint,
+  rate,
   draft,
   errors,
   onInput,
@@ -144,6 +166,8 @@ function Field({
   name: string;
   label: string;
   hint?: string;
+  /** The rate this spread gives (repo + spread); null hides it. */
+  rate?: number | null;
   draft: Draft;
   errors: Record<string, string>;
   onInput: (key: string, text: string) => void;
@@ -151,7 +175,9 @@ function Field({
 }) {
   const id = useId();
   const error = errors[name];
-  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  const showRate = rate !== undefined && rate !== null;
+  const describedBy =
+    [hint && `${id}-hint`, showRate && `${id}-rate`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-semibold">
@@ -171,6 +197,11 @@ function Field({
       {hint && (
         <p id={`${id}-hint`} className="text-xs text-muted">
           {hint}
+        </p>
+      )}
+      {showRate && (
+        <p id={`${id}-rate`} className="font-mono text-xs text-muted">
+          Rate: {formatRate(rate)}
         </p>
       )}
       {error && (

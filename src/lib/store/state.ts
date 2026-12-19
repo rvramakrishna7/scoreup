@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LIMITS, defaultAssumptions, validateAssumptions, type Assumptions } from "@/config/assumptions";
+import { LIMITS, defaultAssumptions, spreadFor, validateAssumptions, type Assumptions } from "@/config/assumptions";
 import { getPersona, type PersonaId } from "@/lib/personas/personas";
 import { SCORE_MAX, SCORE_MIN } from "@/lib/score/bands";
 import { PAID_ACTION_ID, markPaidOnTime, unmarkPaidOnTime } from "@/lib/score/streak";
@@ -12,10 +12,11 @@ const REDUCE_ACTION_ID: ActionId = "reduce-utilisation";
 // so the rules can be unit tested without a browser.
 
 export const STORAGE_KEY = "scoreup:v1";
-export const STATE_VERSION = 1;
+// v2 (PRD F2 v0.8): assumptions hold the repo rate and spreads. Older saved states start fresh.
+export const STATE_VERSION = 2;
 
 export type StoredState = {
-  version: 1;
+  version: 2;
   anonId: string;
   personaId: PersonaId | null;
   assumptions: Assumptions;
@@ -42,7 +43,7 @@ export function newAnonId(): string {
 
 export function freshState(): StoredState {
   return {
-    version: 1,
+    version: 2,
     anonId: newAnonId(),
     personaId: null,
     assumptions: defaultAssumptions,
@@ -59,7 +60,7 @@ export function freshState(): StoredState {
 }
 
 const storedSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   anonId: z.uuid(),
   personaId: z.enum(["P1", "P2", "P3"]).nullable(),
   assumptions: z.unknown(),
@@ -94,13 +95,13 @@ export function stateForPersona(state: StoredState, id: PersonaId): StoredState 
     ...state,
     personaId: id,
     score: persona.score,
-    // The calculator starts from the persona's mock loan, including its rate; band rate
-    // edits are kept (D-031).
+    // The calculator starts from the persona's mock loan, including its spread (the persona's rate
+    // at the default repo rate); repo and spread edits are kept (D-031, PRD F2 v0.8).
     assumptions: {
       ...state.assumptions,
       loanAmount: persona.loan.outstanding,
       tenureYears: persona.loan.tenureYearsLeft,
-      currentRate: persona.loan.rate,
+      currentSpread: spreadFor(defaultAssumptions, persona.loan.rate),
     },
     cardSpends: {},
     actionsDone: [],
