@@ -2,13 +2,13 @@
 
 Chat language: Hinglish (LOCKED on 2026-12-18)
 Lane: New project, steps 1 to 12
-Current step: 9 Review and CI for T-014 + T-015 (one PR)
-Progress: 52% on main (13 of 26 tasks); 57% when T-014 + T-015 merge
+Current step: 9 Review and CI for T-016; next T-017
+Progress: 57% on main (15 of 26 tasks); 59% when T-016 merges
 Gates: G1 2026-12-18 | G2 2026-12-18 | G3 - | G4 -
 Merge mode: B (agent merges task PRs into main when CI is green and the review is clean)
-Current task: T-014 + T-015 due dates, streak, simulate, Sure alert
-Blocked: none
-Next: T-016 report check steps 1 and 2
+Current task: T-016 report check steps 1 and 2
+Blocked: none. Known: step 2 "Confirm issue" opens /report/help, which T-017 adds (404 until then)
+Next: T-017 dispute help and Sure handoff
 
 ## Notes
 - Before G3: verify repo rate, band and switch rates, balance transfer fees, dispute rule, Neon restore window (T-021).
