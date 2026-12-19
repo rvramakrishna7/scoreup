@@ -37,8 +37,12 @@ export function DashboardView() {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
+  // However the sheet opens (button, rupee link, hash, Back/Forward), start a new set.
+  useEffect(() => {
+    if (sheetOpen) changedFields.current.clear();
+  }, [sheetOpen]);
+
   const openSheet = () => {
-    changedFields.current.clear();
     if (hashIsAssumptions()) setSheetOpen(true);
     else window.location.hash = ASSUMPTIONS_HASH;
   };

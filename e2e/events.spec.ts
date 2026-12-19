@@ -9,9 +9,11 @@ type Sent = { name: string; props: Record<string, unknown>; persona: string | nu
 function recordEvents(page: Page) {
   const sent: Sent[] = [];
   const statuses: number[] = [];
+  let requests = 0;
   const anonIds = new Set<string>();
   page.on("request", (req) => {
     if (!req.url().endsWith("/api/events") || req.method() !== "POST") return;
+    requests++;
     anonIds.add(req.headers()["x-scoreup-anon"]);
     for (const e of (req.postDataJSON() as { events: Sent[] }).events) sent.push(e);
   });
@@ -19,7 +21,9 @@ function recordEvents(page: Page) {
     if (res.url().endsWith("/api/events")) statuses.push(res.status());
   });
   const names = () => sent.map((e) => e.name);
-  return { sent, statuses, anonIds, names };
+  /** True once every request so far has answered, and all with 202. */
+  const allStored = () => requests > 0 && statuses.length === requests && statuses.every((s) => s === 202);
+  return { sent, statuses, anonIds, names, allStored };
 }
 
 test("activation: landing, persona and calculator events are stored", async ({ page }) => {
@@ -31,7 +35,7 @@ test("activation: landing, persona and calculator events are stored", async ({ p
   expect(rec.sent[1]).toMatchObject({ persona: "P2", flow: "activation", step: 2 });
   expect(rec.sent[2].props).toEqual({ gapRupees: 369000 }); // ₹3,68,852 (7.9% → 7.4%) rounded
   // One or more batches, depending on timing; every one is stored.
-  await expect.poll(() => rec.statuses.length > 0 && rec.statuses.every((s) => s === 202), { timeout: 10_000 }).toBe(true);
+  await expect.poll(rec.allStored, { timeout: 10_000 }).toBe(true);
   expect(rec.anonIds.size).toBe(1);
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("scoreup:v1")!).state.anonId);
   expect([...rec.anonIds]).toEqual([stored]);
@@ -42,8 +46,8 @@ test("assumption_changed goes once per field while the sheet is open, not per ke
   const rec = recordEvents(page);
   await page.goto("/dashboard#assumptions");
   const loan = page.getByLabel("Loan amount (₹)");
-  await loan.fill("4000000");
-  await loan.fill("4500000");
+  await loan.fill("");
+  await loan.pressSequentially("4500000"); // seven keystrokes, one event
   await page.getByLabel("Years left").fill("15");
   await expect
     .poll(() => rec.sent.filter((e) => e.name === "assumption_changed").map((e) => e.props.field), { timeout: 10_000 })
@@ -70,17 +74,49 @@ test("review flow stores sure_review_requested and the switch events", async ({ 
   expect(by("loan_details_confirmed").props).toEqual({ edited: false });
   expect(by("sure_review_requested")).toMatchObject({ flow: "review", step: 4, persona: "P2", props: { savingRupees: 369000 } });
   expect(by("switch_offer_shown").props).toEqual({ savingRupees: 478000 });
-  await expect.poll(() => rec.statuses.length > 0 && rec.statuses.every((s) => s === 202), { timeout: 10_000 }).toBe(true);
+  await expect.poll(rec.allStored, { timeout: 10_000 }).toBe(true);
 });
 
-test("a failing events API never shows anything to the user", async ({ page }) => {
-  await page.route("**/api/events", (route) => route.fulfill({ status: 503, body: "{}" }));
+test("step 1 edits are reported as edited: true", async ({ page }) => {
+  await seedPersona(page, "P2", { score: 752 });
+  const rec = recordEvents(page);
+  await page.goto("/review/details");
+  await page.getByRole("button", { name: "Edit details" }).click();
+  await page.getByLabel("Current rate (%)").fill("8.1");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Request review" }).click();
+  await expect(page.getByTestId("request-received")).toBeVisible();
+  await expect.poll(() => rec.sent.find((e) => e.name === "loan_details_confirmed")?.props, { timeout: 10_000 }).toEqual({ edited: true });
+});
+
+test("Back to step 1 and a second tap do not send the request events again", async ({ page }) => {
+  await seedPersona(page, "P2", { score: 752 });
+  const rec = recordEvents(page);
+  await page.goto("/review/details");
+  const request = page.getByRole("button", { name: "Request review" });
+  await request.dblclick();
+  await expect(page.getByTestId("request-received")).toBeVisible();
+  await page.goBack();
+  await page.getByRole("button", { name: "Request review" }).click();
+  await expect(page.getByTestId("request-received")).toBeVisible();
+  await expect.poll(rec.allStored, { timeout: 10_000 }).toBe(true);
+  expect(rec.names().filter((n) => n === "sure_review_requested")).toHaveLength(1);
+});
+
+test("a failing events API never shows anything to the user and is retried once", async ({ page }) => {
+  let attempts = 0;
+  await page.route("**/api/events", (route) => {
+    attempts++;
+    return route.fulfill({ status: 503, body: "{}" });
+  });
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
   await expect(page.getByTestId("score")).toBeVisible();
-  await page.waitForTimeout(2500);
+  await expect.poll(() => attempts, { timeout: 8_000 }).toBe(2); // first send ~2 s, retry 3 s later
+  await page.waitForTimeout(4000);
+  expect(attempts).toBe(2);
   expect(errors).toEqual([]);
   await expect(page.getByText(/error|failed|503/i)).toHaveCount(0);
 });

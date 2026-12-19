@@ -22,6 +22,8 @@ export function ReviewDetailsView() {
   const assumptions = useAppStore((s) => s.assumptions);
   const setAssumptions = useAppStore((s) => s.setAssumptions);
   const requestReview = useAppStore((s) => s.requestReview);
+  const reviewRequested = useAppStore((s) => s.reviewRequested);
+  const requestSent = useRef(false); // a double tap sends the events once
   const [editing, setEditing] = useState(false);
   const [edited, setEdited] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
@@ -89,9 +91,14 @@ export function ReviewDetailsView() {
         type="button"
         disabled={editing}
         onClick={() => {
-          const offer = repriceOffer(score, persona.score, assumptions);
-          track("loan_details_confirmed", { edited });
-          track("sure_review_requested", { savingRupees: roundRupees(offer?.saving.totalInterestDiff ?? 0) });
+          // Back to step 1 after a request, or a double tap, does not count a second request.
+          if (!reviewRequested && !requestSent.current) {
+            requestSent.current = true;
+            // savingRupees is 0 when step 1 was reached without a band cross (D-039).
+            const offer = repriceOffer(score, persona.score, assumptions);
+            track("loan_details_confirmed", { edited });
+            track("sure_review_requested", { savingRupees: roundRupees(offer?.saving.totalInterestDiff ?? 0) });
+          }
           requestReview();
           router.push("/review/sent");
         }}

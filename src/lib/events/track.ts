@@ -25,7 +25,10 @@ function sessionId(): string {
   }
 }
 
-const tracker = createTracker({
+// One tracker and one set of page listeners per page, even when dev HMR reloads this module.
+const g = globalThis as unknown as { __scoreupTracker?: ReturnType<typeof createTracker> };
+
+const tracker = (g.__scoreupTracker ??= createTracker({
   fetch: (...a) => window.fetch(...a),
   // Until saved state is loaded the store holds a temporary anon id; send nothing then.
   context: () => {
@@ -36,9 +39,11 @@ const tracker = createTracker({
   sessionId,
   isMobile: () => window.matchMedia("(max-width: 767px)").matches,
   now: () => new Date(),
-});
+}));
 
-if (typeof window !== "undefined") {
+const flags = globalThis as unknown as { __scoreupTrackerListeners?: boolean };
+if (typeof window !== "undefined" && !flags.__scoreupTrackerListeners) {
+  flags.__scoreupTrackerListeners = true;
   window.addEventListener("pagehide", () => void tracker.flush());
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") void tracker.flush();

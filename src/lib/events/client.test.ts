@@ -125,4 +125,27 @@ describe("event tracker", () => {
     await tracker.flush();
     expect(calls).toHaveLength(0);
   });
+
+  it("an anon id change flushes the old queue with the old header first", async () => {
+    let anon = ANON;
+    const { tracker, calls } = setup([202], { context: () => ({ anonId: anon, persona: "P2" }) });
+    tracker.track("landing_viewed");
+    anon = "9a9a9a9a-1b1b-4c4c-8d8d-2e2e2e2e2e2e";
+    tracker.track("persona_selected");
+    await tracker.flush();
+    expect(calls.map((c) => [new Headers(c.init.headers).get("x-scoreup-anon"), c.body.events.map((e) => e.name)])).toEqual([
+      [ANON, ["landing_viewed"]],
+      [anon, ["persona_selected"]],
+    ]);
+  });
+
+  it("later events do not push the 2 s send back", async () => {
+    const { tracker, calls } = setup();
+    tracker.track("landing_viewed");
+    await vi.advanceTimersByTimeAsync(1500);
+    tracker.track("persona_selected");
+    await vi.advanceTimersByTimeAsync(500);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].body.events).toHaveLength(2);
+  });
 });
