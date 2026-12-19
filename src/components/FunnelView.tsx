@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Flow } from "@/lib/events/catalog";
 import { flushEvents, useTrackOnce } from "@/lib/events/track";
@@ -75,6 +76,9 @@ export function FunnelView() {
           Live counts from this demo&apos;s anonymous usage events. Counts only: no ids and no
           individual timelines. A person counts at a step only if they did the step before it first.
         </p>
+        <Link href="/case-study" className="self-start text-sm underline underline-offset-4">
+          Case study
+        </Link>
       </header>
 
       <div className="grid gap-4 rounded-2xl bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">

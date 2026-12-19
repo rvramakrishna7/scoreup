@@ -2,13 +2,13 @@
 
 Chat language: Hinglish (LOCKED on 2026-12-18)
 Lane: New project, steps 1 to 12
-Current step: 9 Review and CI for T-017; next T-018
-Progress: 59% on main (16 of 26 tasks); 61% when T-017 merges
+Current step: 9 Review and CI for T-018; next T-019
+Progress: 61% on main (17 of 26 tasks); 63% when T-018 merges
 Gates: G1 2026-12-18 | G2 2026-12-18 | G3 - | G4 -
 Merge mode: B (agent merges task PRs into main when CI is green and the review is clean)
-Current task: T-017 dispute help and Sure handoff
+Current task: T-018 case study
 Blocked: none
-Next: T-018 case study
+Next: T-019 metadata and OG images
 
 ## Notes
 - Before G3: verify repo rate, band and switch rates, balance transfer fees, dispute rule, Neon restore window (T-021).

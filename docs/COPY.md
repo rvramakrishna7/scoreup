@@ -26,7 +26,7 @@ Status: approved by the owner on 2026-12-19, with CR-006 (Farhan 728) and "Examp
 | C-107 | Mock due dates. | honesty | PRD F8 |
 | C-108 | Calendar event title: "Pay {Card A} (ScoreUp reminder)" | copy | PRD F4 |
 | C-109 | Calendar event note: "Mock due date from the ScoreUp demo. Paying by this date keeps your streak going." | copy | PRD F4 |
-| N-101 | Event: all-day on the due date, with a reminder at 09:00 the day before (the device's time) | number | agent choice, follows PRD F4 |
+| N-101 | Event: all-day on the due date, with a reminder at 09:00 the day before (the device's time) | number | agent choice, follows PRD F4; owner approved 2026-12-19 |
 | N-102 | Mock EMI due day: P1 7th, P2 5th, P3 10th of each month (new field on the mock loan) | number | mock data, like the card due days |
 | N-103 | "Next due date": the next date with that day of the month, counted from today in IST; a due day past the month's last day moves to the last day | number | agent choice |
 
@@ -50,8 +50,9 @@ Status: approved by the owner on 2026-12-19, with CR-006 (Farhan 728) and "Examp
 | C-213 | Simulated score: {752} (▲ {17}) | copy | mockup ("▲ 17", "Simulated") |
 | C-214 | Simulation | honesty | PRD F4, F8 |
 | C-215 | Cards at or under 30%: +12 · Card use reduced: +5 · Paid on time: +5 | number | SIMULATION_POINTS, SPEC section 7 |
-| C-224 | Wrong loan removed: +{25} | number | SIMULATION_POINTS.disputeResolved (T-017) |
-| C-225 | Screen reader only: "Streak and next update", "Simulate the next score update", "Streak, {n} of {m} months" | copy | agent, accessibility labels |
+| C-224 | Wrong loan removed: +{25} | number | SIMULATION_POINTS.disputeResolved (T-017); owner approved 2026-12-19 |
+| C-225 | Screen reader only: "Streak and next update", "Simulate the next score update", "Streak, {n} of {m} months" | copy | agent, accessibility labels; owner approved 2026-12-19 |
+| C-226 | 1 month (singular of C-201) | copy | owner approved 2026-12-19 |
 | C-216 | No actions marked done this cycle, so the simulated score did not change. | copy | D-032 |
 | C-217 | New band: {750–799} | copy | PRD section 7 (motion) |
 | C-218 | Sure will tell you when you cross {750} | copy | PRD F4 |
@@ -87,6 +88,8 @@ Status: approved by the owner on 2026-12-19, with CR-006 (Farhan 728) and "Examp
 | C-318 | Wrong amount: your latest statement from the lender. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
 | C-319 | Appears twice: the account numbers of both entries, as shown on the report. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
 | C-320 | Confirm issue | copy | PRD F5 |
+| C-321 | That item is not flagged in this mock report. | copy | fallback for an unknown item or issue (steps 2 and 3); owner approved 2026-12-19 |
+| C-322 | Back to the report | copy | link with C-321; owner approved 2026-12-19 |
 | N-301 | P3 mock report: home loan, Demo Bank (mock), ₹38,00,000, open, paid on time; personal loan, Example Finance (mock), ₹2,00,000, open (suspicious, not his); Card A, Demo Bank (mock), open; Old Card, Sample Bank (mock), closed Mar 2025 but shown open (suspicious); enquiry: Demo Bank (mock), home loan, Jan 2026 | number | PRD section 4 (P3 situation), mock data |
 | N-302 | P1 and P2 mock reports: their loan and cards from the persona data, all correct, one enquiry each | number | mock data |
 
@@ -128,6 +131,9 @@ If T-021 cannot verify C-310 and C-316 to C-319, the app shows "Ask the bureau w
 | C-510 | Live counts, last 30 days, anonymous events only. See the funnel | copy | PRD F9, F7 |
 | C-511 | No events yet. | copy | F7 empty state |
 | C-512 | Next steps: a PostHog adapter for experiments; an A/B test of the review nudge copy; a funnel summary across flows; Lighthouse mobile 90+; a lawyer's check of the DPDP Act before any real launch. | copy | PRD sections 7, 8, TASKS M2/M3 candidates |
+| C-513 | Section labels (C-503) are the headings; C-504 to C-508 and C-512 are shown without their "Label:" prefix, first word capitalised | copy | owner approved 2026-12-19 (D-049) |
+| C-514 | Metric value: {25} of {40} ({63}%); no percentage when the first step has 0 users | number | owner approved 2026-12-19 |
+| C-515 | Key conversion label: Requested a Sure review (the /funnel step label, D-041) | copy | owner approved 2026-12-19 |
 
 ## T-019 Metadata and share images
 
