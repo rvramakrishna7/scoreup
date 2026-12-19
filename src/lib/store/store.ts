@@ -1,6 +1,8 @@
 "use client";
 
 import type { ACTION_IDS } from "@/lib/events/catalog";
+import { simulatePlanUpdate } from "@/lib/plan/update";
+import type { CycleResult } from "@/lib/score/simulate";
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist, type PersistStorage } from "zustand/middleware";
@@ -26,6 +28,9 @@ type Actions = {
   requestReview: () => void;
   setCardSpend: (cardId: string, amount: number) => void;
   setActionDone: (actionId: (typeof ACTION_IDS)[number], done: boolean) => void;
+  /** One simulated reporting cycle (T-015, D-044); returns what changed. */
+  simulateUpdate: () => CycleResult;
+  enableAlert: () => void;
 };
 
 export type AppStore = StoredState & Actions;
@@ -68,6 +73,12 @@ export const useAppStore = create<AppStore>()(
       requestReview: () => set({ reviewRequested: true }),
       setCardSpend: (cardId, amount) => set(withCardSpend(dataOf(get()), cardId, amount)),
       setActionDone: (actionId, done) => set(withActionDone(dataOf(get()), actionId, done)),
+      simulateUpdate: () => {
+        const { state, result } = simulatePlanUpdate(dataOf(get()));
+        set(state);
+        return result;
+      },
+      enableAlert: () => set({ alertEnabled: true }),
     }),
     {
       name: STORAGE_KEY,

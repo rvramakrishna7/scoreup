@@ -6,11 +6,22 @@ import { planActions } from "@/lib/plan/actions";
 import { cardMeters } from "@/lib/plan/utilisation";
 import { getPersona } from "@/lib/personas/personas";
 import { useAppStore, useHydrated } from "@/lib/store/store";
+import { repriceOffer } from "@/lib/finance/reprice";
+import { alertOffer, streakSummary } from "@/lib/plan/update";
+import { crossedBand } from "@/lib/score/bands";
+import { nextReportingDate } from "@/lib/score/simulate";
+import { shortDate } from "@/lib/plan/dueDates";
+import { AlertCard } from "./AlertCard";
+import { DueDates } from "./DueDates";
 import { NeedPersona } from "./NeedPersona";
+import { Nudge } from "./Nudge";
+import { SimulateButton } from "./SimulateButton";
+import { Streak } from "./Streak";
 import { UtilisationMeter } from "./UtilisationMeter";
 
-// PRD F4, first part (T-013): up to 3 actions ranked by estimated impact, and card
-// utilisation meters with a spend edit. Due dates, streak and simulation come in T-014/T-015.
+// PRD F4: up to 3 actions ranked by estimated impact (T-013), card utilisation meters with a
+// spend edit (T-013), due dates with .ics (T-014), monthly streak, next update estimate,
+// "Simulate next update" and the Sure alert (T-015). After a band cross the F3 nudge shows.
 
 export function PlanView() {
   const hydrated = useHydrated();
@@ -20,6 +31,13 @@ export function PlanView() {
   const setCardSpend = useAppStore((s) => s.setCardSpend);
   const setActionDone = useAppStore((s) => s.setActionDone);
   const cycle = useAppStore((s) => s.cycle);
+  const score = useAppStore((s) => s.score);
+  const streakMonths = useAppStore((s) => s.streakMonths);
+  const assumptions = useAppStore((s) => s.assumptions);
+  const alertEnabled = useAppStore((s) => s.alertEnabled);
+  const reviewRequested = useAppStore((s) => s.reviewRequested);
+  const simulateUpdate = useAppStore((s) => s.simulateUpdate);
+  const enableAlert = useAppStore((s) => s.enableAlert);
 
   useTrackOnce("plan_viewed", hydrated && personaId !== null);
 
@@ -29,6 +47,12 @@ export function PlanView() {
   const persona = getPersona(personaId);
   const actions = planActions(persona, cardSpends);
   const meters = cardMeters(persona, cardSpends);
+  const now = new Date();
+  const streak = streakSummary(useAppStore.getState());
+  const offer = repriceOffer(score, persona.score, assumptions);
+  const crossed = crossedBand(persona.score, score);
+  const alert = alertOffer(score);
+  void streakMonths; // re-render when the streak changes
 
   return (
     <div className="flex flex-col gap-8 py-6 md:py-10">
@@ -41,6 +65,16 @@ export function PlanView() {
           are illustrative estimates from the simulation, not a promise.
         </p>
       </header>
+
+      {offer && (
+        <Nudge
+          offer={offer}
+          years={assumptions.tenureYears}
+          reviewRequested={reviewRequested}
+          assumptionsHref="/dashboard#assumptions"
+          alertFiredInto={alertEnabled && crossed ? crossed.label : null}
+        />
+      )}
 
       <section
         aria-labelledby="actions-heading"
@@ -102,6 +136,14 @@ export function PlanView() {
         </ol>
       </section>
 
+      <Streak streak={streak} nextUpdate={shortDate(nextReportingDate(now))} />
+
+      <SimulateButton onSimulate={simulateUpdate} />
+
+      {alert && (alert.threshold > score) && (
+        <AlertCard points={alert.points} threshold={alert.threshold} band={alert.band} enabled={alertEnabled} onEnable={enableAlert} />
+      )}
+
       <section aria-labelledby="cards-heading" className="flex flex-col gap-3">
         <h2 id="cards-heading" className="text-lg font-bold">
           Card use
@@ -121,6 +163,8 @@ export function PlanView() {
           ))}
         </ul>
       </section>
+
+      <DueDates persona={persona} now={now} />
     </div>
   );
 }
