@@ -37,7 +37,11 @@ describe("disputeOutcome", () => {
   });
 
   it("top band: 820 + 25 = 845 has no next band and no rupee line", () => {
-    expect(disputeOutcome(820, defaultAssumptions)).toEqual({ kind: "top", gain: 25, after: 845 });
+    expect(disputeOutcome(820, defaultAssumptions)).toEqual({ kind: "none", gain: 25, after: 845 });
+  });
+
+  it("no rupee line when the next band's rate is not lower than the loan's rate (loan at 7.0%)", () => {
+    expect(disputeOutcome(710, { ...defaultAssumptions, currentRate: 7.0 }).kind).toBe("none");
   });
 
   it("caps at the 900 score maximum: 890 + 25 → 900", () => {

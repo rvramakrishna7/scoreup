@@ -12,8 +12,8 @@ export type DisputeOutcome =
   | { kind: "crossed"; gain: number; after: number; band: Band; saving: number }
   /** Still in the same band: C-406, with the points still needed and that band's saving. */
   | { kind: "same-band"; gain: number; after: number; band: Band; pointsMore: number; next: Band; saving: number }
-  /** Already in the top band: no rupee line. */
-  | { kind: "top"; gain: number; after: number };
+  /** No better band, or its rate is not lower than the loan's: no rupee line. */
+  | { kind: "none"; gain: number; after: number };
 
 export function disputeOutcome(score: number, a: Assumptions): DisputeOutcome {
   const gain = SIMULATION_POINTS.disputeResolved;
@@ -22,6 +22,6 @@ export function disputeOutcome(score: number, a: Assumptions): DisputeOutcome {
   if (crossed) return { kind: "crossed", gain, after, band: crossed.toBand, saving: crossed.saving.totalInterestDiff };
   const next = nextBand(after);
   const atNext = next ? repriceOffer(next.min, score, a) : null;
-  if (!next || !atNext) return { kind: "top", gain, after };
+  if (!next || !atNext) return { kind: "none", gain, after };
   return { kind: "same-band", gain, after, band: bandFor(after), pointsMore: next.min - after, next, saving: atNext.saving.totalInterestDiff };
 }

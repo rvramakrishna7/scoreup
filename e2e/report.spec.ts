@@ -152,3 +152,42 @@ test("step 3 with an unknown issue goes back to the report", async ({ page }) =>
   await page.goto("/report/help?item=p3-pl&issue=bogus");
   await expect(page.getByText("That item is not flagged in this mock report.")).toBeVisible();
 });
+
+test("the closed card (wrong status) gets Sure help but no score or rupee estimate (SPEC: +25 only for a wrong loan)", async ({ page }) => {
+  await seedPersona(page, "P3");
+  await page.goto("/report/help?item=p3-oc&issue=wrong-status");
+  const help = page.getByTestId("dispute-help");
+  await expect(help).toContainText("Old Card · Sample Bank (mock): The status is wrong (for example, closed shown as open)");
+  await expect(help).not.toContainText("Estimated score after the fix");
+  await expect(help).not.toContainText("less interest");
+  await expect(page.getByRole("button", { name: "Let Sure's team raise and follow up this dispute" })).toBeVisible();
+});
+
+test("help asked for the wrong loan does not show as asked for the closed card", async ({ page }) => {
+  await seedPersona(page, "P3");
+  await page.goto("/report/help?item=p3-pl&issue=not-mine");
+  await page.getByRole("button", { name: "Let Sure's team raise and follow up this dispute" }).click();
+  await expect(page.getByRole("list", { name: "Dispute status" })).toBeVisible();
+  // Keyboard focus moves into the new status section (the button is gone).
+  expect(await page.evaluate(() => document.activeElement?.closest("[data-testid=dispute-status]") !== null)).toBe(true);
+  await page.goto("/report/help?item=p3-oc&issue=wrong-status");
+  await expect(page.getByTestId("dispute-help")).toBeVisible();
+  await expect(page.getByText(/Noted\. In the real app/)).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Dispute status" })).toHaveCount(0);
+});
+
+test("an invalid issue sends no dispute_issue_confirmed; a reload after the request sends no second one", async ({ page }) => {
+  const events = recordEvents(page);
+  await seedPersona(page, "P3");
+  await page.goto("/report/help?item=p3-pl&issue=bogus");
+  await expect(page.getByText("That item is not flagged in this mock report.")).toBeVisible();
+  await page.goto("/report/help?item=p3-pl&issue=not-mine");
+  await page.getByRole("button", { name: "Let Sure's team raise and follow up this dispute" }).click();
+  // Sent on the tap itself, without a page hide.
+  await expect.poll(events, { timeout: 15_000 }).toContain('"sure_dispute_help_requested"');
+  await page.reload();
+  await expect(page.getByRole("list", { name: "Dispute status" })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await page.waitForTimeout(1_000);
+  expect(events().split('"dispute_issue_confirmed"').length - 1).toBe(1);
+});

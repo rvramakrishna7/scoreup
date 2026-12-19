@@ -2,23 +2,21 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NeedPersona } from "@/components/NeedPersona";
 import { StepShell } from "@/components/StepShell";
-import { DISPUTE_ISSUES } from "@/lib/events/catalog";
-import { track, useTrackOnce } from "@/lib/events/track";
+import { flushEvents, track, useTrackOnce } from "@/lib/events/track";
 import { formatRupees } from "@/lib/finance/format";
 import { getPersona } from "@/lib/personas/personas";
 import { findReportItem } from "@/lib/personas/report";
 import { disputeOutcome } from "@/lib/plan/dispute";
 import { useAppStore, useHydrated } from "@/lib/store/store";
-import { ISSUE_LABELS } from "../issue/view";
+import { ISSUE_LABELS, isIssue } from "@/lib/personas/issues";
 
 // PRD F5 step 3: summary, estimated score after the fix and its rupee effect (F2, estimate),
 // the Sure button, and a mock status tracker. C-413 (30-day rule) is [VERIFY], so not shown.
-
-type Issue = (typeof DISPUTE_ISSUES)[number];
-const isIssue = (x: string | null): x is Issue => (DISPUTE_ISSUES as readonly string[]).includes(x ?? "");
+// The estimate shows only for removing the wrong loan (SPEC section 7); the stored request
+// (disputeHelpRequested) belongs to that item, other items keep it for this visit (D-048).
 const STATUS = ["Raised", "Under review", "Resolved"] as const;
 
 export function HelpRoute() {
@@ -31,13 +29,21 @@ function HelpView({ itemId, issue }: { itemId: string; issue: string | null }) {
   const personaId = useAppStore((s) => s.personaId);
   const score = useAppStore((s) => s.score);
   const assumptions = useAppStore((s) => s.assumptions);
-  const requested = useAppStore((s) => s.disputeHelpRequested);
+  const storedRequest = useAppStore((s) => s.disputeHelpRequested);
   const requestDisputeHelp = useAppStore((s) => s.requestDisputeHelp);
   const sent = useRef(false);
+  const statusRef = useRef<HTMLHeadingElement>(null);
+  const [justRequested, setJustRequested] = useState(false);
 
   const item = personaId ? findReportItem(getPersona(personaId), itemId) : null;
   const valid = item !== null && isIssue(issue);
-  useTrackOnce("dispute_issue_confirmed", hydrated && valid);
+  const requested = justRequested || (item?.removesWrongLoan === true && storedRequest);
+  // Step 3 opening counts once; a reload after the request does not count it again.
+  useTrackOnce("dispute_issue_confirmed", hydrated && valid && !requested);
+  // The button goes away on the tap: move keyboard focus to the new status section.
+  useEffect(() => {
+    if (justRequested) statusRef.current?.focus();
+  }, [justRequested]);
 
   if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
   if (!personaId) return <NeedPersona />;
@@ -52,7 +58,7 @@ function HelpView({ itemId, issue }: { itemId: string; issue: string | null }) {
     );
   }
 
-  const o = disputeOutcome(score, assumptions);
+  const o = item.removesWrongLoan && issue === "not-mine" ? disputeOutcome(score, assumptions) : null;
 
   return (
     <StepShell step={3} of={3} backHref={`/report/issue?item=${item.id}&mark=${issue}`}>
@@ -64,25 +70,29 @@ function HelpView({ itemId, issue }: { itemId: string; issue: string | null }) {
           <p className="font-semibold">
             {item.name}: {ISSUE_LABELS[issue]}
           </p>
-          <p className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-lg font-bold">Estimated score after the fix: {o.after}</span>
-            <span className="rounded-full border border-white/15 px-2 py-0.5 text-xs text-muted">Estimate</span>
-          </p>
-          {o.kind === "crossed" && (
+          {o && (
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-lg font-bold">Estimated score after the fix: {o.after}</span>
+              <span className="rounded-full border border-white/15 px-2 py-0.5 text-xs text-muted">Estimate</span>
+            </p>
+          )}
+          {o?.kind === "crossed" && (
             <p className="text-sm">
               That moves you to the {o.band.label} band: about {formatRupees(o.saving)} less interest over the loan
               (estimate).
             </p>
           )}
-          {o.kind === "same-band" && (
+          {o?.kind === "same-band" && (
             <p className="text-sm">
               Still in the {o.band.label} band, so no rate change from this alone. {o.pointsMore} more points reach{" "}
               {o.next.label}, worth about {formatRupees(o.saving)} over the loan (estimate).
             </p>
           )}
-          <Link href="/dashboard#assumptions" className="self-start text-sm underline underline-offset-4">
-            How we calculated this
-          </Link>
+          {o && o.kind !== "none" && (
+            <Link href="/dashboard#assumptions" className="self-start text-sm underline underline-offset-4">
+              How we calculated this
+            </Link>
+          )}
         </section>
 
         <p role="status" className="text-sm">
@@ -92,8 +102,8 @@ function HelpView({ itemId, issue }: { itemId: string; issue: string | null }) {
         </p>
 
         {requested ? (
-          <section aria-labelledby="status-heading" className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
-            <h2 id="status-heading" className="sr-only">
+          <section data-testid="dispute-status" aria-labelledby="status-heading" className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
+            <h2 id="status-heading" ref={statusRef} tabIndex={-1} className="sr-only">
               Dispute status
             </h2>
             <ol aria-label="Dispute status" className="flex flex-wrap gap-2">
@@ -119,8 +129,10 @@ function HelpView({ itemId, issue }: { itemId: string; issue: string | null }) {
               onClick={() => {
                 if (sent.current) return; // one request per tap, even on a double tap
                 sent.current = true;
-                track("sure_dispute_help_requested", { scoreGain: o.after - score });
-                requestDisputeHelp();
+                track("sure_dispute_help_requested", { scoreGain: o ? o.after - score : 0 });
+                void flushEvents(); // the last funnel step: send now, not on the next page hide
+                if (item.removesWrongLoan) requestDisputeHelp();
+                setJustRequested(true);
               }}
               className="min-h-12 rounded-full bg-lime px-5 text-sm font-extrabold text-ink"
             >
