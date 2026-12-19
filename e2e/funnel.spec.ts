@@ -7,20 +7,36 @@ import { seedPersona } from "./seed";
 // The e2e server stores events in PGlite (DATABASE_URL=pglite://memory).
 
 const users = (page: Page) => page.getByTestId("step-users").allInnerTexts();
+
+/** Counts /api/events requests and their answers, so a test can wait until all are stored. */
+function recordEvents(page: Page, lastEvent: string) {
+  let requests = 0;
+  let sawLast = false;
+  const statuses: number[] = [];
+  page.on("request", (r) => {
+    if (!r.url().endsWith("/api/events")) return;
+    requests++;
+    if (r.postData()?.includes(`"${lastEvent}"`)) sawLast = true;
+  });
+  page.on("response", (r) => {
+    if (r.url().endsWith("/api/events")) statuses.push(r.status());
+  });
+  // Done once the last event was sent and every request so far answered 202.
+  return () => sawLast && statuses.length === requests && statuses.every((s) => s === 202);
+}
 // Counts come from the database through the dev server; under 12 workers a read can take
 // longer than the default 5 s (same budget as e2e/events.spec.ts).
 const NET = 15_000;
 
 test("my review clicks appear with Only my session", async ({ page }) => {
+  const allStored = recordEvents(page, "sure_review_requested");
   await seedPersona(page, "P2", { score: 752 });
   await page.goto("/dashboard");
   await page.getByRole("link", { name: "Let Sure review my rate" }).click();
-  // Wait until the batch with the key conversion is stored (202), however it is batched.
-  const stored = page.waitForResponse(
-    (r) => r.url().endsWith("/api/events") && r.request().postData()!.includes("sure_review_requested") && r.status() === 202,
-  );
   await page.getByRole("button", { name: "Request review" }).click();
-  await stored;
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  // Every batch (however the 2 s timer split them) must be stored before the funnel reads.
+  await expect.poll(allStored, { timeout: NET }).toBe(true);
 
   await page.goto("/funnel");
   await page.getByLabel("Only my session").check();
@@ -45,7 +61,8 @@ test("Sample data shows the banner and the fixed sample counts, and turns Only m
   await page.goto("/funnel");
   await page.getByLabel("Only my session").check();
   await page.getByLabel("Sample data").check();
-  await expect(page.getByRole("status").filter({ hasText: "Sample data" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Sample data: made-up counts");
+  await expect(page.getByText("Date range and Only my session are off while Sample data is on.")).toBeVisible();
   // Sample counts for review from src/lib/funnel/sample.ts, in Indian number format.
   const expected = SAMPLE_FUNNELS.review.map((n) => n.toLocaleString("en-IN"));
   await expect.poll(() => users(page)).toEqual(expected);

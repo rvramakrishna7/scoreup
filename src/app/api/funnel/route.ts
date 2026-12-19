@@ -4,6 +4,7 @@ import { logDbError } from "@/lib/db/log";
 import { FLOWS } from "@/lib/events/catalog";
 import { anonIdSchema } from "@/lib/events/schema";
 import { funnelFor } from "@/lib/funnel/definitions";
+import { addDays, istToday } from "@/lib/funnel/dates";
 import { funnelCounts, withDrops } from "@/lib/funnel/query";
 import { SAMPLE_FUNNELS } from "@/lib/funnel/sample";
 import { checkFunnelReadLimit, cleanupExpired } from "@/lib/ratelimit";
@@ -39,15 +40,6 @@ const querySchema = z
     return { flow: q.flow, from, to, mine: q.mine === "1", sample: q.sample === "1" };
   });
 
-function istToday(): string {
-  return new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
-}
-
-function addDays(d: string, n: number): string {
-  const t = new Date(`${d}T00:00:00Z`);
-  t.setUTCDate(t.getUTCDate() + n);
-  return t.toISOString().slice(0, 10);
-}
 
 export async function GET(req: Request): Promise<Response> {
   const params = Object.fromEntries(new URL(req.url).searchParams);

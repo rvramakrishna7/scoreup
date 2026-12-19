@@ -37,7 +37,8 @@ export function FunnelChart({ steps, keyConversion }: { steps: FunnelStepCount[]
             <div className="h-2 overflow-hidden rounded bg-white/10" aria-hidden="true">
               <div className="h-full rounded bg-green" style={{ width: `${(s.users / top) * 100}%` }} />
             </div>
-            {i > 0 && (
+            {/* With nobody at the step before, a drop % would mean nothing. */}
+            {i > 0 && steps[i - 1].users > 0 && (
               <p data-testid="step-drop" className="text-xs text-muted">
                 {s.dropPct}% dropped after the step before
               </p>

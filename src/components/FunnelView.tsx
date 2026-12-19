@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Flow } from "@/lib/events/catalog";
 import { flushEvents, useTrackOnce } from "@/lib/events/track";
+import { addDays, istToday } from "@/lib/funnel/dates";
 import { FLOW_NAMES, FLOW_ORDER, funnelFor } from "@/lib/funnel/definitions";
 import type { FunnelStepCount } from "@/lib/funnel/query";
 import { useAppStore, useHydrated } from "@/lib/store/store";
@@ -17,18 +18,10 @@ const RANGES = [
   { days: 90, label: "Last 90 days" },
 ] as const;
 
+/** Longest wait for my waiting events before the funnel is read anyway. */
+const FLUSH_WAIT_MS = 3_000;
+
 type Result = { status: "loading" } | { status: "error" } | { status: "ok"; steps: FunnelStepCount[]; sample: boolean };
-
-/** Today as an IST calendar date, from the browser clock (D-041). */
-function istToday(now = new Date()): string {
-  return new Date(now.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
-}
-
-function addDays(d: string, n: number): string {
-  const t = new Date(`${d}T00:00:00Z`);
-  t.setUTCDate(t.getUTCDate() + n);
-  return t.toISOString().slice(0, 10);
-}
 
 export function FunnelView() {
   const hydrated = useHydrated();
@@ -50,8 +43,9 @@ export function FunnelView() {
     (async () => {
       setResult({ status: "loading" });
       try {
-        // Send my waiting events first, so "Only my session" includes my latest clicks.
-        if (mine) await flushEvents();
+        // Send my waiting events first, so "Only my session" includes my latest clicks,
+        // but never wait more than FLUSH_WAIT_MS for them.
+        if (mine) await Promise.race([flushEvents(), new Promise((r) => setTimeout(r, FLUSH_WAIT_MS))]);
         const res = await fetch(`/api/funnel?${params}`, {
           headers: mine ? { "x-scoreup-anon": anonId } : {},
           signal: ctrl.signal,
@@ -70,6 +64,8 @@ export function FunnelView() {
   const def = funnelFor(flow);
   const keyConversion = flow === "review" ? def.steps.at(-1)?.name : undefined;
   const empty = result.status === "ok" && (result.steps[0]?.users ?? 0) === 0;
+  // Controls wait for hydration: a change made before React takes over would be lost.
+  const off = !hydrated;
 
   return (
     <div className="flex flex-col gap-6 py-6 md:py-10">
@@ -87,7 +83,8 @@ export function FunnelView() {
           <select
             value={flow}
             onChange={(e) => setFlow(e.target.value as Flow)}
-            className="min-h-11 rounded-lg border border-white/20 bg-bg px-3"
+            disabled={off}
+            className="min-h-11 rounded-lg border border-white/20 bg-bg px-3 disabled:opacity-40"
           >
             {FLOW_ORDER.map((f) => (
               <option key={f} value={f}>
@@ -101,7 +98,8 @@ export function FunnelView() {
           <select
             value={days}
             onChange={(e) => setDays(Number(e.target.value))}
-            disabled={sample}
+            disabled={off || sample}
+            aria-describedby={sample ? "sample-hint" : undefined}
             className="min-h-11 rounded-lg border border-white/20 bg-bg px-3 disabled:opacity-40"
           >
             {RANGES.map((r) => (
@@ -115,7 +113,8 @@ export function FunnelView() {
           <input
             type="checkbox"
             checked={mine}
-            disabled={sample}
+            disabled={off || sample}
+            aria-describedby={sample ? "sample-hint" : undefined}
             onChange={(e) => setMine(e.target.checked)}
             className="size-5 accent-white disabled:opacity-40"
           />
@@ -125,27 +124,30 @@ export function FunnelView() {
           <input
             type="checkbox"
             checked={sample}
+            disabled={off}
             onChange={(e) => {
               setSample(e.target.checked);
               if (e.target.checked) setMine(false);
             }}
-            className="size-5 accent-white"
+            className="size-5 accent-white disabled:opacity-40"
           />
           <span className="font-semibold">Sample data</span>
         </label>
+        {sample && (
+          <p id="sample-hint" className="text-xs text-muted sm:col-span-2 lg:col-span-4">
+            Date range and Only my session are off while Sample data is on.
+          </p>
+        )}
       </div>
 
-      {sample && (
-        <p role="status" className="rounded-xl border border-orange/60 px-4 py-3 text-sm">
-          <strong>Sample data</strong>: made-up counts to show the layout. Not real users, and never
-          mixed with real events.
-        </p>
-      )}
-
-      <section aria-labelledby="flow-heading" aria-busy={result.status === "loading"} className="flex flex-col gap-3">
-        <h2 id="flow-heading" className="text-lg font-bold">
-          {FLOW_NAMES[flow]}
-        </h2>
+      {/* One live region that is always in the page, so screen readers hear each change. */}
+      <div role="status" aria-live="polite" className="flex flex-col gap-3 empty:hidden">
+        {sample && (
+          <p data-testid="sample-banner" className="rounded-xl border border-orange/60 px-4 py-3 text-sm">
+            <strong>Sample data</strong>: made-up counts to show the layout. Not real users, and never
+            mixed with real events.
+          </p>
+        )}
         {result.status === "error" && (
           <p data-testid="funnel-error" className="rounded-xl border border-white/20 px-4 py-3 text-sm text-muted">
             Funnel data is not available right now. Try again later, or turn on Sample data.
@@ -156,6 +158,12 @@ export function FunnelView() {
             No events in this range yet{mine ? " from this browser" : ""}. Use the app, then come back here.
           </p>
         )}
+      </div>
+
+      <section aria-labelledby="flow-heading" aria-busy={result.status === "loading"} className="flex flex-col gap-3">
+        <h2 id="flow-heading" className="text-lg font-bold">
+          {FLOW_NAMES[flow]}
+        </h2>
         {/* Steps stay visible at 0, so an empty funnel still shows what is counted. */}
         {result.status === "ok" && <FunnelChart steps={result.steps} keyConversion={keyConversion} />}
         {result.status === "loading" && <div className="min-h-40" />}
