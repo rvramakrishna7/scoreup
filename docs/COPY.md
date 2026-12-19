@@ -11,7 +11,7 @@ speed rules). Text that is not here, or that changes meaning, still needs the ow
 - Items marked **[VERIFY]** are shown only after T-021 checks them; until then the app
   leaves them out (PRD section 2 rule).
 
-Status: draft, waiting for the owner's approval (2026-12-19).
+Status: approved by the owner on 2026-12-19, with CR-006 (Farhan 728) and "Example Finance (mock)".
 
 ## T-014 Due dates (`/plan`)
 
@@ -77,7 +77,7 @@ Status: draft, waiting for the owner's approval (2026-12-19).
 | C-310 | Errors like these can lower a score until the bureau corrects them. | claim | Sure blog "hidden-loans-in-your-name" (PRD section 2; body to be read in T-021) **[VERIFY]** |
 | C-311 | No issues found in this mock report. | copy | PRD F5 |
 | C-312 | Back to your plan | copy | PRD F5 |
-| C-313 | What is wrong with {Personal loan, QuickCash Finance (mock)}? | copy | PRD F5 |
+| C-313 | What is wrong with {Personal loan, Example Finance (mock)}? | copy | PRD F5 |
 | C-314 | It is not mine / The status is wrong (for example, closed shown as open) / The amount is wrong / It appears twice | copy | DISPUTE_ISSUES (D-036) |
 | C-315 | What bureaus often ask for | copy | PRD F5 ("what proof is usually needed") |
 | C-316 | Not mine: a short note that you never took it, and ID proof. If it looks like fraud, a police complaint. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
@@ -85,7 +85,7 @@ Status: draft, waiting for the owner's approval (2026-12-19).
 | C-318 | Wrong amount: your latest statement from the lender. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
 | C-319 | Appears twice: the account numbers of both entries, as shown on the report. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
 | C-320 | Confirm issue | copy | PRD F5 |
-| N-301 | P3 mock report: home loan, Demo Bank (mock), ₹38,00,000, open, paid on time; personal loan, QuickCash Finance (mock), ₹2,00,000, open (suspicious, not his); Card A, Demo Bank (mock), open; Old Card, Sample Bank (mock), closed Mar 2025 but shown open (suspicious); enquiry: Demo Bank (mock), home loan, Jan 2026 | number | PRD section 4 (P3 situation), mock data |
+| N-301 | P3 mock report: home loan, Demo Bank (mock), ₹38,00,000, open, paid on time; personal loan, Example Finance (mock), ₹2,00,000, open (suspicious, not his); Card A, Demo Bank (mock), open; Old Card, Sample Bank (mock), closed Mar 2025 but shown open (suspicious); enquiry: Demo Bank (mock), home loan, Jan 2026 | number | PRD section 4 (P3 situation), mock data |
 | N-302 | P1 and P2 mock reports: their loan and cards from the persona data, all correct, one enquiry each | number | mock data |
 
 If T-021 cannot verify C-310 and C-316 to C-319, the app shows "Ask the bureau what proof it needs." instead (PRD section 2 rule).
@@ -95,17 +95,18 @@ If T-021 cannot verify C-310 and C-316 to C-319, the app shows "Ask the bureau w
 | ID | Text | Kind | Source |
 |---|---|---|---|
 | C-401 | Summary | copy | PRD F5 |
-| C-402 | {Personal loan, QuickCash Finance (mock)}: {It is not mine} | copy | PRD F5 |
-| C-403 | Estimated score after the fix: {727} | copy | PRD F5 |
+| C-402 | {Personal loan, Example Finance (mock)}: {It is not mine} | copy | PRD F5 |
+| C-403 | Estimated score after the fix: {753} | copy | PRD F5 (P3: 728 + 25 = 753) |
 | C-404 | Estimate | honesty | PRD F8 |
 | N-401 | +25 points for a removed wrong loan, one time | number | SIMULATION_POINTS.disputeResolved, SPEC section 7 |
-| C-405 | That moves you to the {750–799} band: about {₹X} less interest over the loan (estimate). | copy | PRD F5 (rupee effect via F2) |
-| C-406 | Still in the {700–749} band, so no rate change from this alone. {23} more points reach {750–799}, worth about {₹X} over the loan (estimate). | copy | PRD F5, F2; P3 702 + 25 = 727 stays in 700–749 |
+| C-405 | That moves you to the {750–799} band: about {₹X} less interest over the loan (estimate). | copy | PRD F5 (rupee effect via F2); P3 728 + 25 = 753 crosses 750 (CR-006) |
+| C-406 | Still in the {700–749} band, so no rate change from this alone. {23} more points reach {750–799}, worth about {₹X} over the loan (estimate). | copy | PRD F5, F2; fallback when a fix does not cross a band (not P3 after CR-006) |
 | C-407 | How we calculated this | copy | existing link text (F8) |
 | C-408 | Let Sure's team raise and follow up this dispute | copy | PRD F5 |
 | C-409 | Demo: nothing is sent to Sure. | honesty | PRD F8 |
 | C-410 | Noted. In the real app, Sure's team would raise this with the bureau and follow it up with you. Demo: nothing was sent to Sure. | honesty | PRD F5, F8 |
 | C-411 | Raised → Under review → Resolved | copy | PRD F5 |
+| C-414 | Once it is fixed, let Sure review your rate | copy | CR-006 (dispute flow ends on the Sure review path), existing F3 button text |
 | C-412 | Mock status for the demo. | honesty | PRD F5, F8 |
 | C-413 | Bureaus must resolve a dispute within 30 days. | claim | RBI circular **[VERIFY]** in T-021; left out unless verified |
 
@@ -117,7 +118,7 @@ If T-021 cannot verify C-310 and C-316 to C-319, the app shows "Ask the bureau w
 | C-502 | On this page | copy | PRD F9 (contents list) |
 | C-503 | Problem / User / Key decisions / What we cut and why / Metrics / Next steps | copy | PRD F9 |
 | C-504 | Problem: A home loan rate is the RBI repo rate plus a spread, and the credit score is one input to that spread. Borrowers rarely see what a few score points are worth in rupees, so they neither improve the score nor ask their lender for a better rate. ScoreUp shows that number and ends every flow in a Sure action. | claim | Sure blog "why-cibil-score-alone-doesnt-decide-your-home-loan-rate" (PRD section 2) |
-| C-505 | User: Indian home loan borrowers, shown as three mock people: Rohit (680, cards about 70% used, one late payment), Ananya (735, close to the 750 band) and Farhan (702, an error on his report). | copy | PRD section 4, personas |
+| C-505 | User: Indian home loan borrowers, shown as three mock people: Rohit (680, cards about 70% used, one late payment), Ananya (735, close to the 750 band) and Farhan (728, an error on his report). | copy | PRD section 4, personas |
 | C-506 | Key decisions: taken from docs/DECISIONS.md in the repo, each with its reason. | copy | PRD F9 (one source) |
 | C-507 | What we cut and why: real bureau pulls, KYC, OTP and login (a demo needs none); sending anything to Sure, a bank or a bureau (every Sure action is a demo); do-it-yourself letters and bank email templates (each flow ends with Sure); a general expense tracker (only card spend matters for utilisation); native apps; payments. | copy | PRD section 6 |
 | C-508 | Metrics: the key conversion is sure_review_requested, a user asking Sure to review their rate. | copy | PRD section 3 |

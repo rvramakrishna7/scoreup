@@ -14,7 +14,7 @@ test.describe("landing", () => {
     await expect(cards.nth(1)).toContainText("Ananya");
     await expect(cards.nth(1)).toContainText("735");
     await expect(cards.nth(2)).toContainText("Farhan");
-    await expect(cards.nth(2)).toContainText("702");
+    await expect(cards.nth(2)).toContainText("728");
   });
 
   test("first-load notice links to privacy and stays dismissed", async ({ page }) => {

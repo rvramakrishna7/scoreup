@@ -84,7 +84,7 @@ Roles: no login. Every visitor is anonymous and the same type of user.
 |---|---|---|---|---|
 | P1 | Rohit | 680 | High card utilisation (~70%), one late payment | Action plan, big rupee gap |
 | P2 | Ananya | 735 | Close to the 750 band, utilisation ~40% | Sure review after a small gain |
-| P3 | Farhan | 702 | Report has an error (a loan that is not his, a closed card shown open) | Error check and Sure dispute help |
+| P3 | Farhan | 728 | Report has an error (a loan that is not his, a closed card shown open) | Error check and Sure dispute help |
 
 ## 5. Features
 
@@ -387,4 +387,5 @@ None.
 | 0.2 | 2026-12-18 | Name set to ScoreUp. Q1, Q2, Q4, Q5 decided. Fortnightly reporting and 30% utilisation guidance verified by the owner. Repo rate, band rates and dispute rule stay [VERIFY] until G3. Streak changed to monthly on-time payments. "Simulate next update" added to F4. Added F9 case study page and F10 share preview |
 | 0.3 | 2026-12-18 | CR-001 (`APPROVED CHANGE`): label "Demo for Sure" (footer and OG: "Demo for Sure · not an official Sure product"). Every main flow ends in a Sure action; DIY paths removed. F3 rewritten as "Let Sure review your rate" with a balance transfer option. Sure handoffs added to F4 (alert) and F5 (dispute help). Key conversion is `sure_review_requested`. Funnel order rule and "Sample data" toggle added to F7. Basic motion moved into M1. Region A (both Singapore) and Neon decided |
 | 0.4 | 2026-12-19 | CR-004 (`APPROVED CHANGE`): F6 returns HTTP 413 (not 400) for an oversized body, matching SPEC section 5 and the code |
+| 0.6 | 2026-12-19 | CR-006 (`APPROVED CHANGE`): Farhan (P3) starts at 728, so the dispute fix (+25 = 753) crosses into 750–799 and F5 ends with a rupee effect and the Sure review path |
 | 0.5 | 2026-12-19 | CR-005 (`APPROVED CHANGE`): taps now send anonymous usage events, so the demo copy says "Demo: nothing is sent to Sure" (step 1) and "Demo: nothing was sent to Sure" (confirmations); demo rule, F3, F5, F8 and section 8 updated |

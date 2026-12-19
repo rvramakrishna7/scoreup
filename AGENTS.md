@@ -56,6 +56,10 @@ Same quality, less waiting and repeated work.
   security.
 - While CI or a review runs, start the next independent task.
 - T-014 and T-015 ship as one PR (same page).
+- While text waits for the owner, build the logic, tests and layout with text keys and swap
+  the text in after the yes. Never leave a task unstarted because of copy.
+- Mock company names must be clearly fictional ("Example Finance (mock)"), never a name
+  that could be a real lender.
 - Updates: 3 lines (task, proof, link) plus the status bar, unless the owner is needed.
   Docs-only PRs skip the review subagent.
 - Stop every process you start (servers, test databases, terminal tabs) before the step ends.
