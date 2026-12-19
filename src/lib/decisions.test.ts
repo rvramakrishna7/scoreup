@@ -32,6 +32,8 @@ describe("parseDecisions", () => {
 
   it("fails loudly on a malformed decision line instead of dropping it", () => {
     expect(() => parseDecisions("D-003 | 2026-12-18 | only three fields")).toThrow(/D-003/);
+    expect(() => parseDecisions("D-050| 2026-12-19 | a | b | c | d")).toThrow(/D-050/);
+    expect(() => parseDecisions("D-051  | 2026-12-19 | a | b | c | d")).toThrow(/D-051/);
   });
 
   it("the real docs/DECISIONS.md: every D- line parses, ids unique and ascending", () => {

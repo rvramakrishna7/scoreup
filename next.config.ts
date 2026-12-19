@@ -30,7 +30,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // /case-study reads docs/DECISIONS.md at module scope during the build (PRD F9: one source for
-  // decisions). The page is fully static; tracing the file keeps any server render safe too.
+  // decisions). The function also runs at request time (bot user agents bypass the prerender),
+  // so the file must be traced.
   outputFileTracingIncludes: { "/case-study": ["./docs/DECISIONS.md"] },
   turbopack: {
     rules: {

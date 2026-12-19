@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
+import { InlineCode } from "@/components/InlineCode";
 import { parseDecisions } from "@/lib/decisions";
 import { CaseStudyMetrics } from "./metrics";
 
@@ -8,7 +9,8 @@ export const metadata: Metadata = { title: "Case study" };
 
 // PRD F9, simple M1 version. Text from docs/COPY.md C-501 to C-512; each section's label is
 // its heading. Decisions are read from docs/DECISIONS.md once, at module scope, so the list
-// is part of the static shell (next.config.ts traces the file for the server function).
+// is part of the static shell. The function also runs at request time (bot user agents bypass
+// the prerender), so next.config.ts traces the file.
 const decisions = parseDecisions(readFileSync(path.join(process.cwd(), "docs/DECISIONS.md"), "utf8"));
 
 const SECTIONS = [
@@ -37,8 +39,10 @@ export default function CaseStudyPage() {
     <article className="flex max-w-3xl flex-col gap-10 py-8 md:py-14">
       <h1 className="text-4xl font-black tracking-tight">Case study</h1>
 
-      <nav aria-label="On this page" className="flex flex-col gap-2 rounded-2xl bg-surface p-4">
-        <p className="text-sm font-bold">On this page</p>
+      <nav aria-labelledby="toc-heading" className="flex flex-col gap-2 rounded-2xl bg-surface p-4">
+        <p id="toc-heading" className="text-sm font-bold">
+          On this page
+        </p>
         <ol className="flex flex-col gap-1 text-sm">
           {SECTIONS.map((s) => (
             <li key={s.id}>
@@ -66,8 +70,12 @@ export default function CaseStudyPage() {
               <p className="font-mono text-xs text-muted">
                 {d.id} · {d.date}
               </p>
-              <p className="font-semibold break-words">{d.decision}</p>
-              <p className="text-sm text-muted break-words">{d.why}</p>
+              <p className="font-semibold break-words">
+                <InlineCode text={d.decision} />
+              </p>
+              <p className="text-sm text-muted break-words">
+                <InlineCode text={d.why} />
+              </p>
             </li>
           ))}
         </ol>

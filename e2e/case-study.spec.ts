@@ -16,6 +16,8 @@ test("sections in order, each reachable from the contents list", async ({ page }
   await expect(page.getByRole("heading", { level: 1, name: "Case study" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2 })).toHaveText(SECTIONS);
   const toc = page.getByRole("navigation", { name: "On this page" });
+  await expect(page.getByRole("main").locator("code").first()).toBeVisible(); // backticks shown as code
+  expect(await page.getByRole("main").innerText()).not.toContain("`");
   await expect(toc.getByRole("link")).toHaveText(SECTIONS);
   for (const name of SECTIONS) {
     const href = await toc.getByRole("link", { name, exact: true }).getAttribute("href");
@@ -56,7 +58,7 @@ test("metrics lead with sure_review_requested and count my request (live, aggreg
   await expect(metrics).toContainText("Live counts, last 30 days, anonymous events only.");
   await expect(metrics.getByRole("link", { name: "See the funnel" })).toHaveAttribute("href", "/funnel");
   await expect(metrics.getByTestId("metric")).toHaveCount(4);
-  await expect(metrics).toContainText("% of users shown the reprice nudge who reach `sure_review_requested`.");
+  await expect(metrics).toContainText("% of users shown the reprice nudge who reach sure_review_requested.");
   const before = await keyCount(page);
 
   // One review request in a fresh session (other workers can only add more).
@@ -70,7 +72,13 @@ test("metrics lead with sure_review_requested and count my request (live, aggreg
 
   await page.goto("/case-study");
   await expect(page.getByTestId("key-conversion")).toBeVisible({ timeout: NET });
+  // Other workers share the database, so the page total can only be checked as "at least one more".
   expect(await keyCount(page)).toBeGreaterThanOrEqual(before + 1);
+  // This session's own request is counted at the last review step (same query as the page).
+  const anon = await page.evaluate(() => JSON.parse(localStorage.getItem("scoreup:v1")!).state.anonId as string);
+  const mine = await page.request.get("/api/funnel?flow=review&mine=1", { headers: { "x-scoreup-anon": anon } });
+  const steps = ((await mine.json()) as { steps: { name: string; users: number }[] }).steps;
+  expect(steps.find((s) => s.name === "sure_review_requested")!.users).toBe(1);
 });
 
 test("the footer and /funnel link to the case study", async ({ page }) => {
