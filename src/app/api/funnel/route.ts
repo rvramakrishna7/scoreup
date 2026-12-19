@@ -6,7 +6,7 @@ import { anonIdSchema } from "@/lib/events/schema";
 import { funnelFor } from "@/lib/funnel/definitions";
 import { funnelCounts, withDrops } from "@/lib/funnel/query";
 import { SAMPLE_FUNNELS } from "@/lib/funnel/sample";
-import { checkFunnelReadLimit } from "@/lib/ratelimit";
+import { checkFunnelReadLimit, cleanupExpired } from "@/lib/ratelimit";
 
 // SPEC section 5. Aggregate counts only. mine=1 reads the anon id from the header, never
 // the URL. sample=1 answers from src/lib/funnel/sample.ts without touching the database.
@@ -17,7 +17,8 @@ const DEFAULT_DAYS = 30;
 const json = (status: number, body: unknown) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
-const day = z.iso.date();
+// From 2020 (no events can be older) to tomorrow; Postgres cannot store years like 0000.
+const day = z.iso.date().refine((d) => d >= "2020-01-01" && d <= addDays(istToday(), 1), "date out of range");
 
 const querySchema = z
   .strictObject({
@@ -63,6 +64,8 @@ export async function GET(req: Request): Promise<Response> {
 
   const base = { flow: q.flow, from: q.from, to: q.to };
 
+  // Sample data is the same for everyone, so mine does not change it (the page turns
+  // "Only my session" off while "Sample data" is on).
   if (q.sample) {
     const def = funnelFor(q.flow);
     const steps = withDrops(def.steps.map((s, i) => ({ name: s.name, label: s.label, users: SAMPLE_FUNNELS[q.flow][i] })));
@@ -72,6 +75,7 @@ export async function GET(req: Request): Promise<Response> {
   try {
     const db = await getDb();
     if (!db) return json(503, { error: "unavailable" });
+    await cleanupExpired(db, new Date());
     if (!(await checkFunnelReadLimit(db))) return json(429, { error: "rate_limited" });
     const r = await funnelCounts(db, { flow: q.flow, from: q.from, to: q.to, anonId });
     return json(200, { ...base, sample: false, steps: r.steps });

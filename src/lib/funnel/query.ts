@@ -4,7 +4,8 @@ import type { Flow } from "@/lib/events/catalog";
 import { funnelFor } from "./definitions";
 
 // Ordered funnel (SPEC section 5): t1 = first time of step 1 in the range; tN = first time
-// of step N after t(N-1), before the range ends. One query, one join per step.
+// of step N after t(N-1), before the range ends. "After" compares (created_at, id), so
+// steps stored in one batch keep their order (D-041). One query, one join per step.
 // Dates are IST calendar days (D-041): from 00:00 IST on `from` to 00:00 IST after `to`.
 
 export type FunnelQuery = { flow: Flow; from: string; to: string; anonId?: string };
@@ -34,17 +35,20 @@ export async function funnelCounts(db: Db, q: FunnelQuery): Promise<FunnelResult
   const endDay = new Date(istDayStart(q.to).getTime() + 86_400_000).toISOString();
   const mine = q.anonId ? sql` and anon_id = ${q.anonId}` : sql``;
 
+  // Each CTE keeps one row per user: the first matching event, ordered by (created_at, id).
+  // A batch is one insert, so its rows share created_at; the bigserial id keeps their order.
   const ctes: SQL[] = def.steps.map((step, i) =>
     i === 0
       ? sql`s0 as (
-          select anon_id, min(created_at) as t from events
+          select distinct on (anon_id) anon_id, created_at as t, id from events
           where name = ${step.name} and created_at >= ${start} and created_at < ${endDay}${mine}
-          group by anon_id)`
+          order by anon_id, created_at, id)`
       : sql`${sql.raw(`s${i}`)} as (
-          select p.anon_id, min(e.created_at) as t
+          select distinct on (p.anon_id) p.anon_id, e.created_at as t, e.id
           from ${sql.raw(`s${i - 1}`)} p join events e
-            on e.anon_id = p.anon_id and e.name = ${step.name} and e.created_at > p.t and e.created_at < ${endDay}
-          group by p.anon_id)`,
+            on e.anon_id = p.anon_id and e.name = ${step.name}
+            and (e.created_at, e.id) > (p.t, p.id) and e.created_at < ${endDay}
+          order by p.anon_id, e.created_at, e.id)`,
   );
   const counts = def.steps.map((_, i) => sql`(select count(*)::int from ${sql.raw(`s${i}`)}) as ${sql.raw(`c${i}`)}`);
   const rows = rowsOf<Record<string, number>>(

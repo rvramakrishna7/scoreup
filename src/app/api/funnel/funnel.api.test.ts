@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db/client";
 import { events, rateCounters } from "@/lib/db/schema";
 import { SAMPLE_FUNNELS } from "@/lib/funnel/sample";
 import { RATE_LIMITS } from "@/lib/ratelimit";
+import { POST } from "../events/route";
 import { GET } from "./route";
 
 // SPEC section 5, GET /api/funnel.
@@ -16,17 +17,22 @@ function get(query: string, anon?: string) {
   return GET(new Request(`http://localhost/api/funnel?${query}`, { headers }));
 }
 
-const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10); // IST date
+// The clock is fixed at 12:00:30 IST on 2026-12-19 (06:30:30 UTC), so no test runs across
+// midnight IST or a minute boundary. Only Date is faked; PGlite timers stay real.
+const NOW = new Date("2026-12-19T06:30:30.000Z");
+const today = () => "2026-12-19";
 
 beforeAll(() => {
   vi.stubEnv("DATABASE_URL", "pglite://memory");
   store.__scoreupDb = undefined;
 });
 afterAll(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   store.__scoreupDb = undefined;
 });
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   const db = (await getDb())!;
   await db.delete(rateCounters);
 });
@@ -46,6 +52,27 @@ describe("GET /api/funnel", () => {
     const body = await res.json();
     expect(body).toMatchObject({ flow: "review", from: today(), to: today(), sample: false });
     expect(body.steps.map((s: { users: number }) => s.users)).toEqual([1, 1, 0, 0]);
+  });
+
+  it("a batch sent through POST /api/events counts every step in order", async () => {
+    // The database stamps created_at with its own real clock, so this test uses the real
+    // clock and the default 30-day range, which always contains "now" (also at midnight).
+    vi.useRealTimers();
+    const anon = randomUUID();
+    const sessionId = randomUUID();
+    const batch = ["reprice_nudge_shown", "sure_review_started", "loan_details_confirmed", "sure_review_requested"].map((name) => ({
+      name, sessionId, device: "mobile",
+      props: name === "reprice_nudge_shown" ? { fromBand: "700-749", toBand: "750-799", savingRupees: 369000 }
+        : name === "loan_details_confirmed" ? { edited: false }
+        : name === "sure_review_requested" ? { savingRupees: 369000 } : {},
+    }));
+    const res = await POST(new Request("http://localhost/api/events", {
+      method: "POST", headers: { "content-type": "application/json", "x-scoreup-anon": anon }, body: JSON.stringify({ events: batch }),
+    }));
+    expect(res.status).toBe(202);
+    const body = await (await get("flow=review&mine=1", anon)).json();
+    expect(body.steps.map((s: { users: number }) => s.users)).toEqual([1, 1, 1, 1]);
+    vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   });
 
   it("defaults: review flow, the last 30 days up to today", async () => {
@@ -88,7 +115,7 @@ describe("GET /api/funnel", () => {
   });
 
   it("400 for a bad flow, bad dates, from after to, or more than 90 days", async () => {
-    for (const q of ["flow=nope", "from=2026-13-01", "from=yesterday", "from=2026-12-10&to=2026-12-01", "from=2026-01-01&to=2026-04-01", "mine=2", "sample=yes", "flow=review&x=1"]) {
+    for (const q of ["flow=nope", "from=2026-13-01", "from=2026-02-30", "from=0000-01-01&to=0000-01-02", "to=9999-12-31", "from=2019-12-31", "from=yesterday", "from=2026-12-10&to=2026-12-01", "from=2026-01-01&to=2026-04-01", "mine=2", "sample=yes", "flow=review&x=1"]) {
       const res = await get(q);
       expect(res.status, q).toBe(400);
       expect(res.headers.get("cache-control")).toBe("no-store");
@@ -113,10 +140,17 @@ describe("GET /api/funnel", () => {
       vi.stubEnv("DATABASE_URL", "");
       store.__scoreupDb = undefined;
       expect((await get("flow=review")).status).toBe(503);
-      store.__scoreupDb = Promise.resolve({ execute: () => Promise.reject(new Error("postgresql://u:secret@h")) });
+      // The cleanup and the read limit work; the funnel query itself fails.
+      let call = 0;
+      store.__scoreupDb = Promise.resolve({
+        execute: () => (++call <= 2 ? Promise.resolve({ rows: [{ count: 1 }] }) : Promise.reject(new Error("postgresql://u:secret@h"))),
+      });
       const res = await get("flow=review");
       expect(res.status).toBe(503);
+      expect(call).toBe(3);
       expect(await res.text()).not.toContain("secret");
+      expect(log).toHaveBeenCalledWith("funnel: db error", "Error", "none");
+      expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
     } finally {
       log.mockRestore();
       store.__scoreupDb = saved;

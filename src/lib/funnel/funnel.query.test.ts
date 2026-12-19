@@ -99,6 +99,35 @@ describe("funnelCounts (ordered rule)", () => {
     expect(users(r)).toEqual([1, 0, 0]);
   });
 
+  it("steps stored in one batch (same created_at) still count in order", async () => {
+    // The events API stores a batch in one insert, so every row gets the same now().
+    const u = randomUUID();
+    const at0 = at(0, "2026-12-13");
+    await db.insert(events).values(
+      ["reprice_nudge_shown", "sure_review_started", "loan_details_confirmed", "sure_review_requested"].map((name) => ({
+        anonId: u, sessionId: randomUUID(), name, device: "mobile" as const, props: {}, createdAt: at0,
+      })),
+    );
+    // A second user whose batch has the steps in the wrong order: only step 1 counts.
+    const v = randomUUID();
+    await db.insert(events).values(
+      ["sure_review_started", "reprice_nudge_shown"].map((name) => ({
+        anonId: v, sessionId: randomUUID(), name, device: "mobile" as const, props: {}, createdAt: at0,
+      })),
+    );
+    const r = await funnelCounts(db, { flow: "review", from: "2026-12-13", to: "2026-12-13" });
+    // u: all 4 steps in insert order. v: step 2 was inserted before step 1, so only step 1.
+    expect(users(r)).toEqual([2, 1, 1, 1]);
+  });
+
+  it("counts step 1 just after midnight IST on the first day (still the day before in UTC)", async () => {
+    const u = randomUUID();
+    await add(u, [["sure_alert_offered", -(9 * 60 + 50), "2026-12-22"]]); // 00:10 IST on Dec 22 = 18:40 UTC Dec 21
+    await add(randomUUID(), [["sure_alert_offered", -(10 * 60 + 5), "2026-12-22"]]); // 23:55 IST on Dec 21
+    const r = await funnelCounts(db, { flow: "alert", from: "2026-12-22", to: "2026-12-22" });
+    expect(users(r)).toEqual([1, 0]);
+  });
+
   it("mine: only the given anon id", async () => {
     const me = randomUUID();
     await add(me, [["dispute_started", 0, "2026-12-11"], ["dispute_item_flagged", 1, "2026-12-11"]]);
