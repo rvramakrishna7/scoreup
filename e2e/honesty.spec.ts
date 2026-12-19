@@ -17,6 +17,11 @@ async function rupeesWithoutAssumptions(page: Page): Promise<string[]> {
       const el = n.parentElement!;
       // The assumption values themselves, and quoted records (the decisions log).
       if (el.closest("[data-assumption-value], [data-quoted-record]")) continue;
+      // PRD F8 (v0.7): no link is needed when every assumption is written alongside the number.
+      const inline = el.closest<HTMLElement>("[data-assumptions-inline]");
+      const stated = inline && document.getElementById(inline.dataset.assumptionsInline!);
+      // The stated line must sit in the same block as the number (today: the home promise).
+      if (stated && inline!.contains(stated) && stated.checkVisibility() && /%/.test(stated.textContent ?? "") && /years/.test(stated.textContent ?? "")) continue;
       // Mock data (cards, the mock report): labelled by a visible note that says "Mock".
       const mock = el.closest<HTMLElement>("[data-mock-data]");
       if (mock && /Mock/.test(document.getElementById(mock.dataset.mockData!)?.textContent ?? "")) continue;

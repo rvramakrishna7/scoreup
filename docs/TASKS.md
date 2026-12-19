@@ -55,3 +55,4 @@ Candidate from the owner (2026-12-19): on `/funnel`, show a summary of all flows
 ## Bugs and small changes
 
 - [x] S-001 Case study: streak honesty line (C-516) and the combined funnel request in Next steps (C-512) | Files: src/lib/caseStudy/metrics.ts, src/app/case-study/* | Proof: metrics.test.ts, e2e/case-study.spec.ts
+- [x] S-002 CR-007 (PRD F8 v0.7): home promise drops its assumptions link; honesty scan accepts numbers whose assumptions are written alongside | Files: src/app/page.tsx, e2e/honesty.spec.ts, e2e/landing.spec.ts | Proof: honesty.spec.ts, landing.spec.ts

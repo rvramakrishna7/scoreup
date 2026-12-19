@@ -2,7 +2,7 @@
 
 Credit score coach for home loan borrowers.
 
-Version: 0.5 (G1 approved on v0.2; v0.3, v0.4 and v0.5 apply CR-001, CR-004 and CR-005, each approved with `APPROVED CHANGE`)
+Version: 0.7 (G1 approved on v0.2; v0.3 to v0.7 apply CR-001, CR-004, CR-005, CR-006 and CR-007, each approved with `APPROVED CHANGE`)
 Date: 2026-12-18
 Owner: the project owner (interview candidate)
 Final approver: the owner
@@ -265,7 +265,8 @@ Entry: the reprice nudge on the dashboard. Then 2 steps.
 
 ### F8. Honesty and trust
 
-- Every rupee number links to the assumptions that produced it.
+- Every rupee number links to the assumptions that produced it, unless all of its
+  assumptions are written in the same line (CR-007).
 - Every simulated or estimated value is labelled as simulated or estimated.
 - The "Demo for Sure" chip is on every page; the footer says
   "Demo for Sure · not an official Sure product".
@@ -387,5 +388,6 @@ None.
 | 0.2 | 2026-12-18 | Name set to ScoreUp. Q1, Q2, Q4, Q5 decided. Fortnightly reporting and 30% utilisation guidance verified by the owner. Repo rate, band rates and dispute rule stay [VERIFY] until G3. Streak changed to monthly on-time payments. "Simulate next update" added to F4. Added F9 case study page and F10 share preview |
 | 0.3 | 2026-12-18 | CR-001 (`APPROVED CHANGE`): label "Demo for Sure" (footer and OG: "Demo for Sure · not an official Sure product"). Every main flow ends in a Sure action; DIY paths removed. F3 rewritten as "Let Sure review your rate" with a balance transfer option. Sure handoffs added to F4 (alert) and F5 (dispute help). Key conversion is `sure_review_requested`. Funnel order rule and "Sample data" toggle added to F7. Basic motion moved into M1. Region A (both Singapore) and Neon decided |
 | 0.4 | 2026-12-19 | CR-004 (`APPROVED CHANGE`): F6 returns HTTP 413 (not 400) for an oversized body, matching SPEC section 5 and the code |
-| 0.6 | 2026-12-19 | CR-006 (`APPROVED CHANGE`): Farhan (P3) starts at 728, so the dispute fix (+25 = 753) crosses into 750–799 and F5 ends with a rupee effect and the Sure review path |
 | 0.5 | 2026-12-19 | CR-005 (`APPROVED CHANGE`): taps now send anonymous usage events, so the demo copy says "Demo: nothing is sent to Sure" (step 1) and "Demo: nothing was sent to Sure" (confirmations); demo rule, F3, F5, F8 and section 8 updated |
+| 0.6 | 2026-12-19 | CR-006 (`APPROVED CHANGE`): Farhan (P3) starts at 728, so the dispute fix (+25 = 753) crosses into 750–799 and F5 ends with a rupee effect and the Sure review path |
+| 0.7 | 2026-12-19 | CR-007 (`APPROVED CHANGE`): F8, a rupee number needs no assumptions link when all its assumptions are written in the same line; the home page drops its "See and change the assumptions" link, so the first screen has no dead-end link |
