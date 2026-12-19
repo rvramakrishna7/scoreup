@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { NeedPersona } from "@/components/NeedPersona";
 import { DemoStrip, StepShell } from "@/components/StepShell";
+import { roundRupees } from "@/lib/events/catalog";
+import { TrackOnce, track } from "@/lib/events/track";
 import { formatRupees } from "@/lib/finance/format";
 import { switchOffer } from "@/lib/finance/reprice";
 import { getPersona } from "@/lib/personas/personas";
@@ -61,6 +63,7 @@ export function ReviewSentView() {
 
       {offer && (
         <section aria-labelledby="switch-heading" className="flex flex-col gap-3 rounded-2xl bg-surface p-5 sm:p-6">
+          <TrackOnce name="switch_offer_shown" props={{ savingRupees: roundRupees(offer.saving.totalInterestDiff) }} />
           <h2 id="switch-heading" className="flex flex-col">
             <span className="text-sm text-muted">Bank said no?</span>
             <span className="text-lg font-bold">Sure can help you switch</span>
@@ -89,6 +92,7 @@ export function ReviewSentView() {
               type="button"
               onClick={() => {
                 setSwitchAsked(true);
+                track("sure_switch_requested");
                 requestAnimationFrame(() => statusRef.current?.focus());
               }}
               className="flex min-h-12 items-center justify-center rounded-full border border-white/30 px-5 text-sm font-bold hover:border-white/60"

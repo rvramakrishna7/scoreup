@@ -4,7 +4,8 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
 
 // Which database the server uses (SPEC sections 1 and 12):
-// - no DATABASE_URL: none, and the APIs answer 503 (previews until T-012)
+// - no DATABASE_URL: none, and the APIs answer 503 (previews until T-012);
+//   in `next dev` (not on Vercel) PGlite instead
 // - pglite://...: in-memory Postgres for local dev, tests and CI; refused on Vercel
 // - postgres(ql)://...: Neon over HTTP, as the least-privilege app role
 
@@ -12,7 +13,10 @@ export type DbConfig = { kind: "none" } | { kind: "pglite" } | { kind: "neon"; u
 
 export function dbConfigFrom(env: Record<string, string | undefined>): DbConfig {
   const url = env.DATABASE_URL?.trim();
-  if (!url) return { kind: "none" };
+  if (!url) {
+    // `npm run dev` without .env.local uses PGlite (AGENTS.md); never on Vercel.
+    return env.NODE_ENV === "development" && !env.VERCEL ? { kind: "pglite" } : { kind: "none" };
+  }
   if (url.startsWith("pglite://")) {
     if (env.VERCEL) throw new Error("DATABASE_URL=pglite:// is not allowed on Vercel; use the Neon URL");
     return { kind: "pglite" };

@@ -5,7 +5,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import { NeedPersona } from "@/components/NeedPersona";
 import { DemoStrip, StepShell } from "@/components/StepShell";
 import { validateAssumptions } from "@/config/assumptions";
+import { roundRupees } from "@/lib/events/catalog";
+import { track } from "@/lib/events/track";
 import { formatRupees } from "@/lib/finance/format";
+import { repriceOffer } from "@/lib/finance/reprice";
 import { getPersona } from "@/lib/personas/personas";
 import { rateForScore } from "@/lib/score/bands";
 import { useAppStore, useHydrated } from "@/lib/store/store";
@@ -19,7 +22,10 @@ export function ReviewDetailsView() {
   const assumptions = useAppStore((s) => s.assumptions);
   const setAssumptions = useAppStore((s) => s.setAssumptions);
   const requestReview = useAppStore((s) => s.requestReview);
+  const reviewRequested = useAppStore((s) => s.reviewRequested);
+  const requestSent = useRef(false); // a double tap sends the events once
   const [editing, setEditing] = useState(false);
+  const [edited, setEdited] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
 
@@ -52,6 +58,7 @@ export function ReviewDetailsView() {
               );
             }
             setAssumptions(r.value);
+            setEdited(true);
             setEditing(false);
             return null;
           }}
@@ -84,6 +91,14 @@ export function ReviewDetailsView() {
         type="button"
         disabled={editing}
         onClick={() => {
+          // Back to step 1 after a request, or a double tap, does not count a second request.
+          if (!reviewRequested && !requestSent.current) {
+            requestSent.current = true;
+            // savingRupees is 0 when step 1 was reached without a band cross (D-039).
+            const offer = repriceOffer(score, persona.score, assumptions);
+            track("loan_details_confirmed", { edited });
+            track("sure_review_requested", { savingRupees: roundRupees(offer?.saving.totalInterestDiff ?? 0) });
+          }
           requestReview();
           router.push("/review/sent");
         }}

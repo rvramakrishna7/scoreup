@@ -126,6 +126,12 @@ describe("dbConfigFrom (which database to use)", () => {
     expect(dbConfigFrom({})).toEqual({ kind: "none" });
   });
 
+  it("next dev without DATABASE_URL (no .env.local): in-memory PGlite, never on Vercel", () => {
+    expect(dbConfigFrom({ NODE_ENV: "development" })).toEqual({ kind: "pglite" });
+    expect(dbConfigFrom({ NODE_ENV: "development", VERCEL: "1" })).toEqual({ kind: "none" });
+    expect(dbConfigFrom({ NODE_ENV: "production" })).toEqual({ kind: "none" });
+  });
+
   it("pglite:// outside Vercel: in-memory PGlite", () => {
     expect(dbConfigFrom({ DATABASE_URL: "pglite://memory" })).toEqual({ kind: "pglite" });
   });
