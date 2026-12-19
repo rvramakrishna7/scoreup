@@ -33,7 +33,14 @@ describe("GET /api/health", () => {
     expect(await res.json()).toEqual({ ok: false, db: "down" });
   });
 
+  it("calls connection() before touching the database, so it never prerenders", async () => {
+    const src = (await import("node:fs")).readFileSync(new URL("./route.ts", import.meta.url), "utf8");
+    expect(src.indexOf("await connection()")).toBeGreaterThan(-1);
+    expect(src.indexOf("await connection()")).toBeLessThan(src.indexOf("getDb()"));
+  });
+
   it("503 when the database fails, without leaking the error", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     store.__scoreupDb = Promise.resolve({
       execute: () => Promise.reject(new Error("password authentication failed for postgresql://u:secret@h/db")),
     });
@@ -42,5 +49,7 @@ describe("GET /api/health", () => {
     const text = await res.text();
     expect(text).not.toContain("secret");
     expect(JSON.parse(text)).toEqual({ ok: false, db: "down" });
+    expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
+    log.mockRestore();
   });
 });

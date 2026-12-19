@@ -87,7 +87,9 @@ describe("POST /api/events", () => {
   });
 
   it("400 without a valid anon id header", async () => {
-    expect((await post({ events: [ev()] }, null)).status).toBe(400);
+    const res = await post({ events: [ev()] }, null);
+    expect(res.status).toBe(400);
+    expect(res.headers.get("cache-control")).toBe("no-store");
     expect((await post({ events: [ev()] }, "not-a-uuid")).status).toBe(400);
   });
 
@@ -118,6 +120,17 @@ describe("POST /api/events", () => {
     expect((await post({ events: [ev({ step: 4 })] })).status).toBe(400);
   });
 
+  it("400 for a clientTs Postgres cannot store or that is far off, and no counter moves", async () => {
+    const anon = randomUUID();
+    for (const ts of ["0000-01-01T00:00:00Z", "2019-12-31T23:59:59Z", "2999-01-01T00:00:00Z"]) {
+      const res = await post({ events: [ev({ clientTs: ts })] }, anon);
+      expect(res.status, ts).toBe(400);
+      expect(res.headers.get("cache-control")).toBe("no-store");
+    }
+    const db = (await getDb())!;
+    expect(await db.select().from(rateCounters)).toHaveLength(0);
+  });
+
   it("400 for other bad fields", async () => {
     for (const e of [ev({ device: "tablet" }), ev({ persona: "P9" }), ev({ sessionId: "x" }), ev({ clientTs: "yesterday" })]) {
       expect((await post({ events: [e] })).status).toBe(400);
@@ -130,6 +143,27 @@ describe("POST /api/events", () => {
   it("413 for a body over 8 KB, before parsing", async () => {
     const res = await post(null, randomUUID(), `{"events":[],"pad":"${"x".repeat(8 * 1024)}"}`);
     expect(res.status).toBe(413);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("413 from the content-length header alone", async () => {
+    const res = await POST(
+      new Request(URL_, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-scoreup-anon": randomUUID(), "content-length": "99999" },
+        body: JSON.stringify({ events: [ev()] }),
+      }),
+    );
+    expect(res.status).toBe(413);
+  });
+
+  it("400 when the body stream fails", async () => {
+    const body = new ReadableStream({ pull: (c) => c.error(new Error("aborted")) });
+    const res = await POST(
+      new Request(URL_, { method: "POST", headers: { "x-scoreup-anon": randomUUID() }, body, duplex: "half" } as RequestInit),
+    );
+    expect(res.status).toBe(400);
+    expect(res.headers.get("cache-control")).toBe("no-store");
   });
 
   it(`429 after ${RATE_LIMITS.perAnonPerMinute} events per anon id per minute; nothing extra stored`, async () => {
@@ -141,6 +175,30 @@ describe("POST /api/events", () => {
     expect(await count(anon)).toBe(60);
     // another anon id is not affected
     expect((await post({ events: [ev()] })).status).toBe(202);
+  });
+
+  it("a rejected batch is not counted: a smaller batch still fits", async () => {
+    const anon = randomUUID();
+    const batch = (n: number) => ({ events: Array.from({ length: n }, () => ev()) });
+    expect((await post(batch(20), anon)).status).toBe(202);
+    expect((await post(batch(20), anon)).status).toBe(202);
+    expect((await post(batch(15), anon)).status).toBe(202); // 55
+    const res = await post(batch(20), anon); // would be 75
+    expect(res.status).toBe(429);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect((await post(batch(5), anon)).status).toBe(202); // exactly 60
+    expect(await count(anon)).toBe(60);
+  });
+
+  it("a batch refused by the global cap does not use up the per-id limit", async () => {
+    const db = (await getDb())!;
+    const day = new Date().toISOString().slice(0, 10);
+    await db.insert(rateCounters).values({ key: `global:${day}`, count: RATE_LIMITS.globalPerDay - 5, expiresAt: new Date(Date.now() + 86_400_000) });
+    const anon = randomUUID();
+    expect((await post({ events: Array.from({ length: 10 }, () => ev()) }, anon)).status).toBe(429);
+    const rows = await db.select().from(rateCounters).where(sql`${rateCounters.key} like ${"anon:" + anon + ":%"}`);
+    expect(rows.every((r) => r.count === 0)).toBe(true);
+    expect((await post({ events: Array.from({ length: 5 }, () => ev()) }, anon)).status).toBe(202);
   });
 
   it(`429 once the global daily cap of ${RATE_LIMITS.globalPerDay} is reached`, async () => {
@@ -167,13 +225,37 @@ describe("POST /api/events", () => {
 });
 
 describe("POST /api/events without a database", () => {
-  it("503 and the client is told nothing else", async () => {
-    vi.stubEnv("DATABASE_URL", "");
-    const saved = (globalThis as { __scoreupDb?: unknown }).__scoreupDb;
-    (globalThis as { __scoreupDb?: unknown }).__scoreupDb = undefined;
-    const res = await post({ events: [ev()] });
-    expect(res.status).toBe(503);
-    (globalThis as { __scoreupDb?: unknown }).__scoreupDb = saved;
-    vi.stubEnv("DATABASE_URL", "pglite://memory");
+  const store = globalThis as { __scoreupDb?: unknown };
+
+  it("503 when no database is configured", async () => {
+    const saved = store.__scoreupDb;
+    try {
+      vi.stubEnv("DATABASE_URL", "");
+      store.__scoreupDb = undefined;
+      const res = await post({ events: [ev()] });
+      expect(res.status).toBe(503);
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      expect(await res.json()).toEqual({ error: "unavailable" });
+    } finally {
+      store.__scoreupDb = saved;
+      vi.stubEnv("DATABASE_URL", "pglite://memory");
+    }
+  });
+
+  it("503 when the database throws, without leaking or logging the message", async () => {
+    const saved = store.__scoreupDb;
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const err = Object.assign(new Error("password authentication failed for postgresql://u:secret@h/db"), { code: "28P01" });
+      store.__scoreupDb = Promise.resolve({ execute: () => Promise.reject(err) });
+      const res = await post({ events: [ev()] });
+      expect(res.status).toBe(503);
+      expect(await res.text()).not.toContain("secret");
+      expect(log).toHaveBeenCalledWith("events: db error", "Error", "28P01");
+      expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
+    } finally {
+      log.mockRestore();
+      store.__scoreupDb = saved;
+    }
   });
 });

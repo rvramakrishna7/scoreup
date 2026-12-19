@@ -1,7 +1,8 @@
 import { getDb } from "@/lib/db/client";
+import { logDbError } from "@/lib/db/log";
 import { events } from "@/lib/db/schema";
 import { anonIdSchema, eventsBodySchema, MAX_BODY_BYTES } from "@/lib/events/schema";
-import { checkEventLimits, cleanupExpired } from "@/lib/ratelimit";
+import { checkEventLimits, cleanupExpired, releaseEventLimits } from "@/lib/ratelimit";
 
 // SPEC section 5. Order: size → JSON → Zod → rate limit → insert.
 // Errors carry no detail: the client never shows them and retries at most once.
@@ -31,7 +32,12 @@ async function readCapped(req: Request, max: number): Promise<string | null> {
 }
 
 export async function POST(req: Request): Promise<Response> {
-  const text = await readCapped(req, MAX_BODY_BYTES);
+  let text: string | null;
+  try {
+    text = await readCapped(req, MAX_BODY_BYTES);
+  } catch {
+    return json(400, { error: "invalid" }); // the client aborted or the stream failed
+  }
   if (text === null) return json(413, { error: "too_large" });
 
   let data: unknown;
@@ -45,16 +51,25 @@ export async function POST(req: Request): Promise<Response> {
   const body = eventsBodySchema.safeParse(data);
   if (!anon.success || !body.success) return json(400, { error: "invalid" });
 
+  const n = body.data.events.length;
+  const now = new Date();
+  let db;
   try {
-    const db = await getDb();
+    db = await getDb();
     if (!db) return json(503, { error: "unavailable" });
-    const now = new Date();
     await cleanupExpired(db, now);
-    const limit = await checkEventLimits(db, anon.data, body.data.events.length, now);
+    const limit = await checkEventLimits(db, anon.data, n, now);
     if (!limit.ok) return json(429, { error: "rate_limited" });
+  } catch (e) {
+    logDbError("events", e);
+    return json(503, { error: "unavailable" });
+  }
+  try {
     await db.insert(events).values(body.data.events.map((e) => ({ ...e, anonId: anon.data })));
-    return json(202, { accepted: body.data.events.length });
-  } catch {
+    return json(202, { accepted: n });
+  } catch (e) {
+    logDbError("events", e);
+    await releaseEventLimits(db, anon.data, n, now).catch(() => {});
     return json(503, { error: "unavailable" });
   }
 }
