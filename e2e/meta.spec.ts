@@ -15,11 +15,12 @@ for (const p of PAGES) {
     expect(await meta(page, "property", "og:description")).toBe(p.description);
     expect(new URL((await meta(page, "property", "og:url"))!).pathname).toBe(p.path);
     expect(await meta(page, "name", "twitter:card")).toBe("summary_large_image");
+    expect(await meta(page, "name", "twitter:image")).toMatch(/^https?:\/\/.+\/opengraph-image/);
     await expect(page.getByRole("contentinfo")).toContainText("Demo for Sure · not an official Sure product");
   });
 }
 
-for (const path of ["/", "/case-study", "/funnel"]) {
+for (const { path } of PAGES) {
   test(`${path}: share image is a 1200 x 630 PNG with alt text`, async ({ page, request }) => {
     await page.goto(path);
     const src = (await meta(page, "property", "og:image"))!;
@@ -36,3 +37,12 @@ for (const path of ["/", "/case-study", "/funnel"]) {
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 }
+
+test("share crawlers get the tags in the raw HTML (no JavaScript)", async ({ request }) => {
+  const html = await (await request.get("/case-study", { headers: { "user-agent": "facebookexternalhit/1.1" } })).text();
+  const head = html.slice(0, html.indexOf("</head>"));
+  for (const tag of ['property="og:title"', 'property="og:description"', 'property="og:image"', 'property="og:url"', 'name="twitter:card"']) {
+    expect(head, tag).toContain(tag);
+  }
+  expect(head).toContain('content="Case study · ScoreUp"');
+});

@@ -1,5 +1,17 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PAGES, pageMetadata, siteUrl } from "./site";
+import { routes } from "../../e2e/routes";
+import { OG_ALT, PAGES, pageMetadata, siteUrl } from "./site";
+
+// Expected text comes from docs/COPY.md (M-01 to M-11), not from site.ts itself.
+const copyRows = readFileSync(path.join(process.cwd(), "docs/COPY.md"), "utf8")
+  .split(/\r?\n/)
+  .filter((l) => /^\| M-\d\d \| `\//.test(l))
+  .map((l) => {
+    const [, p, title, description] = l.split(" | ");
+    return { path: p.replaceAll("`", ""), title, description };
+  });
 
 describe("siteUrl (metadataBase for absolute og:image and og:url)", () => {
   it("production uses the project's production domain", () => {
@@ -11,13 +23,30 @@ describe("siteUrl (metadataBase for absolute og:image and og:url)", () => {
     expect(siteUrl({ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "scoreup-git-a.vercel.app", VERCEL_URL: "x-1.vercel.app" }).host).toBe("scoreup-git-a.vercel.app");
     expect(siteUrl({ VERCEL_ENV: "preview", VERCEL_URL: "x-1.vercel.app" }).host).toBe("x-1.vercel.app");
   });
-  it("local: localhost on PORT, else 3000", () => {
-    expect(siteUrl({ PORT: "3100" }).href).toBe("http://localhost:3100/");
+  it("local builds use localhost:3000 (tags are prerendered at build time, where no port is set)", () => {
     expect(siteUrl({}).href).toBe("http://localhost:3000/");
+  });
+  it("on Vercel without a system host variable it fails the build instead of baking in localhost", () => {
+    expect(() => siteUrl({ VERCEL: "1", VERCEL_ENV: "production" })).toThrow(/System Environment Variables/);
   });
 });
 
 describe("pageMetadata", () => {
+  it("every page's title and description match docs/COPY.md M-01 to M-11", () => {
+    expect(copyRows).toHaveLength(11);
+    expect([...PAGES].sort((a, b) => a.path.localeCompare(b.path))).toEqual(copyRows.sort((a, b) => a.path.localeCompare(b.path)));
+  });
+
+  it("every route the e2e tests visit has metadata, and the reverse", () => {
+    expect(routes.map((r) => r.path.split("?")[0]).sort()).toEqual(PAGES.map((p) => p.path).sort());
+  });
+
+  it("every page shares the 1200 x 630 image, so the large X card is never empty", () => {
+    for (const p of PAGES) {
+      expect(pageMetadata(p.path).openGraph?.images, p.path).toEqual([{ url: "/opengraph-image", width: 1200, height: 630, alt: OG_ALT }]);
+    }
+  });
+
   it("every page has a unique title and description (PRD F10)", () => {
     const titles = PAGES.map((p) => p.title);
     const descs = PAGES.map((p) => p.description);
