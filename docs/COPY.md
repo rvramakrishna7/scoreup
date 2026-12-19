@@ -1,0 +1,156 @@
+# COPY: user-facing text for T-014 to T-021
+
+One list of every new user-visible string, claim and number for the rest of M1. The owner
+approves it once; after that, text from this file needs no further approval (AGENTS.md,
+speed rules). Text that is not here, or that changes meaning, still needs the owner's yes.
+
+- `{…}` is filled in by the app. Rupee amounts use Indian format (₹4,20,000, ₹4.2 lakh).
+- **Kind:** copy (plain UI text), claim (a statement about credit, lenders or bureaus),
+  number (a fixed value shown or used), honesty (demo or privacy text).
+- **Source** for claims and numbers. "PRD" means docs/PRD.md; "SPEC" means docs/SPEC.md.
+- Items marked **[VERIFY]** are shown only after T-021 checks them; until then the app
+  leaves them out (PRD section 2 rule).
+
+Status: draft, waiting for the owner's approval (2026-12-19).
+
+## T-014 Due dates (`/plan`)
+
+| ID | Text | Kind | Source |
+|---|---|---|---|
+| C-101 | Due dates | copy | PRD F4 |
+| C-102 | {Card A} · due {12 Jan} | copy | PRD F4 |
+| C-103 | Home loan EMI · {lender} · due {5 Jan} | copy | PRD F4 |
+| C-104 | {n} days left / 1 day left / Due today | copy | PRD F4 ("days left") |
+| C-105 | Add to calendar | copy | PRD F4 |
+| C-106 | Downloads a reminder file (.ics) for your calendar. It stays on your device; ScoreUp sends no reminders. | honesty | PRD section 6 (no email, SMS or push) |
+| C-107 | Mock due dates. | honesty | PRD F8 |
+| C-108 | Calendar event title: "Pay {Card A} (ScoreUp reminder)" | copy | PRD F4 |
+| C-109 | Calendar event note: "Mock due date from the ScoreUp demo. Paying by this date keeps your streak going." | copy | PRD F4 |
+| N-101 | Event: all-day on the due date, with a reminder at 09:00 IST the day before | number | agent choice, follows PRD F4 |
+| N-102 | Mock EMI due day: P1 7th, P2 5th, P3 10th of each month (new field on the mock loan) | number | mock data, like the card due days |
+| N-103 | "Next due date": the next date with that day of the month, counted from today in IST; a due day past the month's last day moves to the last day | number | agent choice |
+
+## T-015 Streak, next update, simulation, Sure alert (`/plan`)
+
+| ID | Text | Kind | Source |
+|---|---|---|---|
+| C-201 | {7} months | copy | mockup |
+| C-202 | on-time payments in a row | copy | mockup |
+| C-203 | {7} of {12} months to the next milestone | copy | PRD F4, STREAK_MILESTONES 3, 6, 12, 24 (D-032) |
+| C-204 | Past {24} months. Keep going. | copy | agent, after the last milestone |
+| C-205 | Your streak restarted after a late payment {3} months ago. Every on-time month from now counts. | copy | PRD F4 (neutral, no shaming); P1 history |
+| C-206 | Mark "Pay this month's dues on time" as done to add this month. | copy | PRD F4 |
+| C-207 | This month is marked as paid on time. | copy | PRD F4 |
+| C-208 | Next score update | copy | mockup |
+| C-209 | ~{2 Jan} · estimate | copy | mockup |
+| C-210 | Lenders report to the credit bureaus every fortnight, so a change can show about two weeks later. | claim | RBI circular RBI/2024-25/60, verified by the owner 2026-12-18 (PRD section 2) |
+| N-201 | Next update = today in IST + 14 days | number | REPORTING_INTERVAL_DAYS, SPEC section 7 |
+| C-211 | Simulate next update | copy | PRD F4 |
+| C-212 | Moves this demo one reporting cycle forward and adds the points for actions marked done. Illustrative, not a bureau model. | honesty | PRD F4, PRD A3 |
+| C-213 | Simulated score: {752} (▲ {17}) | copy | mockup ("▲ 17", "Simulated") |
+| C-214 | Simulation | honesty | PRD F4, F8 |
+| C-215 | Cards at or under 30%: +12 · Card use reduced: +5 · Paid on time: +5 | number | SIMULATION_POINTS, SPEC section 7 |
+| C-216 | No actions marked done this cycle, so the simulated score did not change. | copy | D-032 |
+| C-217 | New band: {750–799} | copy | PRD section 7 (motion) |
+| C-218 | Sure will tell you when you cross {750} | copy | PRD F4 |
+| C-219 | You are {15} points from the {750–799} band. Sure can let you know when you get there, so you can ask for a better rate. | copy | PRD F4 (within 30 points) |
+| C-220 | Turn on the Sure alert | copy | PRD F4 |
+| C-221 | Demo: nothing is sent to Sure. | honesty | PRD F8, CR-005 |
+| C-222 | Alert on. In the real app, Sure would tell you when you cross {750}. Demo: nothing was sent to Sure. | honesty | PRD F4, F8 |
+| C-223 | Your Sure alert fired: you crossed into {750–799}. | copy | PRD F4 (nudge says the alert fired) |
+| N-202 | Alert card shows when the score is within 30 points below the next band | number | PRD F4 |
+| N-203 | After a simulation with the pay-down done, each card's spend becomes min(spend, 30% target) | number | D-044 |
+
+## T-016 Report check, steps 1 and 2 (`/report`, `/report/issue`)
+
+| ID | Text | Kind | Source |
+|---|---|---|---|
+| C-301 | Check my report | copy | PRD F5 |
+| C-302 | Step {1} of 3 | copy | existing StepShell |
+| C-303 | Your mock credit report | copy | PRD F5 |
+| C-304 | Mock report items. ScoreUp never pulls a real report and does not file anything with a bureau. | honesty | PRD F5, section 6 |
+| C-305 | Loans · Cards · Enquiries | copy | PRD F5 |
+| C-306 | Open / Closed / Paid on time | copy | PRD F5 |
+| C-307 | Looks wrong: you have no loan with this lender in your records. | copy | PRD F5 (reason for a suspicious item), P3 mock data |
+| C-308 | Looks wrong: you closed this card in {Mar 2025}, but it shows as open. | copy | PRD F5, P3 mock data |
+| C-309 | Not mine / Wrong status | copy | PRD F5 |
+| C-310 | Errors like these can lower a score until the bureau corrects them. | claim | Sure blog "hidden-loans-in-your-name" (PRD section 2; body to be read in T-021) **[VERIFY]** |
+| C-311 | No issues found in this mock report. | copy | PRD F5 |
+| C-312 | Back to your plan | copy | PRD F5 |
+| C-313 | What is wrong with {Personal loan, QuickCash Finance (mock)}? | copy | PRD F5 |
+| C-314 | It is not mine / The status is wrong (for example, closed shown as open) / The amount is wrong / It appears twice | copy | DISPUTE_ISSUES (D-036) |
+| C-315 | What bureaus often ask for | copy | PRD F5 ("what proof is usually needed") |
+| C-316 | Not mine: a short note that you never took it, and ID proof. If it looks like fraud, a police complaint. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
+| C-317 | Wrong status: the closure letter or no-dues certificate from the lender. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
+| C-318 | Wrong amount: your latest statement from the lender. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
+| C-319 | Appears twice: the account numbers of both entries, as shown on the report. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
+| C-320 | Confirm issue | copy | PRD F5 |
+| N-301 | P3 mock report: home loan, Demo Bank (mock), ₹38,00,000, open, paid on time; personal loan, QuickCash Finance (mock), ₹2,00,000, open (suspicious, not his); Card A, Demo Bank (mock), open; Old Card, Sample Bank (mock), closed Mar 2025 but shown open (suspicious); enquiry: Demo Bank (mock), home loan, Jan 2026 | number | PRD section 4 (P3 situation), mock data |
+| N-302 | P1 and P2 mock reports: their loan and cards from the persona data, all correct, one enquiry each | number | mock data |
+
+If T-021 cannot verify C-310 and C-316 to C-319, the app shows "Ask the bureau what proof it needs." instead (PRD section 2 rule).
+
+## T-017 Report check, step 3 (`/report/help`)
+
+| ID | Text | Kind | Source |
+|---|---|---|---|
+| C-401 | Summary | copy | PRD F5 |
+| C-402 | {Personal loan, QuickCash Finance (mock)}: {It is not mine} | copy | PRD F5 |
+| C-403 | Estimated score after the fix: {727} | copy | PRD F5 |
+| C-404 | Estimate | honesty | PRD F8 |
+| N-401 | +25 points for a removed wrong loan, one time | number | SIMULATION_POINTS.disputeResolved, SPEC section 7 |
+| C-405 | That moves you to the {750–799} band: about {₹X} less interest over the loan (estimate). | copy | PRD F5 (rupee effect via F2) |
+| C-406 | Still in the {700–749} band, so no rate change from this alone. {23} more points reach {750–799}, worth about {₹X} over the loan (estimate). | copy | PRD F5, F2; P3 702 + 25 = 727 stays in 700–749 |
+| C-407 | How we calculated this | copy | existing link text (F8) |
+| C-408 | Let Sure's team raise and follow up this dispute | copy | PRD F5 |
+| C-409 | Demo: nothing is sent to Sure. | honesty | PRD F8 |
+| C-410 | Noted. In the real app, Sure's team would raise this with the bureau and follow it up with you. Demo: nothing was sent to Sure. | honesty | PRD F5, F8 |
+| C-411 | Raised → Under review → Resolved | copy | PRD F5 |
+| C-412 | Mock status for the demo. | honesty | PRD F5, F8 |
+| C-413 | Bureaus must resolve a dispute within 30 days. | claim | RBI circular **[VERIFY]** in T-021; left out unless verified |
+
+## T-018 Case study (`/case-study`)
+
+| ID | Text | Kind | Source |
+|---|---|---|---|
+| C-501 | Case study | copy | PRD F9 |
+| C-502 | On this page | copy | PRD F9 (contents list) |
+| C-503 | Problem / User / Key decisions / What we cut and why / Metrics / Next steps | copy | PRD F9 |
+| C-504 | Problem: A home loan rate is the RBI repo rate plus a spread, and the credit score is one input to that spread. Borrowers rarely see what a few score points are worth in rupees, so they neither improve the score nor ask their lender for a better rate. ScoreUp shows that number and ends every flow in a Sure action. | claim | Sure blog "why-cibil-score-alone-doesnt-decide-your-home-loan-rate" (PRD section 2) |
+| C-505 | User: Indian home loan borrowers, shown as three mock people: Rohit (680, cards about 70% used, one late payment), Ananya (735, close to the 750 band) and Farhan (702, an error on his report). | copy | PRD section 4, personas |
+| C-506 | Key decisions: taken from docs/DECISIONS.md in the repo, each with its reason. | copy | PRD F9 (one source) |
+| C-507 | What we cut and why: real bureau pulls, KYC, OTP and login (a demo needs none); sending anything to Sure, a bank or a bureau (every Sure action is a demo); do-it-yourself letters and bank email templates (each flow ends with Sure); a general expense tracker (only card spend matters for utilisation); native apps; payments. | copy | PRD section 6 |
+| C-508 | Metrics: the key conversion is sure_review_requested, a user asking Sure to review their rate. | copy | PRD section 3 |
+| C-509 | Activation · Review conversion · Action plan engagement · Dispute conversion · Drop-off per step | copy | PRD section 3 (definitions shown as written there) |
+| C-510 | Live counts, last 30 days, anonymous events only. See the funnel | copy | PRD F9, F7 |
+| C-511 | No events yet. | copy | F7 empty state |
+| C-512 | Next steps: a PostHog adapter for experiments; an A/B test of the review nudge copy; a funnel summary across flows; Lighthouse mobile 90+; a lawyer's check of the DPDP Act before any real launch. | copy | PRD sections 7, 8, TASKS M2/M3 candidates |
+
+## T-019 Metadata and share images
+
+| ID | Page | Title | Description | Source |
+|---|---|---|---|---|
+| M-01 | `/` | ScoreUp · Demo for Sure | See what a better credit score is worth on your home loan, in rupees. A demo concept for Sure. | brand.ts (existing) |
+| M-02 | `/dashboard` | Dashboard · ScoreUp | Your mock score and what it costs on your home loan, in rupees. | PRD F2 |
+| M-03 | `/plan` | Plan · ScoreUp | Up to three steps to raise your score, with card use, due dates and a monthly streak. | PRD F4 |
+| M-04 | `/report` | Check my report · ScoreUp | Find errors in a mock credit report and see what fixing them is worth. | PRD F5 |
+| M-05 | `/review/details` | Sure review · ScoreUp | Check your loan details before a Sure rate review. Demo only. | PRD F3 |
+| M-06 | `/funnel` | Funnel · ScoreUp | Live, anonymous funnel counts for the ScoreUp demo flows. | PRD F7 |
+| M-07 | `/case-study` | Case study · ScoreUp | Why ScoreUp turns a credit score into home loan rupees, the decisions behind it, and its live funnel. | PRD F9 |
+| M-08 | `/privacy` | Privacy · ScoreUp | What the ScoreUp demo stores in your browser and the anonymous events it records. | PRD section 8 |
+| C-601 | OG image | "ScoreUp" (large), "Your credit score, in home loan rupees", "Demo for Sure · not an official Sure product"; dark background, lime accent, no Sure logo | PRD F10, brand.ts |
+
+## T-020 Honesty pass
+
+Uses existing text only: "Simulated", "Estimate", "How we calculated this",
+"Demo: nothing is sent to Sure", "Demo: nothing was sent to Sure", brand.footer.
+| ID | Text | Kind | Source |
+|---|---|---|---|
+| C-701 | Estimate | honesty | PRD F8 (label on every estimated value without one today) |
+| C-702 | Mock data | honesty | brand.footer, PRD F8 |
+
+## T-021 Sources
+
+No new text. It updates numbers in `src/config/assumptions.ts` and the PRD sources table
+(facts only) and decides C-310, C-316 to C-319 and C-413. A changed requirement goes
+through a change request.

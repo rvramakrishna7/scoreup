@@ -43,7 +43,21 @@ Only these exact words from the owner, in chat, open a gate:
 - Copy that follows the approved mockup, the PRD and the existing tone is pre-approved
   (owner, 2026-12-19): apply it and list it in the next update; the owner may veto it later.
   Still ask first for new numbers or claims, privacy or honesty text, prices, and legal text.
-- E2E speed: run new or changed e2e tests 3 times; run the whole e2e suite once.
+## Speed rules (owner, 2026-12-19)
+Same quality, less waiting and repeated work.
+- Copy: `docs/COPY.md` holds all user-facing text, claims (with sources) and numbers for
+  T-014 to T-021. Once the owner approves it, build without stopping for copy. Only text
+  that is not in COPY.md (or not pre-approved by the rule above) needs the owner's yes.
+- Never block on the owner's approvals: continue with the next task and batch questions.
+- Locally run unit tests and the e2e tests for the changed area, Chromium only
+  (`npx playwright test <files> --project=chromium`). CI runs the full suite and WebKit.
+  Repeat only new or changed e2e tests 3 times.
+- Negative (revert-the-fix) checks only for tests that guard money numbers, privacy or
+  security.
+- While CI or a review runs, start the next independent task.
+- T-014 and T-015 ship as one PR (same page).
+- Updates: 3 lines (task, proof, link) plus the status bar, unless the owner is needed.
+  Docs-only PRs skip the review subagent.
 - Stop every process you start (servers, test databases, terminal tabs) before the step ends.
   Never leave a server running while you wait for the owner. List anything still running in
   each update, and show proof when you stop something.
