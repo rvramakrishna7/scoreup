@@ -57,7 +57,7 @@ export const PERSONAS: readonly Persona[] = [
   {
     id: "P3",
     name: "Farhan",
-    score: 702,
+    score: 728,
     situation: "His report shows a loan that is not his and a closed card as open.",
     loan: { lender: "Demo Bank (mock)", outstanding: 38_00_000, rate: 7.9, tenureYearsLeft: 15 },
     cards: [{ id: "p3-c1", name: "Card A", limit: 1_50_000, balance: 30_000, dueDay: 8 }],

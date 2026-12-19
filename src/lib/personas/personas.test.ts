@@ -3,11 +3,11 @@ import { bandFor } from "@/lib/score/bands";
 import { PERSONAS, getPersona } from "./personas";
 
 describe("personas (PRD section 4, mock data only)", () => {
-  it("has P1 Rohit 680, P2 Ananya 735, P3 Farhan 702", () => {
+  it("has P1 Rohit 680, P2 Ananya 735, P3 Farhan 728", () => {
     expect(PERSONAS.map((p) => [p.id, p.name, p.score])).toEqual([
       ["P1", "Rohit", 680],
       ["P2", "Ananya", 735],
-      ["P3", "Farhan", 702],
+      ["P3", "Farhan", 728],
     ]);
   });
 

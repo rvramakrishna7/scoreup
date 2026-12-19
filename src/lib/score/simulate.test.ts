@@ -34,7 +34,7 @@ describe("simulateCycle", () => {
 
   it("cards already at target and nothing paid down: +0 (doing nothing earns nothing)", () => {
     const farhan = [{ limit: 1_50_000, balanceBefore: 30_000, balanceAfter: 30_000 }];
-    expect(simulateCycle({ score: 702, cards: farhan, ...noActions }).change).toBe(0);
+    expect(simulateCycle({ score: 728, cards: farhan, ...noActions }).change).toBe(0);
   });
 
   it("paying every card down to target: +12", () => {
