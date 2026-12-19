@@ -66,8 +66,8 @@ to Sure. Each line names the PRD criterion it checks.
   shows "Ask the bureau what proof it needs." instead.
 - The Economic Times stories quoted on Sure's site could not be read; the app does not use them.
 - Share previews can be checked only after release (previews need a Vercel login).
-- Open for the owner: PRD section 6 asks whether India's DPDP Act 2023 needs more for fully
-  anonymous usage events. This needs a legal view; the demo keeps the first-load notice.
+- Known limit (CR-009): DPDP Act 2023 compliance is not confirmed; the demo keeps the first-load
+  notice, and a lawyer confirms compliance before any real launch.
 
 ## Real device (owner, iPhone Safari)
 

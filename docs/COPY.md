@@ -167,7 +167,8 @@ Uses existing text only: "Simulated", "Estimate", "How we calculated this",
 
 It updates numbers in `src/config/assumptions.ts` and the PRD sources table (facts only)
 and decides C-310, C-316 to C-319 and C-413. CR-008 (owner, 2026-12-19) adds the
-repo + spread text below. Rates show with two decimals ("8.65%").
+repo + spread text below. Rates show with two decimals ("8.65%"). C-801 to C-810 approved by
+the owner on 2026-12-19.
 
 | Key | Text | Kind | Source |
 |---|---|---|---|
