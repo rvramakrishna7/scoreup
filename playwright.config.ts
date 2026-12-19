@@ -22,6 +22,7 @@ export default defineConfig({
     command: `npm run start -- -p ${port} -H 127.0.0.1`,
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
+    env: { DATABASE_URL: "pglite://memory" }, // SPEC section 10: e2e runs against PGlite
     timeout: 120_000,
   },
 });

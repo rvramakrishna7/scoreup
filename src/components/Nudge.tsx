@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { roundRupees } from "@/lib/events/catalog";
+import { TrackOnce, track } from "@/lib/events/track";
 import { formatRupees } from "@/lib/finance/format";
 import type { RepriceOffer } from "@/lib/finance/reprice";
 
@@ -21,6 +23,10 @@ export function Nudge({
       aria-labelledby="nudge-heading"
       className="nudge-in flex flex-col gap-3 rounded-2xl border border-lime/40 bg-surface p-5 sm:p-6"
     >
+      <TrackOnce
+        name="reprice_nudge_shown"
+        props={{ fromBand: offer.fromBand.id, toBand: offer.toBand.id, savingRupees: roundRupees(offer.saving.totalInterestDiff) }}
+      />
       <h2 id="nudge-heading" className="text-sm font-bold text-white">
         You moved up a band
       </h2>
@@ -53,6 +59,7 @@ export function Nudge({
       ) : (
         <Link
           href="/review/details"
+          onClick={() => track("sure_review_started")}
           className="mt-1 flex min-h-12 items-center justify-center rounded-full bg-lime px-5 text-sm font-extrabold text-ink hover:brightness-95"
         >
           Let Sure review my rate

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ASSUMPTION_FIELDS, roundRupees } from "@/lib/events/catalog";
+import { TrackOnce, track } from "@/lib/events/track";
 import { formatRupees } from "@/lib/finance/format";
 import { rupeeGap } from "@/lib/finance/gap";
 import { repriceOffer } from "@/lib/finance/reprice";
@@ -26,6 +28,8 @@ export function DashboardView() {
   // page link, reload and Back all agree.
   const [sheetOpen, setSheetOpen] = useState(hashIsAssumptions);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  // assumption_changed goes once per field each time the sheet is open (not per keystroke).
+  const changedFields = useRef(new Set<string>());
 
   useEffect(() => {
     const sync = () => setSheetOpen(hashIsAssumptions());
@@ -34,6 +38,7 @@ export function DashboardView() {
   }, []);
 
   const openSheet = () => {
+    changedFields.current.clear();
     if (hashIsAssumptions()) setSheetOpen(true);
     else window.location.hash = ASSUMPTIONS_HASH;
   };
@@ -55,6 +60,7 @@ export function DashboardView() {
 
   return (
     <div className="flex flex-col gap-6 py-6 md:py-10">
+      <TrackOnce name="calculator_viewed" props={{ gapRupees: roundRupees(gap.saving?.totalInterestDiff ?? 0) }} />
       <header className="flex flex-col gap-1">
         <p className="text-sm text-muted">{persona.name}&apos;s home loan · mock profile</p>
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">What your score is worth</h1>
@@ -146,7 +152,20 @@ export function DashboardView() {
       </div>
 
       {sheetOpen && (
-        <AssumptionsSheet key={personaId} value={assumptions} onChange={setAssumptions} onClose={closeSheet} />
+        <AssumptionsSheet
+          key={personaId}
+          value={assumptions}
+          onChange={(next) => {
+            for (const f of ASSUMPTION_FIELDS) {
+              if (JSON.stringify(next[f]) !== JSON.stringify(assumptions[f]) && !changedFields.current.has(f)) {
+                changedFields.current.add(f);
+                track("assumption_changed", { field: f });
+              }
+            }
+            setAssumptions(next);
+          }}
+          onClose={closeSheet}
+        />
       )}
     </div>
   );
