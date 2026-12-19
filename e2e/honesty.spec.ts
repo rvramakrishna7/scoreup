@@ -34,16 +34,33 @@ const SURE_ACTION = /Let Sure|Request review|Turn on the Sure alert|Explore a sw
 
 async function checkPage(page: Page) {
   await page.waitForSelector("html[data-hydrated='true']");
-  // Demo chip and footer on every page; no field asks for PAN, phone, Aadhaar or a name.
+  // Demo chip and footer on every page; no field asks for PAN, phone, email, Aadhaar, date of
+  // birth or the person's name (a strict rule: "Lender" or "Card" names are allowed).
   await expect(page.getByRole("banner").getByText("Demo for Sure", { exact: true })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toContainText("Demo for Sure · not an official Sure product");
   const fields = await page.locator("input, textarea, select").evaluateAll((els) =>
-    els.map((e) => [e.getAttribute("name"), e.getAttribute("autocomplete"), e.id, (e as HTMLInputElement).labels?.[0]?.textContent].join(" ")),
+    els.map((e) => {
+      const byIds = (ids: string | null) => (ids ?? "").split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+      const labels = [...((e as HTMLInputElement).labels ?? [])].map((l) => l.textContent).join(" ");
+      return [
+        e.getAttribute("name"), e.getAttribute("type"), e.getAttribute("inputmode"), e.getAttribute("autocomplete"),
+        e.getAttribute("placeholder"), e.getAttribute("aria-label"), byIds(e.getAttribute("aria-labelledby")), e.id, labels,
+      ].join(" ");
+    }),
   );
-  for (const f of fields) expect(f).not.toMatch(/\b(pan|phone|mobile|tel|aadhaar|name|email)\b/i);
+  const PERSONAL = /\b(pan|phone|mobile|tel|email|e-mail|aadhaa?r|dob|date of birth|birthday|full ?name|your name|first name|last name|given-name|family-name)\b/i;
+  for (const f of fields) expect(f).not.toMatch(PERSONAL);
+  // Mock-data notes that exempt amounts must be visible.
+  for (const id of await page.locator("[data-mock-data]").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.mockData!))) {
+    await expect(page.locator(`#${id}`)).toBeVisible();
+  }
   expect(await rupeesWithoutAssumptions(page), page.url()).toEqual([]);
-  const sureButtons = await page.getByRole("button", { name: SURE_ACTION }).count();
-  if (sureButtons > 0) await expect(page.getByText("Demo: nothing is sent to Sure.").first()).toBeVisible();
+  // Each Sure action button has its own "nothing is sent" line in its card or step. (Links such as
+  // the nudge's "Let Sure review my rate" only open the review step, which has its own line.)
+  for (const button of await page.getByRole("button", { name: SURE_ACTION }).all()) {
+    const owner = button.locator("xpath=ancestor::*[self::section or self::main][1]");
+    await expect(owner.getByText("Demo: nothing is sent to Sure.").first(), await button.innerText()).toBeVisible();
+  }
 }
 
 for (const route of routes) {
@@ -55,12 +72,38 @@ for (const route of routes) {
   });
 }
 
-test("after a band cross: dashboard, review and switch screens", async ({ page }) => {
+test("after a band cross: dashboard (sheet closed and open) and the review step with its edit form", async ({ page }) => {
   await seedPersona(page, "P2", { score: 752 });
-  for (const path of ["/dashboard", "/review/details", "/review/sent"]) {
+  for (const path of ["/dashboard", "/dashboard#assumptions", "/review/details"]) {
     await page.goto(path);
     await checkPage(page);
   }
+  await page.getByRole("button", { name: "Edit details" }).click();
+  await checkPage(page);
+});
+
+for (const id of ["P1", "P3"] as const) {
+  test(`${id}: dashboard, plan, and the review step without a band cross`, async ({ page }) => {
+    await seedPersona(page, id);
+    for (const path of ["/dashboard", "/plan", "/review/details"]) {
+      await page.goto(path);
+      await checkPage(page);
+    }
+  });
+}
+
+test("after the alert tap the card says nothing was sent", async ({ page }) => {
+  await seedPersona(page, "P2");
+  await page.goto("/plan");
+  await page.getByRole("button", { name: "Turn on the Sure alert" }).click();
+  await expect(page.getByTestId("alert-card").getByRole("status")).toContainText("Demo: nothing was sent to Sure.");
+});
+
+test("after the dispute help tap the page says nothing was sent", async ({ page }) => {
+  await seedPersona(page, "P3");
+  await page.goto("/report/help?item=p3-pl&issue=not-mine");
+  await page.getByRole("button", { name: "Let Sure's team raise and follow up this dispute" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "raise this with the bureau" })).toContainText("Demo: nothing was sent to Sure.");
 });
 
 test("after asking: every Sure action screen says nothing was sent", async ({ page }) => {
@@ -68,7 +111,7 @@ test("after asking: every Sure action screen says nothing was sent", async ({ pa
   await page.goto("/review/sent");
   await expect(page.getByText("Demo: nothing was sent to Sure.").first()).toBeVisible();
   await page.getByRole("button", { name: "Explore a switch with Sure" }).click();
-  await expect(page.getByText(/Demo: nothing was sent to Sure\./).first()).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "compare lenders" })).toContainText("Demo: nothing was sent to Sure.");
   await checkPage(page);
 });
 

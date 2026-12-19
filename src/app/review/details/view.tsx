@@ -67,7 +67,7 @@ export function ReviewDetailsView() {
       ) : (
         <dl data-testid="loan-details" className="divide-y divide-white/10 rounded-2xl bg-surface px-5">
           <Row label="Lender" value={persona.loan.lender} />
-          <Row label="Outstanding" value={formatRupees(assumptions.loanAmount)} />
+          <Row label="Outstanding" value={formatRupees(assumptions.loanAmount)} assumption />
           <Row label="Current rate" value={`${rate}%`} />
           <Row label="Years left" value={String(assumptions.tenureYears)} />
           <Row label="Credit score" value={`${score}${score === persona.score ? "" : " (simulated)"}`} />
@@ -110,12 +110,12 @@ export function ReviewDetailsView() {
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value, assumption = false }: { label: string; value: string; assumption?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <dt className="text-sm text-muted">{label}</dt>
       {/* The loan details are the assumptions themselves (F8), editable on this step. */}
-      <dd data-assumption-value className="text-right font-mono text-sm">
+      <dd data-assumption-value={assumption || undefined} className="text-right font-mono text-sm">
         {value}
       </dd>
     </div>
