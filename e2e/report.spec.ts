@@ -101,3 +101,54 @@ test("without a borrower the report asks to pick one", async ({ page }) => {
   await page.goto("/report");
   await expect(page.getByRole("heading", { name: "No borrower picked yet" })).toBeVisible();
 });
+
+// T-017 (F5 step 3). Text from docs/COPY.md C-401 to C-414.
+// Rupee line: 728 + 25 = 753 crosses into 750 to 799. Picking P3 sets the assumptions to his loan
+// (₹38L, 15 years = 180 months, current 7.90%). EMI at 7.90% = 36,095.75; at 7.40% = 35,010.88;
+// (36,095.75 − 35,010.88) × 180 = 1,95,276.65 → ₹1,95,277.
+test("P3: three steps end in Sure dispute help with the estimate, tracker and review path", async ({ page }) => {
+  const events = recordEvents(page);
+  await seedPersona(page, "P3");
+  await page.goto("/report");
+  await page.getByTestId("report-item-flagged").nth(0).getByRole("button", { name: "Not mine" }).click();
+  await page.getByRole("button", { name: "Confirm issue" }).click();
+  await expect(page).toHaveURL(/\/report\/help\?item=p3-pl&issue=not-mine$/);
+
+  const help = page.getByTestId("dispute-help");
+  await expect(page.getByText("Step 3 of 3")).toBeVisible();
+  await expect(help.getByRole("heading", { name: "Summary" })).toBeVisible();
+  await expect(help).toContainText("Personal loan · Example Finance (mock): It is not mine");
+  await expect(help).toContainText("Estimated score after the fix: 753");
+  await expect(help.getByText("Estimate", { exact: true })).toBeVisible();
+  await expect(help).toContainText("That moves you to the 750 to 799 band: about ₹1,95,277 less interest over the loan (estimate).");
+  await expect(help.getByRole("link", { name: "How we calculated this" })).toHaveAttribute("href", "/dashboard#assumptions");
+  await expect(help).toContainText("Demo: nothing is sent to Sure.");
+
+  await page.getByRole("button", { name: "Let Sure's team raise and follow up this dispute" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Noted. In the real app, Sure's team would raise this with the bureau and follow it up with you. Demo: nothing was sent to Sure.",
+  );
+  const tracker = page.getByRole("list", { name: "Dispute status" });
+  await expect(tracker.getByRole("listitem")).toHaveText(["Raised", "Under review", "Resolved"]);
+  await expect(tracker.locator('[aria-current="step"]')).toHaveText("Raised");
+  await expect(page.getByText("Mock status for the demo.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Once it is fixed, let Sure review your rate" })).toHaveAttribute("href", "/review/details");
+
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await expect.poll(events, { timeout: 15_000 }).toContain('"sure_dispute_help_requested"');
+  const all = events();
+  const count = (name: string) => all.split(`"${name}"`).length - 1;
+  expect([count("dispute_started"), count("dispute_item_flagged"), count("dispute_issue_confirmed"), count("sure_dispute_help_requested")]).toEqual([1, 1, 1, 1]);
+  expect(all).toContain('"scoreGain":25');
+
+  // Stored: a reload keeps the request and does not offer the button again.
+  await page.reload();
+  await expect(page.getByRole("list", { name: "Dispute status" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Let Sure's team raise and follow up this dispute" })).toHaveCount(0);
+});
+
+test("step 3 with an unknown issue goes back to the report", async ({ page }) => {
+  await seedPersona(page, "P3");
+  await page.goto("/report/help?item=p3-pl&issue=bogus");
+  await expect(page.getByText("That item is not flagged in this mock report.")).toBeVisible();
+});

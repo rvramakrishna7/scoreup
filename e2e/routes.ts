@@ -34,4 +34,5 @@ export const routes: RouteEntry[] = [
   { path: "/plan", motionOnLoad: false, persona: "P2", ready: "plan-actions" },
   { path: "/report", motionOnLoad: true, persona: "P3", ready: "report-items" },
   { path: "/report/issue?item=p3-pl&mark=not-mine", motionOnLoad: true, persona: "P3", ready: "issue-form" },
+  { path: "/report/help?item=p3-pl&issue=not-mine", motionOnLoad: true, persona: "P3", ready: "dispute-help" },
 ];

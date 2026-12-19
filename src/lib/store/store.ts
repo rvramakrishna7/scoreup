@@ -27,6 +27,7 @@ type Actions = {
   /** Only call with values from validateAssumptions. */
   setAssumptions: (a: Assumptions) => void;
   requestReview: () => void;
+  requestDisputeHelp: () => void;
   setCardSpend: (cardId: string, amount: number) => void;
   setActionDone: (actionId: (typeof ACTION_IDS)[number], done: boolean) => void;
   /** One simulated reporting cycle (T-015, D-044); returns what changed. */
@@ -72,6 +73,7 @@ export const useAppStore = create<AppStore>()(
       dismissNotice: () => set({ noticeSeen: true }),
       setAssumptions: (assumptions) => set({ assumptions }),
       requestReview: () => set({ reviewRequested: true }),
+      requestDisputeHelp: () => set({ disputeHelpRequested: true }),
       setCardSpend: (cardId, amount) => set(withCardSpend(dataOf(get()), cardId, amount)),
       setActionDone: (actionId, done) => set(withActionDone(dataOf(get()), actionId, done)),
       simulateUpdate: () => {
