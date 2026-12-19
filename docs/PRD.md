@@ -2,7 +2,7 @@
 
 Credit score coach for home loan borrowers.
 
-Version: 0.7 (G1 approved on v0.2; v0.3 to v0.7 apply CR-001, CR-004, CR-005, CR-006 and CR-007, each approved with `APPROVED CHANGE`)
+Version: 0.8 (G1 approved on v0.2; v0.3 to v0.8 apply CR-001, CR-004, CR-005, CR-006, CR-007 and CR-008, each approved with `APPROVED CHANGE`)
 Date: 2026-12-18
 Owner: the project owner (interview candidate)
 Final approver: the owner
@@ -28,19 +28,19 @@ your score → "Let Sure review your rate" when you cross into a better band, an
 |---|---|---|
 | Sure's positioning: "Never Pay More" on home loans, borrower-side, "no sales pitch" | https://www.sure.financial/ | 2026-12-18 |
 | Sure discloses: it earns commissions from lending partners, and says that never affects its recommendations | https://www.sure.financial/ | 2026-12-18 |
-| Featured story: borrower with diligent repayments, 8.45% → 7.5%, ~₹6 lakh saved | Quoted on https://www.sure.financial/ , linking to https://economictimes.indiatimes.com/wealth/borrow/home-loan-getting-costlier-how-a-higher-credit-score-can-save-you-lakhs-even-when-interest-rates-rise/articleshow/134997480.cms | Sure's quote checked 2026-12-18. ET article itself **[VERIFY]**: blocked for my browser |
-| Featured story: "emailed my bank, highlighted the improvement in my credit score", ~₹14 lakh saved | Same as above | Same as above, **[VERIFY]** |
+| Featured story: borrower with diligent repayments, 8.45% → 7.5%, ~₹6 lakh saved | Quoted on https://www.sure.financial/ , linking to https://economictimes.indiatimes.com/wealth/borrow/home-loan-getting-costlier-how-a-higher-credit-score-can-save-you-lakhs-even-when-interest-rates-rise/articleshow/134997480.cms | Sure's quote checked 2026-12-18. ET article itself not readable (2026-12-18 and 2026-12-19); not used in the app, so left out |
+| Featured story: "emailed my bank, highlighted the improvement in my credit score", ~₹14 lakh saved | Same as above | Same as above. Not readable on 2026-12-19 (the article did not load); not used in the app, so left out |
 | Rate = RBI repo rate (5.25%) + spread; score is one input to the spread; above ~750 more score changes the rate little; same 790 score can be 0.75% apart (₹50L, 20 yrs: ₹2,295/month, ~₹5.5L total) | https://www.sure.financial/blog/why-cibil-score-alone-doesnt-decide-your-home-loan-rate (published 11 Jun 2026, updated 12 Jun 2026) | 2026-12-18 |
-| Credit report errors and unknown loans hurt the score; how to fix | https://www.sure.financial/blog/hidden-loans-in-your-name | Title and link checked 2026-12-18; body not read yet |
+| Credit report errors and unknown loans hurt the score; how to fix | https://www.sure.financial/blog/hidden-loans-in-your-name (published 20 Feb 2026) | Body read 2026-12-19: says errors can hurt like fraud and that score damage can linger; it does not say "until corrected" in those words |
 | Lenders look at existing loans, FOIR and the credit report | https://www.sure.financial/blog/loans-credit-report-home-loan-eligibility | Title and link checked 2026-12-18; body not read yet |
 | Visual style: dark background `#100F0F`, lime accent `#E1FF8F`, navy `#1D283A`, green `#01875F`, orange `#FF9500`, light grey `#D8D8D8`; Montserrat (headings at weight 900), JetBrains Mono for numbers | Computed styles read from https://www.sure.financial/ in the browser | 2026-12-18. Exact brand tokens are not published, so these are measured, not official |
 | JD: build end to end, own adoption, read funnels, run experiments, think about 10x scale; PostHog listed | https://www.sure.financial/careers/product-engineer-intern | 2026-12-18 (page says the role is no longer accepting applications) |
 | Lenders report credit information to bureaus every fortnight | RBI circular RBI/2024-25/60, 8 Aug 2024: https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12718 | Verified by the owner, 2026-12-18 |
 | Keeping card utilisation below ~30% | Common guidance on bank pages. Shown in the app as "common guidance", never as a rule | Verified by the owner, 2026-12-18 |
-| Bureau must resolve a dispute within 30 days, or pay compensation per day of delay | RBI circular | **[VERIFY]** before G3 |
-| Current RBI repo rate (the blog says 5.25%) | RBI website | **[VERIFY]** before G3 |
-| Default score band rates in F2 and the switch rate in F3 | Current published bank rates | **[VERIFY]** before G3 |
-| Typical balance transfer fees (processing, legal) | Lender fee pages | **[VERIFY]** before G3 |
+| A credit information complaint must be resolved within 30 calendar days of first filing, or the complainant gets ₹100 per calendar day of delay (shared between the lender and the bureau); in force six months after the circular | RBI/2023-24/72, 26 Oct 2023: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554&Mode=0 | Verified 2026-12-19 (circular text read) |
+| RBI policy repo rate is 6.00%, raised by 50 bps on 4 Dec 2026 (the blog's 5.25% is older) | https://www.rbi.org.in/ and the MPC resolution https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64116 | Verified 2026-12-19 |
+| Default spreads for each score band (F2) and the Sure partner lender spread (F3) | Our assumptions, shaped by the Sure blog example above; not bank data (CR-008) | Labelled as assumptions in the app; bank rate pages could not be read on 2026-12-19 (SBI and Bank of Baroda pages redirect to 404) |
+| Typical balance transfer fees (processing, legal) | Lender fee pages | Not verified 2026-12-19; the app shows no fee number, only "before switching fees" |
 | Neon has no Mumbai region; closest is Singapore (`aws-ap-southeast-1`). Vercel has `sin1` (Singapore) and `bom1` (Mumbai) | https://neon.com/docs/introduction/regions , https://vercel.com/docs/regions | 2026-12-18 |
 
 Every [VERIFY] item must be checked before gate G3 (preview). Until then, the app does
@@ -123,35 +123,43 @@ number, PAN, name or email is asked for.
   current rate, the rate at the next band, and interest saved in rupees over the
   remaining tenure, plus the monthly EMI difference.
 - Given the calculator, when the user opens "Assumptions", then they can see and edit:
-  outstanding loan amount, remaining tenure, current rate, repo rate, the rate for
-  each score band, and the switch rate used in F3.
+  outstanding loan amount, remaining tenure, repo rate, the borrower's own spread, the
+  spread for each score band, and the Sure partner lender spread used in F3. Every rate
+  is the repo rate plus a spread (CR-008), and the sheet shows the rate each spread gives.
+- Given the user edits the repo rate, when the value is valid, then every rate moves
+  with it: each band rate, the partner lender rate and the borrower's own rate.
 - Given the user changes any assumption, when the value is valid, then all rupee numbers
   update within 100 ms without a page reload.
-- Given an invalid value (empty, negative, rate above 20%, tenure above 30 years), when
+- Given an invalid value (empty, negative, repo rate above 20%, spread above 10%, tenure above 30 years), when
   entered, then the field shows an error and the old result stays.
-- Given the default assumptions, when shown, then each band rate is labelled "illustrative,
-  edit to match your bank" and a link to the Sure CIBIL blog explains that score is only
-  one part of the spread.
+- Given the default assumptions, when shown, then the spreads are labelled "Assumed
+  spreads, shaped by Sure's blog example. Not bank data." and a link to the Sure CIBIL blog
+  explains that score is only one part of the spread.
 - Given known inputs (₹50,00,000, 20 years, 7.90% vs 7.15%), when calculated, then the EMI
   and total-interest numbers match the standard EMI formula to the rupee (unit test:
   EMI ₹41,511 and ₹39,216, as in the Sure blog example).
+- Golden numbers at the defaults (₹50,00,000, 20 years, repo 6.00%): 700 to 749 at 8.65%
+  vs 750 to 799 at 8.15% gives EMI ₹43,867.01 vs ₹42,289.97, ₹1,577 a month and
+  ₹3,78,490 over the loan; the partner lender rate 8.00% (EMI ₹41,822.00) gives ₹4,90,802
+  before switching fees.
 
-Default assumptions (all editable, all illustrative):
+Default assumptions (all editable). Rate = repo rate + spread (CR-008):
 
-| Setting | Default |
-|---|---|
-| Outstanding loan | ₹50,00,000 |
-| Remaining tenure | 20 years |
-| Repo rate | 5.25% **[VERIFY]** current rate before G3 |
-| Band 800+ | 7.15% |
-| Band 750 to 799 | 7.40% |
-| Band 700 to 749 | 7.90% |
-| Band 650 to 699 | 8.60% |
-| Band below 650 | 9.50% |
-| Switch rate (balance transfer) | 7.25% |
+| Setting | Spread | Rate at repo 6.00% |
+|---|---|---|
+| Outstanding loan | | ₹50,00,000 |
+| Remaining tenure | | 20 years |
+| Repo rate (RBI, 4 Dec 2026, checked) | | 6.00% |
+| Band 800+ | 1.90% | 7.90% |
+| Band 750 to 799 | 2.15% | 8.15% |
+| Band 700 to 749 | 2.65% | 8.65% |
+| Band 650 to 699 | 3.35% | 9.35% |
+| Band below 650 | 4.25% | 10.25% |
+| Sure partner lender (switch) | 2.00% | 8.00% |
 
-These rates are my assumptions, shaped by the blog's 7.15% / 7.90% example. They are not
-bank data. **[VERIFY]** against current published bank rates before G3.
+The spreads are assumptions, shaped by the blog's 7.15% / 7.90% example when the repo rate
+was 5.25%; they are not bank data. The repo rate is a checked fact. Persona loans: Rohit
+9.35% (spread 3.35%), Ananya and Farhan 8.65% (spread 2.65%).
 
 ### F3. Let Sure review your rate
 
@@ -167,8 +175,10 @@ Entry: the reprice nudge on the dashboard. Then 2 steps.
   In the real app, Sure's team would contact you." and "Demo: nothing was sent to Sure".
   The event `sure_review_requested` is stored.
 - Given step 2, when shown, then a card "Bank said no? Sure can help you switch" shows
-  the possible saving at the switch rate, labelled "illustrative" and "before switching
-  fees", a one-line note that switching has fees, and the line "Sure earns commissions
+  the possible saving at the Sure partner lender rate, labelled "illustrative" and "before
+  switching fees", shown as "an assumed rate through a Sure partner lender, not a quote"
+  with the spread difference next to it (for example "your spread 2.65% → partner
+  2.00%"), a one-line note that switching has fees, and the line "Sure earns commissions
   from lending partners, but that does not change its recommendations."
 - Given the switch card, when the user taps "Explore a switch with Sure", then
   `sure_switch_requested` is stored and the same demo confirmation shows.
@@ -359,8 +369,8 @@ No payments. No email or SMS provider.
 ## 10. Assumptions
 
 - A1. The owner's audience is the Sure team; the main demo is on a phone and a laptop.
-- A2. Band rates and the switch rate are illustrative and editable; the app never claims
-  they are a bank's real rates.
+- A2. Band spreads and the partner lender spread are illustrative and editable; the app
+  never claims they are a bank's real rates or a quote. Only the repo rate is a checked fact.
 - A3. The score simulation (points per action) is illustrative, not a bureau model.
 - A4. Free tiers of Vercel and Neon are enough for demo traffic.
 - A5. `/funnel` is public and shows aggregate counts only.
@@ -391,3 +401,4 @@ None.
 | 0.5 | 2026-12-19 | CR-005 (`APPROVED CHANGE`): taps now send anonymous usage events, so the demo copy says "Demo: nothing is sent to Sure" (step 1) and "Demo: nothing was sent to Sure" (confirmations); demo rule, F3, F5, F8 and section 8 updated |
 | 0.6 | 2026-12-19 | CR-006 (`APPROVED CHANGE`): Farhan (P3) starts at 728, so the dispute fix (+25 = 753) crosses into 750–799 and F5 ends with a rupee effect and the Sure review path |
 | 0.7 | 2026-12-19 | CR-007 (`APPROVED CHANGE`): F8, a rupee number needs no assumptions link when all its assumptions are written in the same line; the home page drops its "See and change the assumptions" link, so the first screen has no dead-end link |
+| 0.8 | 2026-12-19 | CR-008 (`APPROVED CHANGE`): every rate is the repo rate (6.00%, checked) plus an assumed spread; spreads 800+ 1.90, 750-799 2.15, 700-749 2.65, 650-699 3.35, below 650 4.25, partner lender 2.00; persona rates up 0.75; editing the repo rate moves every rate; switch shown as an assumed Sure partner lender rate with the spread difference; golden numbers recomputed |

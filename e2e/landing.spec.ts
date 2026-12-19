@@ -36,7 +36,9 @@ test.describe("landing", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("on a ₹50 lakh home loan");
     const line = page.getByTestId("promise-assumptions");
-    await expect(line).toContainText("7.9% vs 7.4%");
+    await expect(line).toContainText("8.65% vs 8.15%");
+    await expect(line).toContainText("repo rate 6.00%");
+    await expect(line).toContainText("Assumed spreads, shaped by Sure's blog example. Not bank data.");
     await expect(line).toContainText("20 years");
     await expect(line.getByRole("link")).toHaveCount(0);
   });
@@ -46,7 +48,7 @@ test.describe("landing", () => {
     await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), KEY);
-    expect(saved).toMatchObject({ version: 1, state: { personaId: "P2", score: 735 } });
+    expect(saved).toMatchObject({ version: 2, state: { personaId: "P2", score: 735 } });
   });
 
   test("a returning visitor can continue as their last persona", async ({ page }) => {
@@ -91,7 +93,7 @@ test.describe("landing", () => {
       await expect(page.getByRole("link", { name: /Continue as/ })).toHaveCount(0);
       await expect(page.getByTestId("persona-card")).toHaveCount(3);
       const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), KEY);
-      expect(saved).toMatchObject({ version: 1, state: { personaId: null, noticeSeen: false } });
+      expect(saved).toMatchObject({ version: 2, state: { personaId: null, noticeSeen: false } });
     });
   }
 

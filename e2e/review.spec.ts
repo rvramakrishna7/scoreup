@@ -2,7 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { seedPersona } from "./seed";
 
 // PRD F3: nudge → step 1 (confirm mock loan) → step 2 (request received) → switch card.
-// Ananya: loan ₹50,00,000, 20 years at 7.9%; simulated score 752 crosses into 750 to 799 (7.4%).
+// Ananya: loan ₹50,00,000, 20 years at 6.00 + 2.65 = 8.65%; simulated score 752 crosses into
+// 750 to 799 (6.00 + 2.15 = 8.15%): EMI 43,867.01 − 42,289.97 = 1,577.04; × 240 = 3,78,489.66.
+// Switch through a Sure partner lender at 6.00 + 2.00 = 8.00%: (43,867.01 − 41,822.00) × 240 = 4,90,802.37.
 
 const crossed = { score: 752 };
 
@@ -17,14 +19,14 @@ test.describe("Let Sure review your rate", () => {
     await page.goto("/dashboard");
     const nudge = page.getByRole("region", { name: "You moved up a band" });
     await expect(nudge).toBeVisible();
-    await expect(nudge.getByTestId("nudge-saving")).toHaveText("₹3,68,852");
-    await expect(nudge).toContainText("₹1,537");
-    await expect(nudge).toContainText("7.9% → 7.4%");
+    await expect(nudge.getByTestId("nudge-saving")).toHaveText("₹3,78,490");
+    await expect(nudge).toContainText("₹1,577");
+    await expect(nudge).toContainText("8.65% → 8.15%");
     await expect(nudge).toContainText("illustrative");
     await expect(page.getByTestId("new-band")).toHaveText("★ New band: 750 to 799");
     // The gap card does not contradict the nudge, and only the nudge number is lime.
     await expect(page.getByTestId("above-band")).toHaveText(
-      "Your loan still pays 7.9%. The Sure review card shows what a review could change.",
+      "Your loan still pays 8.65%. The Sure review card shows what a review could change.",
     );
     await expect(page.getByTestId("gap-total")).not.toHaveClass(/text-lime/);
     await noPromiseCopy(page);
@@ -65,7 +67,7 @@ test.describe("Let Sure review your rate", () => {
     const details = page.getByTestId("loan-details");
     await expect(details).toContainText("Sample Housing Finance (mock)");
     await expect(details).toContainText("₹50,00,000");
-    await expect(details).toContainText("7.9%");
+    await expect(details).toContainText("8.65%");
     await expect(details.locator("div", { hasText: "Years left" }).locator("dd")).toHaveText("20");
     await expect(details.locator("div", { hasText: "Credit score" }).locator("dd")).toHaveText("752 (simulated)");
     await expect(
@@ -89,7 +91,11 @@ test.describe("Let Sure review your rate", () => {
     await expect(page.getByText("Demo: nothing was sent to Sure. No one will contact you.", { exact: true })).toBeVisible();
 
     const sw = page.getByRole("region", { name: "Bank said no? Sure can help you switch" });
-    await expect(sw.getByTestId("switch-saving")).toHaveText("₹4,78,215");
+    await expect(sw.getByTestId("switch-saving")).toHaveText("₹4,90,802");
+    await expect(sw).toContainText("possible saving at 8.00%");
+    await expect(sw.getByTestId("switch-spread")).toHaveText(
+      "An assumed rate through a Sure partner lender, not a quote: your spread 2.65% → partner 2.00%.",
+    );
     await expect(sw).toContainText("illustrative");
     await expect(sw).toContainText("before switching fees");
     await expect(sw).toContainText("Switching has fees");
@@ -112,13 +118,13 @@ test.describe("Let Sure review your rate", () => {
     await page.getByLabel("Outstanding (₹)").fill("4000000");
     await page.getByLabel("Current rate (%)").fill("25");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Current rate must be 20% or less")).toBeVisible();
+    await expect(page.getByText("Current rate must be 16.00% or less")).toBeVisible(); // 6.00 repo + 10.00 spread limit
     await expect(page.getByLabel("Current rate (%)")).toBeFocused();
     await page.getByLabel("Current rate (%)").fill("8.1");
     await page.getByRole("button", { name: "Save" }).click();
     const details = page.getByTestId("loan-details");
     await expect(details).toContainText("₹40,00,000");
-    await expect(details).toContainText("8.1%");
+    await expect(details).toContainText("8.10%"); // stored as spread 8.10 − 6.00 = 2.10
     await expect(page.getByRole("button", { name: "Edit details" })).toBeFocused();
   });
 
@@ -156,7 +162,7 @@ test.describe("Let Sure review your rate", () => {
     await seedPersona(page, "P2", { ...crossed, reviewRequested: true });
     await page.addInitScript(() => {
       const raw = JSON.parse(localStorage.getItem("scoreup:v1")!);
-      raw.state.assumptions.switchRate = 8;
+      raw.state.assumptions.switchSpread = 2.65; // 8.65%, same as the loan
       localStorage.setItem("scoreup:v1", JSON.stringify(raw));
     });
     await page.goto("/review/sent");

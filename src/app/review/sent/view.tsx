@@ -6,7 +6,7 @@ import { NeedPersona } from "@/components/NeedPersona";
 import { DemoStrip, StepShell } from "@/components/StepShell";
 import { roundRupees } from "@/lib/events/catalog";
 import { TrackOnce, track } from "@/lib/events/track";
-import { formatRupees } from "@/lib/finance/format";
+import { formatRate, formatRupees } from "@/lib/finance/format";
 import { switchOffer } from "@/lib/finance/reprice";
 import { getPersona } from "@/lib/personas/personas";
 import { useAppStore, useHydrated } from "@/lib/store/store";
@@ -76,7 +76,11 @@ export function ReviewSentView() {
             {formatRupees(offer.saving.totalInterestDiff)}
           </Link>
           <p className="text-sm text-muted">
-            possible saving at {offer.switchRate}% · illustrative · before switching fees
+            possible saving at {formatRate(offer.switchRate)} · illustrative · before switching fees
+          </p>
+          <p data-testid="switch-spread" className="text-sm text-muted">
+            An assumed rate through a Sure partner lender, not a quote: your spread {formatRate(offer.yourSpread)} →
+            partner {formatRate(offer.partnerSpread)}.
           </p>
           {/* Kept mounted so screen readers announce the text when it is filled in. */}
           <p

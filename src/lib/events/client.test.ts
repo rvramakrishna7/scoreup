@@ -72,7 +72,7 @@ describe("event tracker", () => {
     const { tracker, calls } = setup();
     // @ts-expect-error wrong prop type on purpose
     tracker.track("calculator_viewed", { gapRupees: "lots" });
-    tracker.track("calculator_viewed", { gapRupees: 368852 }); // not rounded
+    tracker.track("calculator_viewed", { gapRupees: 378490 }); // not rounded
     tracker.track("landing_viewed");
     await tracker.flush();
     expect(calls[0].body.events.map((e) => e.name)).toEqual(["landing_viewed"]);

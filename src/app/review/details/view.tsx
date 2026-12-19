@@ -4,13 +4,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { NeedPersona } from "@/components/NeedPersona";
 import { DemoStrip, StepShell } from "@/components/StepShell";
-import { validateAssumptions } from "@/config/assumptions";
+import { ownRateToSpread, validateAssumptions } from "@/config/assumptions";
 import { roundRupees } from "@/lib/events/catalog";
 import { track } from "@/lib/events/track";
-import { formatRupees } from "@/lib/finance/format";
+import { formatRate, formatRupees } from "@/lib/finance/format";
 import { repriceOffer } from "@/lib/finance/reprice";
 import { getPersona } from "@/lib/personas/personas";
 import { rateForScore } from "@/lib/score/bands";
+import { rates } from "@/config/assumptions";
 import { useAppStore, useHydrated } from "@/lib/store/store";
 
 // F3 step 1: confirm or edit the mock loan details. No phone, PAN, name or email fields.
@@ -39,7 +40,7 @@ export function ReviewDetailsView() {
   if (!personaId) return <NeedPersona />;
 
   const persona = getPersona(personaId);
-  const rate = assumptions.currentRate ?? rateForScore(persona.score, assumptions);
+  const rate = rates(assumptions).currentRate ?? rateForScore(persona.score, assumptions);
 
   return (
     <StepShell step={1} of={2} backHref="/dashboard">
@@ -50,12 +51,18 @@ export function ReviewDetailsView() {
         <EditLoan
           initial={{ loanAmount: assumptions.loanAmount, currentRate: rate, tenureYears: assumptions.tenureYears }}
           onSave={(patch) => {
-            const r = validateAssumptions({ ...assumptions, ...patch });
-            if (!r.ok) {
-              // The shared validator says "Your rate"; this screen calls it "Current rate".
-              return Object.fromEntries(
-                Object.entries(r.errors).map(([k, m]) => [k, m.replace(/^Your rate/, "Current rate").replace(/^Enter your rate/, "Enter the current rate")]),
-              );
+            // The typed rate is stored as a spread over the repo rate (PRD F2 v0.8).
+            const own = ownRateToSpread(assumptions, patch.currentRate);
+            const r = validateAssumptions({
+              ...assumptions,
+              loanAmount: patch.loanAmount,
+              tenureYears: patch.tenureYears,
+              currentSpread: own.ok ? own.spread : assumptions.currentSpread,
+            });
+            if (!r.ok || !own.ok) {
+              const errors: Record<string, string> = r.ok ? {} : { ...r.errors };
+              if (!own.ok) errors.currentRate = own.error;
+              return errors;
             }
             setAssumptions(r.value);
             setEdited(true);
@@ -68,7 +75,7 @@ export function ReviewDetailsView() {
         <dl data-testid="loan-details" className="divide-y divide-white/10 rounded-2xl bg-surface px-5">
           <Row label="Lender" value={persona.loan.lender} />
           <Row label="Outstanding" value={formatRupees(assumptions.loanAmount)} assumption />
-          <Row label="Current rate" value={`${rate}%`} />
+          <Row label="Current rate" value={formatRate(rate)} />
           <Row label="Years left" value={String(assumptions.tenureYears)} />
           <Row label="Credit score" value={`${score}${score === persona.score ? "" : " (simulated)"}`} />
         </dl>

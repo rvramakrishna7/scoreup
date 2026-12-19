@@ -14,10 +14,12 @@ import { useAppStore, useHydrated } from "@/lib/store/store";
 import { ISSUE_LABELS, isIssue } from "@/lib/personas/issues";
 
 // PRD F5 step 3: summary, estimated score after the fix and its rupee effect (F2, estimate),
-// the Sure button, and a mock status tracker. C-413 (30-day rule) is [VERIFY], so not shown.
+// the Sure button, and a mock status tracker. C-413 (30-day rule) was verified in T-021
+// (RBI/2023-24/72) and is shown with its source.
 // The estimate shows only for removing the wrong loan (SPEC section 7); the stored request
 // (disputeHelpRequested) belongs to that item, other items keep it for this visit (D-048).
 const STATUS = ["Raised", "Under review", "Resolved"] as const;
+const RBI_COMPLAINT_RULE = "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554&Mode=0";
 
 export function HelpRoute() {
   const params = useSearchParams();
@@ -118,6 +120,19 @@ function HelpView({ itemId, issue }: { itemId: string; issue: string | null }) {
               ))}
             </ol>
             <p className="text-xs text-muted">Mock status for the demo.</p>
+            {/* C-413: a quoted rule with its source, not a number from the assumptions (D-051). */}
+            <p data-testid="dispute-rule" data-quoted-record className="text-xs text-muted">
+              RBI rules: a credit report complaint should be resolved within 30 days of filing, or you get ₹100 for
+              each day of delay.{" "}
+              <a
+                href={RBI_COMPLAINT_RULE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white underline underline-offset-4"
+              >
+                RBI circular
+              </a>
+            </p>
             <Link href="/review/details" className="self-start text-sm font-semibold underline underline-offset-4">
               Once it is fixed, let Sure review your rate
             </Link>

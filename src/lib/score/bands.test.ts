@@ -44,12 +44,12 @@ describe("bands", () => {
     expect(pointsToNextBand(850)).toBeNull();
   });
 
-  it("maps a score to its band rate from the assumptions", () => {
-    expect(rateForScore(735, defaultAssumptions)).toBe(7.9);
-    expect(rateForScore(752, defaultAssumptions)).toBe(7.4);
-    expect(rateForScore(810, defaultAssumptions)).toBe(7.15);
-    expect(rateForScore(660, defaultAssumptions)).toBe(8.6);
-    expect(rateForScore(600, defaultAssumptions)).toBe(9.5);
+  it("maps a score to its band rate: repo 6.00 + the band's spread (PRD F2 v0.8)", () => {
+    expect(rateForScore(735, defaultAssumptions)).toBe(8.65); // + 2.65
+    expect(rateForScore(752, defaultAssumptions)).toBe(8.15); // + 2.15
+    expect(rateForScore(810, defaultAssumptions)).toBe(7.9); // + 1.90
+    expect(rateForScore(660, defaultAssumptions)).toBe(9.35); // + 3.35
+    expect(rateForScore(600, defaultAssumptions)).toBe(10.25); // + 4.25
   });
 
   it("detects a cross into a better band since the start score", () => {
@@ -58,11 +58,11 @@ describe("bands", () => {
     expect(crossedBand(752, 735)).toBeNull();
   });
 
-  it("uses edited band rates", () => {
+  it("uses edited band spreads on top of the repo rate", () => {
     const edited = {
       ...defaultAssumptions,
-      bandRates: { ...defaultAssumptions.bandRates, "750-799": 7.6 },
+      bandSpreads: { ...defaultAssumptions.bandSpreads, "750-799": 1.6 },
     };
-    expect(rateForScore(760, edited)).toBe(7.6);
+    expect(rateForScore(760, edited)).toBe(7.6); // 6.00 + 1.60
   });
 });

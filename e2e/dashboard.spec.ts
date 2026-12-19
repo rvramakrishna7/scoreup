@@ -2,7 +2,12 @@ import { expect, test } from "@playwright/test";
 import { seedPersona } from "./seed";
 
 // PRD F1 (dashboard within 1 step) and F2 (score to rupees, assumptions), F8 (labels, links).
-// Ananya: ₹50,00,000, 20 years, score 735 (700-749 → 7.90%), next band 750-799 → 7.40%.
+// Ananya: ₹50,00,000, 20 years, score 735. Repo 6.00% + spreads (PRD F2 v0.8):
+// 700-749 → 6.00 + 2.65 = 8.65%, next band 750-799 → 6.00 + 2.15 = 8.15%.
+// EMI 43,867.01 − 42,289.97 = 1,577.04 a month; × 240 = 3,78,489.66.
+// Spread for 750 to 799 edited to 1.25 → 7.25%: EMI 43,867.01 − 39,518.80 = 4,348.21; × 240 = 10,43,571.38.
+// Same edit on ₹25,00,000: 21,933.51 − 19,759.40 = 2,174.11; × 240 = 5,21,785.69.
+// Repo edited to 6.50: 9.15% → 8.65%.
 
 test.describe("dashboard", () => {
   test("picking a persona on the landing shows their score, band and rupee gap", async ({ page }) => {
@@ -22,10 +27,10 @@ test.describe("dashboard", () => {
     await expect(page.getByTestId("score-label")).toHaveText("Mock score");
     await expect(page.getByTestId("band")).toContainText("700 to 749");
     await expect(page.getByTestId("points-to-next")).toHaveText("15 points to 750");
-    await expect(page.getByTestId("current-rate")).toHaveText("7.9%");
-    await expect(page.getByTestId("next-rate")).toHaveText("7.4%");
-    await expect(page.getByTestId("gap-total")).toHaveText("₹3,68,852");
-    await expect(page.getByTestId("gap-monthly")).toHaveText("₹1,537");
+    await expect(page.getByTestId("current-rate")).toHaveText("8.65%");
+    await expect(page.getByTestId("next-rate")).toHaveText("8.15%");
+    await expect(page.getByTestId("gap-total")).toHaveText("₹3,78,490");
+    await expect(page.getByTestId("gap-monthly")).toHaveText("₹1,577");
     await expect(page.getByText("Illustrative", { exact: false }).first()).toBeVisible();
   });
 
@@ -39,7 +44,7 @@ test.describe("dashboard", () => {
       await page.getByTestId(id).click();
       await expect(sheet).toBeVisible();
       await expect(sheet.getByLabel("Loan amount (₹)")).toHaveValue("5000000");
-      await expect(sheet.getByText("Illustrative, edit to match your bank")).toBeVisible();
+      await expect(sheet.getByText("Assumed spreads, shaped by Sure's blog example. Not bank data.")).toBeVisible();
       await expect(sheet.getByRole("link", { name: /score is only one part/i })).toHaveAttribute(
         "href",
         "https://www.sure.financial/blog/why-cibil-score-alone-doesnt-decide-your-home-loan-rate",
@@ -69,7 +74,7 @@ test.describe("dashboard", () => {
   test("the rupees update within 100 ms of an edit", async ({ page }) => {
     await seedPersona(page, "P2");
     await page.goto("/dashboard#assumptions");
-    const input = page.getByRole("region", { name: "Assumptions" }).getByLabel("Rate for 750 to 799 (%)");
+    const input = page.getByRole("region", { name: "Assumptions" }).getByLabel("Spread for 750 to 799 (%)");
     await expect(input).toBeVisible();
     const ms = await input.evaluate((el: HTMLInputElement) => {
       return new Promise<number>((resolve) => {
@@ -83,13 +88,13 @@ test.describe("dashboard", () => {
           }
         }).observe(target, { subtree: true, childList: true, characterData: true });
         const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-        setter.call(el, "7.25");
+        setter.call(el, "1.25");
         el.dispatchEvent(new Event("input", { bubbles: true }));
       });
     });
     console.log(`update took ${ms.toFixed(1)} ms`);
     expect(ms).toBeLessThan(100);
-    await expect(page.getByTestId("gap-total")).toHaveText("₹4,78,215");
+    await expect(page.getByTestId("gap-total")).toHaveText("₹10,43,571");
   });
 
   test("editing an assumption updates the rupees without a reload", async ({ page }) => {
@@ -99,12 +104,12 @@ test.describe("dashboard", () => {
     await expect(sheet).toBeVisible();
     await page.evaluate(() => ((window as unknown as { marker: number }).marker = 1));
 
-    await sheet.getByLabel("Rate for 750 to 799 (%)").fill("7.25");
+    await sheet.getByLabel("Spread for 750 to 799 (%)").fill("1.25");
     await expect(page.getByTestId("next-rate")).toHaveText("7.25%");
-    await expect(page.getByTestId("gap-total")).toHaveText("₹4,78,215");
+    await expect(page.getByTestId("gap-total")).toHaveText("₹10,43,571");
 
     await sheet.getByLabel("Loan amount (₹)").fill("2500000");
-    await expect(page.getByTestId("gap-total")).toHaveText("₹2,39,108");
+    await expect(page.getByTestId("gap-total")).toHaveText("₹5,21,786");
     expect(await page.evaluate(() => (window as unknown as { marker?: number }).marker)).toBe(1);
   });
 
@@ -116,28 +121,39 @@ test.describe("dashboard", () => {
     await tenure.fill("31");
     await expect(sheet.getByText("Tenure must be 30 years or less")).toBeVisible();
     await expect(tenure).toHaveAttribute("aria-invalid", "true");
-    await expect(page.getByTestId("gap-total")).toHaveText("₹3,68,852");
+    await expect(page.getByTestId("gap-total")).toHaveText("₹3,78,490");
 
     await tenure.fill("");
     await expect(sheet.getByText("Enter the tenure")).toBeVisible();
-    await expect(page.getByTestId("gap-total")).toHaveText("₹3,68,852");
+    await expect(page.getByTestId("gap-total")).toHaveText("₹3,78,490");
 
     await tenure.fill("20");
     await expect(sheet.getByText("Enter the tenure")).toBeHidden();
   });
 
-  test("your own rate overrides the band rate; empty goes back to the band rate", async ({ page }) => {
+  test("your own spread overrides the band's; empty goes back to the band's", async ({ page }) => {
     await seedPersona(page, "P2");
     await page.goto("/dashboard#assumptions");
-    const own = page.getByRole("region", { name: "Assumptions" }).getByLabel("Your rate (%)");
-    await own.fill("8.1");
-    await expect(page.getByTestId("current-rate")).toHaveText("8.1%");
-    // Only the score's part counts: band rate 7.9% → 7.4%.
-    await expect(page.getByTestId("above-band")).toContainText("7.9%");
-    await expect(page.getByTestId("gap-total")).toHaveText("₹3,68,852");
+    const own = page.getByRole("region", { name: "Assumptions" }).getByLabel("Your spread (%)");
+    await own.fill("2.85");
+    await expect(page.getByTestId("current-rate")).toHaveText("8.85%"); // 6.00 + 2.85
+    // Only the score's part counts: band rate 8.65% → 8.15%.
+    await expect(page.getByTestId("above-band")).toContainText("8.65%");
+    await expect(page.getByTestId("gap-total")).toHaveText("₹3,78,490");
     await own.fill("");
-    await expect(page.getByTestId("current-rate")).toHaveText("7.9%");
+    await expect(page.getByTestId("current-rate")).toHaveText("8.65%");
     await expect(page.getByTestId("above-band")).toHaveCount(0);
+  });
+
+  test("editing the repo rate moves every rate (PRD F2 v0.8)", async ({ page }) => {
+    await seedPersona(page, "P2");
+    await page.goto("/dashboard#assumptions");
+    const sheet = page.getByRole("region", { name: "Assumptions" });
+    await expect(sheet).toContainText("Assumed spreads, shaped by Sure's blog example. Not bank data.");
+    await sheet.getByLabel("Repo rate (%)").fill("6.5");
+    await expect(page.getByTestId("current-rate")).toHaveText("9.15%");
+    await expect(page.getByTestId("next-rate")).toHaveText("8.65%");
+    await expect(sheet.getByText("Rate: 8.65%")).toBeVisible(); // 750 to 799: 6.50 + 2.15
   });
 
   test("an invalid field explains why other edits wait", async ({ page }) => {
@@ -151,10 +167,10 @@ test.describe("dashboard", () => {
   test("edits survive a reload", async ({ page }) => {
     await seedPersona(page, "P2");
     await page.goto("/dashboard#assumptions");
-    await page.getByRole("region", { name: "Assumptions" }).getByLabel("Rate for 750 to 799 (%)").fill("7.25");
-    await expect(page.getByTestId("gap-total")).toHaveText("₹4,78,215");
+    await page.getByRole("region", { name: "Assumptions" }).getByLabel("Spread for 750 to 799 (%)").fill("1.25");
+    await expect(page.getByTestId("gap-total")).toHaveText("₹10,43,571");
     await page.reload();
-    await expect(page.getByTestId("gap-total")).toHaveText("₹4,78,215");
+    await expect(page.getByTestId("gap-total")).toHaveText("₹10,43,571");
   });
 
   test("top band: no gap, says so", async ({ page }) => {

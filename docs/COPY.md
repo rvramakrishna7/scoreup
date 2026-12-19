@@ -77,16 +77,16 @@ Status: approved by the owner on 2026-12-19, with CR-006 (Farhan 728) and "Examp
 | C-307 | Looks wrong: you have no loan with this lender in your records. | copy | PRD F5 (reason for a suspicious item), P3 mock data |
 | C-308 | Looks wrong: you closed this card in {Mar 2025}, but it shows as open. | copy | PRD F5, P3 mock data |
 | C-309 | Not mine / Wrong status | copy | PRD F5 |
-| C-310 | Errors like these can lower a score until the bureau corrects them. | claim | Sure blog "hidden-loans-in-your-name" (PRD section 2; body to be read in T-021) **[VERIFY]** |
+| C-310 | Errors like these can lower a score until the bureau corrects them. | claim | Sure blog "hidden-loans-in-your-name" (body read 2026-12-19: errors can hurt like fraud, score damage can linger); kept by the owner in T-021 |
 | C-311 | No issues found in this mock report. | copy | PRD F5 |
 | C-312 | Back to your plan | copy | PRD F5 |
 | C-313 | What is wrong with {Personal loan, Example Finance (mock)}? | copy | PRD F5 |
 | C-314 | It is not mine / The status is wrong (for example, closed shown as open) / The amount is wrong / It appears twice | copy | DISPUTE_ISSUES (D-036) |
 | C-315 | What bureaus often ask for | copy | PRD F5 ("what proof is usually needed") |
-| C-316 | Not mine: a short note that you never took it, and ID proof. If it looks like fraud, a police complaint. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
-| C-317 | Wrong status: the closure letter or no-dues certificate from the lender. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
-| C-318 | Wrong amount: your latest statement from the lender. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
-| C-319 | Appears twice: the account numbers of both entries, as shown on the report. | claim | CIBIL dispute help pages **[VERIFY]** in T-021 |
+| C-316 | Not mine: a short note that you never took it, and ID proof. If it looks like fraud, a police complaint. | claim | CIBIL dispute help pages: not verified in T-021 (pages refused automated reads), so not shown; the fallback below shows |
+| C-317 | Wrong status: the closure letter or no-dues certificate from the lender. | claim | CIBIL dispute help pages: not verified in T-021 (pages refused automated reads), so not shown; the fallback below shows |
+| C-318 | Wrong amount: your latest statement from the lender. | claim | CIBIL dispute help pages: not verified in T-021 (pages refused automated reads), so not shown; the fallback below shows |
+| C-319 | Appears twice: the account numbers of both entries, as shown on the report. | claim | CIBIL dispute help pages: not verified in T-021 (pages refused automated reads), so not shown; the fallback below shows |
 | C-320 | Confirm issue | copy | PRD F5 |
 | C-321 | That item is not flagged in this mock report. | copy | fallback for an unknown item or issue (steps 2 and 3); owner approved 2026-12-19 |
 | C-322 | Back to the report | copy | link with C-321; owner approved 2026-12-19 |
@@ -113,7 +113,7 @@ If T-021 cannot verify C-310 and C-316 to C-319, the app shows "Ask the bureau w
 | C-411 | Raised → Under review → Resolved | copy | PRD F5 |
 | C-414 | Once it is fixed, let Sure review your rate | copy | CR-006 (dispute flow ends on the Sure review path), existing F3 button text |
 | C-412 | Mock status for the demo. | honesty | PRD F5, F8 |
-| C-413 | Bureaus must resolve a dispute within 30 days. | claim | RBI circular **[VERIFY]** in T-021; left out unless verified |
+| C-413 | RBI rules: a credit report complaint should be resolved within 30 days of filing, or you get ₹100 for each day of delay. (link: RBI circular) | claim | RBI/2023-24/72, 26 Oct 2023, verified 2026-12-19; new text approved by the owner in T-021 |
 
 ## T-018 Case study (`/case-study`)
 
@@ -165,6 +165,19 @@ Uses existing text only: "Simulated", "Estimate", "How we calculated this",
 
 ## T-021 Sources
 
-No new text. It updates numbers in `src/config/assumptions.ts` and the PRD sources table
-(facts only) and decides C-310, C-316 to C-319 and C-413. A changed requirement goes
-through a change request.
+It updates numbers in `src/config/assumptions.ts` and the PRD sources table (facts only)
+and decides C-310, C-316 to C-319 and C-413. CR-008 (owner, 2026-12-19) adds the
+repo + spread text below. Rates show with two decimals ("8.65%").
+
+| Key | Text | Kind | Source |
+|---|---|---|---|
+| C-801 | Assumed spreads, shaped by Sure's blog example. Not bank data. | honesty | owner, CR-008 (sheet and home page) |
+| C-802 | Illustrative: {8.65%} vs {8.15%} a year: the repo rate {6.00%} plus our assumed spreads for 700 to 749 ({2.65%}) and 750 to 799 ({2.15%}), {20} years left. | copy | CR-008, replaces the home line |
+| C-803 | Repo rate (%) · RBI policy repo rate, 6.00% since 4 Dec 2026. Every rate here moves with it. | copy, number | RBI MPC resolution, 4 Dec 2026 (PRD section 2) |
+| C-804 | Your spread (%) · Your rate minus the repo rate. Leave empty to use your score band's spread. | copy | CR-008 |
+| C-805 | Spreads by score band · Spread for {750 to 799} (%) | copy | CR-008 |
+| C-806 | Partner lender spread (%) · An assumed rate through a Sure partner lender, not a quote. Used when Sure helps you switch. | copy | owner, CR-008 |
+| C-807 | Rate: {8.65%} | copy | CR-008 (under each spread) |
+| C-808 | An assumed rate through a Sure partner lender, not a quote: your spread {2.65%} → partner {2.00%}. | copy | owner, CR-008 (switch card) |
+| C-809 | Current rate cannot be below the repo rate ({6.00%}) · Current rate must be {16.00%} or less (repo + the 10% spread limit) · Enter the current rate with up to 2 decimals | copy | CR-008 (review step errors) |
+| C-810 | Enter the spread for {800+} · The spread for {650 to 699} must be 10% or less · cannot be negative | copy | CR-008 (sheet errors; 10% is an assumed typo guard) |

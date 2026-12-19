@@ -8,7 +8,7 @@ describe("freshState", () => {
   it("starts with no persona, default assumptions, the notice unseen and a random anon id", () => {
     const a = freshState();
     expect(a).toMatchObject({
-      version: 1,
+      version: 2,
       personaId: null,
       assumptions: defaultAssumptions,
       actionsDone: [],
@@ -36,6 +36,7 @@ describe("parseStoredState (bad data resets, never crashes)", () => {
     ["a string", "hello"],
     ["an array", [1, 2]],
     ["an older version", { ...good, version: 0 }],
+    ["a v1 state with the old rate shape", { ...good, version: 1 }],
     ["an unknown persona", { ...good, personaId: "P9" }],
     ["a score out of range", { ...good, score: 1200 }],
     ["a bad anon id", { ...good, anonId: "not-a-uuid" }],
@@ -53,14 +54,15 @@ describe("stateForPersona", () => {
     expect(after).toMatchObject({ personaId: "P1", score: 680, cycle: 0, actionsDone: [], anonId: UUID, noticeSeen: true });
   });
 
-  it("loads the persona's mock loan into the assumptions and keeps band rate edits", () => {
+  it("loads the persona's mock loan into the assumptions and keeps spread and repo edits", () => {
     const edited = {
       ...freshState(),
-      assumptions: { ...defaultAssumptions, bandRates: { ...defaultAssumptions.bandRates, "800+": 7.0 }, currentRate: 9 },
+      assumptions: { ...defaultAssumptions, repoRate: 6.5, bandSpreads: { ...defaultAssumptions.bandSpreads, "800+": 1 }, currentSpread: 3 },
     };
     const after = stateForPersona(edited, "P1");
-    expect(after.assumptions).toMatchObject({ loanAmount: 45_00_000, tenureYears: 18, currentRate: 8.6 });
-    expect(after.assumptions.bandRates["800+"]).toBe(7.0);
+    // Rohit's loan is 9.35% at the 6.00% repo rate: spread 3.35, which moves with an edited repo.
+    expect(after.assumptions).toMatchObject({ loanAmount: 45_00_000, tenureYears: 18, currentSpread: 3.35, repoRate: 6.5 });
+    expect(after.assumptions.bandSpreads["800+"]).toBe(1);
   });
 
   it("keeps progress when the same persona is picked again", () => {
