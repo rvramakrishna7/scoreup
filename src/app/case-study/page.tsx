@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 import { InlineCode } from "@/components/InlineCode";
 import { parseDecisions } from "@/lib/decisions";
 import { CaseStudyMetrics } from "./metrics";
 
-export const metadata: Metadata = { title: "Case study" };
+export const metadata: Metadata = pageMetadata("/case-study");
 
 // PRD F9, simple M1 version. Text from docs/COPY.md C-501 to C-512; each section's label is
 // its heading. Decisions are read from docs/DECISIONS.md once, at module scope, so the list

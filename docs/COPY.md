@@ -148,6 +148,10 @@ If T-021 cannot verify C-310 and C-316 to C-319, the app shows "Ask the bureau w
 | M-06 | `/funnel` | Funnel · ScoreUp | Live, anonymous funnel counts for the ScoreUp demo flows. | PRD F7 |
 | M-07 | `/case-study` | Case study · ScoreUp | Why ScoreUp turns a credit score into home loan rupees, the decisions behind it, and its live funnel. | PRD F9 |
 | M-08 | `/privacy` | Privacy · ScoreUp | What the ScoreUp demo stores in your browser and the anonymous events it records. | PRD section 8 |
+| M-09 | `/report/issue` | What is wrong? · ScoreUp | Choose what is wrong with a flagged item in the mock credit report. | PRD F5, F10 (unique titles); agent, pre-approved tone |
+| M-10 | `/report/help` | Sure dispute help · ScoreUp | See what fixing a report error is worth, and ask Sure's team to follow it up. Demo only. | PRD F5, F10; agent, pre-approved tone |
+| M-11 | `/review/sent` | Request received · ScoreUp | What happens after you ask Sure to review your rate. Demo only. | PRD F3, F10; agent, pre-approved tone |
+| M-12 | share image alt text | ScoreUp · Demo for Sure · not an official Sure product | – | brand.ts |
 | C-601 | OG image | "ScoreUp" (large), "Your credit score, in home loan rupees", "Demo for Sure · not an official Sure product"; dark background, lime accent, no Sure logo | PRD F10, brand.ts |
 
 ## T-020 Honesty pass

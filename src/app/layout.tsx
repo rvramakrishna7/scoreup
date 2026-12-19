@@ -4,7 +4,7 @@ import Link from "next/link";
 import { DemoChip } from "@/components/DemoChip";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
-import { brand } from "@/config/brand";
+import { pageMetadata, siteUrl } from "@/config/site";
 import { HydrationMarker } from "./hydration-marker";
 import "./globals.css";
 
@@ -21,9 +21,10 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "600", "700"],
 });
 
+// PRD F10: absolute share URLs need the site's origin; each page sets its own tags (site.ts).
 export const metadata: Metadata = {
-  title: { default: `${brand.name} · ${brand.chip}`, template: `%s · ${brand.name}` },
-  description: brand.description,
+  metadataBase: siteUrl(process.env),
+  ...pageMetadata("/"),
 };
 
 export const viewport: Viewport = {
