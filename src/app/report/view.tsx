@@ -22,13 +22,13 @@ export function ReportView() {
   const hydrated = useHydrated();
   const personaId = useAppStore((s) => s.personaId);
   const router = useRouter();
-  useTrackOnce("dispute_started", hydrated && personaId !== null);
+  const items = personaId ? reportFor(getPersona(personaId)) : [];
+  const anyFlagged = items.some((i) => i.suspicious);
+  // D-046: a dispute starts only when step 1 opens with a flagged item.
+  useTrackOnce("dispute_started", hydrated && anyFlagged);
 
   if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
   if (!personaId) return <NeedPersona />;
-
-  const items = reportFor(getPersona(personaId));
-  const anyFlagged = items.some((i) => i.suspicious);
   const flag = (i: ReportItem, mark: string) => router.push(`/report/issue?item=${i.id}&mark=${mark}`);
 
   return (

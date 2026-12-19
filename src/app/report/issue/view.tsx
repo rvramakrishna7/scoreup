@@ -25,18 +25,25 @@ export const ISSUE_LABELS: Record<Issue, string> = {
 
 const isIssue = (x: string | null): x is Issue => (DISPUTE_ISSUES as readonly string[]).includes(x ?? "");
 
-export function IssueView() {
+/** Remounts the view when the item or mark changes, so the preselected issue follows the URL. */
+export function IssueRoute() {
+  const params = useSearchParams();
+  const itemId = params.get("item") ?? "";
+  const mark = params.get("mark");
+  return <IssueView key={`${itemId}:${mark}`} itemId={itemId} mark={mark} />;
+}
+
+function IssueView({ itemId, mark }: { itemId: string; mark: string | null }) {
   const hydrated = useHydrated();
   const personaId = useAppStore((s) => s.personaId);
-  const params = useSearchParams();
   const router = useRouter();
-  const mark = params.get("mark");
   const [issue, setIssue] = useState<Issue>(isIssue(mark) ? mark : "not-mine");
+  const [submitting, setSubmitting] = useState(false);
 
   if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
   if (!personaId) return <NeedPersona />;
 
-  const item = findReportItem(getPersona(personaId), params.get("item") ?? "");
+  const item = findReportItem(getPersona(personaId), itemId);
   if (!item) {
     return (
       <StepShell step={2} of={3} backHref="/report">
@@ -50,20 +57,23 @@ export function IssueView() {
 
   return (
     <StepShell step={2} of={3} backHref="/report">
-      <h1 className="text-2xl font-black tracking-tight">What is wrong with {item.name}?</h1>
+      <h1 id="issue-question" className="text-2xl font-black tracking-tight">
+        What is wrong with {item.name}?
+      </h1>
       <form
         data-testid="issue-form"
         className="flex flex-col gap-5"
         onSubmit={(e) => {
           e.preventDefault();
+          if (submitting) return; // one event per confirm, even on a double tap
+          setSubmitting(true);
           track("dispute_item_flagged", { issue });
           // Send now: the next step may load as a new page, and queued events must not wait.
           void flushEvents();
           router.push(`/report/help?item=${item.id}&issue=${issue}`);
         }}
       >
-        <fieldset className="flex flex-col gap-2">
-          <legend className="sr-only">Issue type</legend>
+        <fieldset aria-labelledby="issue-question" className="flex flex-col gap-2">
           {DISPUTE_ISSUES.map((id) => (
             <label key={id} className="flex min-h-11 items-center gap-3 rounded-xl bg-surface px-4 py-2 text-sm">
               <input type="radio" name="issue" value={id} checked={issue === id} onChange={() => setIssue(id)} className="size-5 accent-white" />
@@ -77,7 +87,7 @@ export function IssueView() {
           </h2>
           <p className="text-sm text-muted">Ask the bureau what proof it needs.</p>
         </section>
-        <button type="submit" className="min-h-12 rounded-full bg-lime px-5 text-sm font-extrabold text-ink">
+        <button type="submit" disabled={submitting} className="min-h-12 rounded-full bg-lime px-5 text-sm font-extrabold text-ink">
           Confirm issue
         </button>
       </form>

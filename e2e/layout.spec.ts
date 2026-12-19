@@ -27,7 +27,9 @@ for (const route of routes) {
         if (route.persona) await seedPersona(context, route.persona, route.state);
         const page = await context.newPage();
         await page.goto(route.path, { waitUntil: "load" });
-        if (route.ready) await expect(page.getByTestId(route.ready)).toBeVisible();
+        // The first /api/funnel request of a run boots the in-memory database (PGlite), which can
+    // take over 5 s under parallel load; the check itself is unchanged.
+    if (route.ready) await expect(page.getByTestId(route.ready)).toBeVisible({ timeout: 15_000 });
         await page.evaluate(() => document.fonts.ready);
 
         const m = await page.evaluate(() => {

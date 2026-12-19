@@ -30,6 +30,10 @@ test("P3: Not mine opens step 2 with that issue chosen; Confirm issue sends the 
   await page.goto("/report");
   await page.getByTestId("report-item-flagged").nth(0).getByRole("button", { name: "Not mine" }).click();
   await expect(page).toHaveURL(/\/report\/issue\?item=p3-pl&mark=not-mine$/);
+  // D-046: the step-1 tap does not send dispute_item_flagged; Confirm issue does.
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await expect.poll(events, { timeout: 15_000 }).toContain('"dispute_started"');
+  expect(events()).not.toContain('"dispute_item_flagged"');
   await expect(page.getByText("Step 2 of 3")).toBeVisible();
   await expect(page.getByRole("heading", { name: "What is wrong with Personal loan · Example Finance (mock)?" })).toBeVisible();
   await expect(page.getByLabel("It is not mine")).toBeChecked();
@@ -43,7 +47,7 @@ test("P3: Not mine opens step 2 with that issue chosen; Confirm issue sends the 
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await expect.poll(events, { timeout: 15_000 }).toContain('"dispute_item_flagged"');
   expect(events()).toContain('"issue":"duplicate"');
-  expect(events()).toContain('"dispute_started"');
+  expect(events().split('"dispute_item_flagged"').length - 1).toBe(1);
 });
 
 test("Wrong status preselects the status issue", async ({ page }) => {
@@ -54,21 +58,43 @@ test("Wrong status preselects the status issue", async ({ page }) => {
 });
 
 for (const id of ["P1", "P2"] as const) {
-  test(`${id}: no issues found, with a link back to the plan`, async ({ page }) => {
+  test(`${id}: no issues found, with a link back to the plan, and no dispute started`, async ({ page }) => {
+    const events = recordEvents(page);
     await seedPersona(page, id);
     await page.goto("/report");
     await expect(page.getByText("No issues found in this mock report.")).toBeVisible();
     await expect(page.getByTestId("report-item-flagged")).toHaveCount(0);
+    await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+    await page.waitForTimeout(1_000);
+    expect(events()).not.toContain('"dispute_started"');
     await page.getByRole("link", { name: "Back to your plan" }).click();
     await expect(page).toHaveURL(/\/plan$/);
   });
 }
 
-test("step 2 with an unknown or unflagged item goes back to the report", async ({ page }) => {
+for (const item of ["p3-hl", "nope"]) {
+  test(`step 2 with an unflagged or unknown item (${item}) goes back to the report`, async ({ page }) => {
+    await seedPersona(page, "P3");
+    await page.goto(`/report/issue?item=${item}&mark=not-mine`);
+    await expect(page.getByText("That item is not flagged in this mock report.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Back to the report" })).toBeVisible();
+  });
+}
+
+test("back to step 1 and the other mark: step 2 shows the new choice", async ({ page }) => {
   await seedPersona(page, "P3");
-  await page.goto("/report/issue?item=p3-hl&mark=not-mine");
-  await expect(page.getByText("That item is not flagged in this mock report.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Back to the report" })).toBeVisible();
+  await page.goto("/report");
+  await page.getByTestId("report-item-flagged").nth(0).getByRole("button", { name: "Not mine" }).click();
+  await expect(page.getByLabel("It is not mine")).toBeChecked();
+  await page.goBack();
+  await page.getByTestId("report-item-flagged").nth(0).getByRole("button", { name: "Wrong status" }).click();
+  await expect(page.getByLabel("The status is wrong (for example, closed shown as open)")).toBeChecked();
+});
+
+test("the issue choices are a group named by the question", async ({ page }) => {
+  await seedPersona(page, "P3");
+  await page.goto("/report/issue?item=p3-pl&mark=not-mine");
+  await expect(page.getByRole("group", { name: "What is wrong with Personal loan · Example Finance (mock)?" })).toBeVisible();
 });
 
 test("without a borrower the report asks to pick one", async ({ page }) => {
