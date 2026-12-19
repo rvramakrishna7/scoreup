@@ -61,7 +61,7 @@ export function ReviewDetailsView() {
             });
             if (!r.ok || !own.ok) {
               const errors: Record<string, string> = r.ok ? {} : { ...r.errors };
-              if (!own.ok) errors.currentRate = own.error.replace(/^The current rate/, "Current rate");
+              if (!own.ok) errors.currentRate = own.error;
               return errors;
             }
             setAssumptions(r.value);

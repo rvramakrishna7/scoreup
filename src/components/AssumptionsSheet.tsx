@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { BAND_IDS, rates, validateAssumptions, type Assumptions, type BandId } from "@/config/assumptions";
+import {
+  BAND_IDS,
+  REPO_RATE_SINCE,
+  defaultAssumptions,
+  rates,
+  validateAssumptions,
+  type Assumptions,
+  type BandId,
+} from "@/config/assumptions";
 import { formatRate } from "@/lib/finance/format";
 import { BANDS } from "@/lib/score/bands";
 
@@ -100,7 +108,7 @@ export function AssumptionsSheet({
         <Field
           name="repoRate"
           label="Repo rate (%)"
-          hint="RBI policy repo rate, 6.00% since 4 Dec 2026. Every rate here moves with it."
+          hint={`RBI policy repo rate, ${formatRate(defaultAssumptions.repoRate)} since ${REPO_RATE_SINCE}. Every rate here moves with it.`}
           draft={draft}
           errors={errors}
           onInput={update}

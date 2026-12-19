@@ -117,10 +117,22 @@ describe("ownRateToSpread (a rate typed on the review step)", () => {
   });
 
   it("explains rates it cannot store", () => {
-    expect(ownRateToSpread(defaultAssumptions, "25")).toEqual({ ok: false, error: "The current rate must be 20% or less" });
+    // The limit is repo + the 10% spread limit: 6.00 + 10.00 = 16.00
+    expect(ownRateToSpread(defaultAssumptions, "25")).toEqual({ ok: false, error: "Current rate must be 16.00% or less" });
+    expect(ownRateToSpread(defaultAssumptions, "8.125")).toEqual({ ok: false, error: "Enter the current rate with up to 2 decimals" });
+    expect(ownRateToSpread(defaultAssumptions, "5.996")).toEqual({ ok: false, error: "Enter the current rate with up to 2 decimals" });
     expect(ownRateToSpread(defaultAssumptions, "")).toEqual({ ok: false, error: "Enter the current rate" });
     expect(ownRateToSpread(defaultAssumptions, "5.5")).toEqual({ ok: false, error: "Current rate cannot be below the repo rate (6.00%)" });
     // 6.00 + 10.00 (the spread limit) = 16.00
     expect(ownRateToSpread(defaultAssumptions, "17")).toEqual({ ok: false, error: "Current rate must be 16.00% or less" });
+  });
+});
+
+describe("persona loan rates (PRD section 4, v0.8)", () => {
+  it("are the default repo rate plus their band's spread: Rohit 6.00 + 3.35, Ananya and Farhan 6.00 + 2.65", async () => {
+    const { getPersona } = await import("@/lib/personas/personas");
+    expect(spreadFor(defaultAssumptions, getPersona("P1").loan.rate)).toBe(defaultAssumptions.bandSpreads["650-699"]);
+    expect(spreadFor(defaultAssumptions, getPersona("P2").loan.rate)).toBe(defaultAssumptions.bandSpreads["700-749"]);
+    expect(spreadFor(defaultAssumptions, getPersona("P3").loan.rate)).toBe(defaultAssumptions.bandSpreads["700-749"]);
   });
 });

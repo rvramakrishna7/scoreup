@@ -179,5 +179,5 @@ repo + spread text below. Rates show with two decimals ("8.65%").
 | C-806 | Partner lender spread (%) · An assumed rate through a Sure partner lender, not a quote. Used when Sure helps you switch. | copy | owner, CR-008 |
 | C-807 | Rate: {8.65%} | copy | CR-008 (under each spread) |
 | C-808 | An assumed rate through a Sure partner lender, not a quote: your spread {2.65%} → partner {2.00%}. | copy | owner, CR-008 (switch card) |
-| C-809 | Current rate cannot be below the repo rate ({6.00%}) · Current rate must be {16.00%} or less | copy | CR-008 (review step errors) |
+| C-809 | Current rate cannot be below the repo rate ({6.00%}) · Current rate must be {16.00%} or less (repo + the 10% spread limit) · Enter the current rate with up to 2 decimals | copy | CR-008 (review step errors) |
 | C-810 | Enter the spread for {800+} · The spread for {650 to 699} must be 10% or less · cannot be negative | copy | CR-008 (sheet errors; 10% is an assumed typo guard) |

@@ -20,6 +20,9 @@ export type Assumptions = {
   switchSpread: number;
 };
 
+/** When the default repo rate was set by the RBI MPC (shown next to it in the sheet). */
+export const REPO_RATE_SINCE = "4 Dec 2026";
+
 export const defaultAssumptions: Assumptions = {
   loanAmount: 50_00_000,
   tenureYears: 20,
@@ -140,8 +143,10 @@ export function ownRateToSpread(
   a: Pick<Assumptions, "repoRate">,
   input: unknown,
 ): { ok: true; spread: number } | { ok: false; error: string } {
-  const r = rate("the current rate").safeParse(input);
+  const r = numberInput("the current rate").safeParse(input);
   if (!r.success) return { ok: false, error: r.error.issues[0].message };
+  // Stored as a 2-decimal spread, so more decimals would be changed without telling the user.
+  if (Math.abs(r.data * 100 - Math.round(r.data * 100)) > 1e-9) return { ok: false, error: "Enter the current rate with up to 2 decimals" };
   const s = spreadFor(a, r.data);
   if (s < 0) return { ok: false, error: `Current rate cannot be below the repo rate (${a.repoRate.toFixed(2)}%)` };
   if (s > LIMITS.maxSpreadPct) return { ok: false, error: `Current rate must be ${rateFrom(a.repoRate, LIMITS.maxSpreadPct).toFixed(2)}% or less` };
@@ -152,7 +157,7 @@ export type ValidationResult =
   | { ok: true; value: Assumptions }
   | { ok: false; errors: Record<string, string> };
 
-/** Validates edited assumptions. Errors are keyed by field path, e.g. "bandRates.800+". */
+/** Validates edited assumptions. Errors are keyed by field path, e.g. "bandSpreads.800+". */
 export function validateAssumptions(input: unknown): ValidationResult {
   const r = schema.safeParse(input);
   if (r.success) {

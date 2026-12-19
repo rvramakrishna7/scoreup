@@ -107,8 +107,8 @@ describe("POST /api/events", () => {
   it("400 for props that do not match the event", async () => {
     const bad = [
       ev({ name: "calculator_viewed", step: 3, props: { gapRupees: "a lot" } }),
-      ev({ name: "calculator_viewed", step: 3, props: { gapRupees: 368852 } }), // not rounded to ₹1,000
-      ev({ name: "calculator_viewed", step: 3, props: { gapRupees: 369000, note: "free text" } }),
+      ev({ name: "calculator_viewed", step: 3, props: { gapRupees: 378490 } }), // not rounded to ₹1,000
+      ev({ name: "calculator_viewed", step: 3, props: { gapRupees: 378000, note: "free text" } }),
       ev({ name: "persona_selected", props: { email: "a@b.c" } }),
       ev({ name: "assumption_changed", flow: null, step: null, props: { field: "password" } }),
     ];

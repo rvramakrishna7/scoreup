@@ -118,7 +118,7 @@ test.describe("Let Sure review your rate", () => {
     await page.getByLabel("Outstanding (₹)").fill("4000000");
     await page.getByLabel("Current rate (%)").fill("25");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Current rate must be 20% or less")).toBeVisible();
+    await expect(page.getByText("Current rate must be 16.00% or less")).toBeVisible(); // 6.00 repo + 10.00 spread limit
     await expect(page.getByLabel("Current rate (%)")).toBeFocused();
     await page.getByLabel("Current rate (%)").fill("8.1");
     await page.getByRole("button", { name: "Save" }).click();
