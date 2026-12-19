@@ -1,7 +1,7 @@
 # SPEC: ScoreUp (Demo for Sure)
 
-Version: 1.3 (plan lock after G2, 2026-12-18; 1.1 adds WebKit, early Vercel previews, owner setup order: D-023 to D-026; 1.2 applies CR-002: D-027 to D-029; 1.3 applies CR-003: D-034, D-035)
-Implements: docs/PRD.md v0.4
+Version: 1.4 (plan lock after G2, 2026-12-18; 1.1 adds WebKit, early Vercel previews, owner setup order: D-023 to D-026; 1.2 applies CR-002: D-027 to D-029; 1.3 applies CR-003: D-034, D-035; 1.4 applies CR-005: D-040)
+Implements: docs/PRD.md v0.5
 Decisions: docs/DECISIONS.md
 Tasks: docs/TASKS.md
 
@@ -26,7 +26,8 @@ Neon Postgres (aws-ap-southeast-1 Singapore), Drizzle ORM, HTTP driver
 - Pages never block on the database. Only `/funnel`, `/case-study` (metrics block) and
   the API routes touch it.
 - Dev and test use PGlite (Postgres in-process) through the same Drizzle schema, chosen
-  by `DATABASE_URL=pglite://memory`. The app refuses `pglite://` anywhere on
+  by `DATABASE_URL=pglite://memory`. `next dev` without `DATABASE_URL` (no `.env.local`)
+  also uses PGlite; this never applies on Vercel (D-040). The app refuses `pglite://` anywhere on
   Vercel (when `VERCEL` is set: preview and production), never only in production (D-035).
 - Rendering model (CR-002, D-028): `cacheComponents` and `partialPrefetching` are on, as
   create-next-app 16.5 sets them. Data fetching is dynamic by default: anything that

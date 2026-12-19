@@ -84,7 +84,7 @@ export function ReviewDetailsView() {
         </button>
       )}
 
-      <DemoStrip>Demo: mock details only. ScoreUp never asks for your phone number or PAN, and nothing is sent.</DemoStrip>
+      <DemoStrip>Demo: nothing is sent to Sure. ScoreUp uses mock details only and never asks for your phone number or PAN.</DemoStrip>
 
       {editing && <p className="text-xs text-muted">Save or cancel your edits first.</p>}
       <button

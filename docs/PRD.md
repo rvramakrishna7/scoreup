@@ -2,7 +2,7 @@
 
 Credit score coach for home loan borrowers.
 
-Version: 0.4 (G1 approved on v0.2; v0.3 applies CR-001 and v0.4 applies CR-004, both approved with `APPROVED CHANGE`)
+Version: 0.5 (G1 approved on v0.2; v0.3, v0.4 and v0.5 apply CR-001, CR-004 and CR-005, each approved with `APPROVED CHANGE`)
 Date: 2026-12-18
 Owner: the project owner (interview candidate)
 Final approver: the owner
@@ -100,8 +100,10 @@ Every flow must take 2 or 3 steps from its entry point to its result. Every main
 ends in a Sure action. There is no do-it-yourself path (no bank email template, no
 download-only dispute ending).
 
-Demo rule for all Sure actions: nothing is sent to Sure or anyone else. Each Sure action
-screen says "Demo: nothing was sent". No phone number, PAN, name or email is asked for.
+Demo rule for all Sure actions: nothing is sent to Sure. The only data that leaves the
+browser is the anonymous usage events of F6. Step 1 of a Sure action says "Demo: nothing is
+sent to Sure"; each Sure action confirmation says "Demo: nothing was sent to Sure". No phone
+number, PAN, name or email is asked for.
 
 ### F1. Landing and persona picker
 
@@ -162,7 +164,7 @@ Entry: the reprice nudge on the dashboard. Then 2 steps.
   persona's mock loan details (lender, outstanding, rate, tenure left, score) to confirm
   or edit. No phone, PAN, name or email fields exist.
 - Given step 1, when the user taps "Request review", then step 2 shows "Request received.
-  In the real app, Sure's team would contact you." and "Demo: nothing was sent".
+  In the real app, Sure's team would contact you." and "Demo: nothing was sent to Sure".
   The event `sure_review_requested` is stored.
 - Given step 2, when shown, then a card "Bank said no? Sure can help you switch" shows
   the possible saving at the switch rate, labelled "illustrative" and "before switching
@@ -220,7 +222,7 @@ Entry: the reprice nudge on the dashboard. Then 2 steps.
 - Given step 2, when the user confirms, then step 3 shows a summary of the issue, the
   estimated score after the fix and its rupee effect (via F2, labelled as an estimate),
   and the button "Let Sure's team raise and follow up this dispute". Tapping it stores
-  `sure_dispute_help_requested`, shows "Demo: nothing was sent", and a mock status tracker
+  `sure_dispute_help_requested`, shows "Demo: nothing was sent to Sure", and a mock status tracker
   (Raised → Under review → Resolved).
 - Given P1 or P2 (no errors), when they run the check, then they see "No issues found in
   this mock report" and a link back to the action plan.
@@ -267,7 +269,9 @@ Entry: the reprice nudge on the dashboard. Then 2 steps.
 - Every simulated or estimated value is labelled as simulated or estimated.
 - The "Demo for Sure" chip is on every page; the footer says
   "Demo for Sure · not an official Sure product".
-- Every Sure action screen says "Demo: nothing was sent".
+- Every Sure action screen says "Demo: nothing is sent to Sure" (before the action) or
+  "Demo: nothing was sent to Sure" (after it). No screen claims that nothing at all is sent,
+  because anonymous usage events are (F6).
 - No real bureau data, PAN, phone number or name is asked for anywhere.
 
 ### F9. Case study page (`/case-study`)
@@ -332,7 +336,9 @@ M1, polished in M2.
 - Stored on the server (Postgres): events only. Anonymous id, session id, event name,
   persona id, flow, step, timestamp, numeric or enum properties. No IP address, no
   user agent string beyond a device class (mobile / desktop), no free text.
-- Sure action screens use only the persona's mock loan details. Nothing is sent.
+- Sure action screens use only the persona's mock loan details. Nothing is sent to Sure;
+  only the anonymous usage events above leave the browser. A session id for the tab is kept
+  in sessionStorage.
 - A short notice on first load says anonymous usage events are collected for the demo
   funnel, with a link to a privacy note. **[VERIFY]** whether India's DPDP Act 2023 needs
   more for fully anonymous data; a lawyer should confirm for any real launch.
@@ -381,3 +387,4 @@ None.
 | 0.2 | 2026-12-18 | Name set to ScoreUp. Q1, Q2, Q4, Q5 decided. Fortnightly reporting and 30% utilisation guidance verified by the owner. Repo rate, band rates and dispute rule stay [VERIFY] until G3. Streak changed to monthly on-time payments. "Simulate next update" added to F4. Added F9 case study page and F10 share preview |
 | 0.3 | 2026-12-18 | CR-001 (`APPROVED CHANGE`): label "Demo for Sure" (footer and OG: "Demo for Sure · not an official Sure product"). Every main flow ends in a Sure action; DIY paths removed. F3 rewritten as "Let Sure review your rate" with a balance transfer option. Sure handoffs added to F4 (alert) and F5 (dispute help). Key conversion is `sure_review_requested`. Funnel order rule and "Sample data" toggle added to F7. Basic motion moved into M1. Region A (both Singapore) and Neon decided |
 | 0.4 | 2026-12-19 | CR-004 (`APPROVED CHANGE`): F6 returns HTTP 413 (not 400) for an oversized body, matching SPEC section 5 and the code |
+| 0.5 | 2026-12-19 | CR-005 (`APPROVED CHANGE`): taps now send anonymous usage events, so the demo copy says "Demo: nothing is sent to Sure" (step 1) and "Demo: nothing was sent to Sure" (confirmations); demo rule, F3, F5, F8 and section 8 updated |
