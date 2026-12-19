@@ -1,0 +1,46 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { GET } from "./route";
+
+// connection() needs a Next request scope; the build output proves the route is dynamic.
+vi.mock("next/server", () => ({ connection: () => Promise.resolve() }));
+
+// SPEC section 5: 200 {"ok": true, "db": "up", "ms"} or 503 {"ok": false, "db": "down"}.
+
+const store = globalThis as { __scoreupDb?: unknown };
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  store.__scoreupDb = undefined;
+});
+
+describe("GET /api/health", () => {
+  it("200 with the round trip when the database answers", async () => {
+    vi.stubEnv("DATABASE_URL", "pglite://memory");
+    store.__scoreupDb = undefined;
+    const res = await GET();
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toMatchObject({ ok: true, db: "up" });
+    expect(Number.isInteger(body.ms)).toBe(true);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("503 when no database is configured", async () => {
+    vi.stubEnv("DATABASE_URL", "");
+    store.__scoreupDb = undefined;
+    const res = await GET();
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ ok: false, db: "down" });
+  });
+
+  it("503 when the database fails, without leaking the error", async () => {
+    store.__scoreupDb = Promise.resolve({
+      execute: () => Promise.reject(new Error("password authentication failed for postgresql://u:secret@h/db")),
+    });
+    const res = await GET();
+    expect(res.status).toBe(503);
+    const text = await res.text();
+    expect(text).not.toContain("secret");
+    expect(JSON.parse(text)).toEqual({ ok: false, db: "down" });
+  });
+});
