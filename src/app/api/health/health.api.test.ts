@@ -23,7 +23,9 @@ describe("GET /api/health", () => {
     expect(body).toMatchObject({ ok: true, db: "up" });
     expect(Number.isInteger(body.ms)).toBe(true);
     expect(res.headers.get("cache-control")).toBe("no-store");
-  });
+    // This test starts PGlite and applies the migrations itself (about 6 s while the other
+    // database test files start theirs in parallel), so it gets more than the default 5 s.
+  }, 20_000);
 
   it("503 when no database is configured", async () => {
     vi.stubEnv("DATABASE_URL", "");
