@@ -324,7 +324,7 @@ No secrets are needed in CI (PGlite).
 |---|---|---|---|
 | Local | any | PGlite (`pglite://memory`) or a Neon dev branch | developer |
 | Preview | every branch and PR (from T-001) | none until T-012, then Neon branch `preview` | Vercel, automatic |
-| Production | `release` only | Neon `main` branch | merge `main` → `release`, only after G4 |
+| Production | `release` only | Neon `production` branch (the default branch; named `main` in older Neon projects) | merge `main` → `release`, only after G4 |
 
 - Vercel is connected from T-001, so every PR gets a preview URL in a PR comment.
 - Until T-012, previews have no `DATABASE_URL`. Pages work; `/api/events` and
