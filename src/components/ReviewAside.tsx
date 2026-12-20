@@ -10,8 +10,19 @@ const ASSUMPTIONS = "/dashboard#assumptions";
 
 // Laptop-only summary beside the review steps (T-024, D-058, approved mockup "4. Laptop": the
 // dashboard stays in view while the step panel is open). Text comes from the mockup and the
-// dashboard; every rupee number opens the assumptions that made it (F8).
-export function ReviewAside({ persona, score, assumptions }: { persona: Persona; score: number; assumptions: Assumptions }) {
+// dashboard; every rupee number opens the assumptions that made it (F8). After the request is
+// sent (step 2) the saving card shows that Sure is reviewing the rate (S-001, C-527).
+export function ReviewAside({
+  persona,
+  score,
+  assumptions,
+  sent = false,
+}: {
+  persona: Persona;
+  score: number;
+  assumptions: Assumptions;
+  sent?: boolean;
+}) {
   const offer = repriceOffer(score, persona.score, assumptions);
   const gap = rupeeGap(score, assumptions);
   const band = bandFor(score);
@@ -76,7 +87,7 @@ export function ReviewAside({ persona, score, assumptions }: { persona: Persona;
 
       {offer && (
         <div data-rupee-block className="flex flex-col gap-1 rounded-2xl border border-lime/40 bg-surface p-5">
-          <p className="text-sm text-muted">Sure could help you save</p>
+          <p className="text-sm text-muted">{sent ? "Sure is reviewing your rate" : "Sure could help you save"}</p>
           <Link href={ASSUMPTIONS} data-testid="aside-saving" className={`self-start text-3xl font-bold ${link}`}>
             {formatRupees(offer.saving.totalInterestDiff)}
           </Link>

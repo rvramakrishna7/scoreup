@@ -14,7 +14,7 @@ import { useAppStore, useHydrated } from "@/lib/store/store";
 
 const timeline = ["Request received", "Sure checks your loan and profile", "Sure asks your bank for a review"];
 
-// F3 step 2: request received, then the "Bank said no?" switch card.
+// F3 step 2: request received, then the "If your bank says no" switch card (S-001, C-526).
 export function ReviewSentView() {
   const hydrated = useHydrated();
   const personaId = useAppStore((s) => s.personaId);
@@ -41,7 +41,7 @@ export function ReviewSentView() {
   const offer = switchOffer(assumptions, getPersona(personaId).score);
 
   return (
-    <StepShell step={2} of={2} aside={<ReviewAside persona={getPersona(personaId)} score={score} assumptions={assumptions} />}>
+    <StepShell step={2} of={2} aside={<ReviewAside persona={getPersona(personaId)} score={score} assumptions={assumptions} sent />}>
       <section data-testid="request-received" className="flex flex-col gap-2">
         <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-green text-lg font-bold">
           ✓
@@ -66,8 +66,9 @@ export function ReviewSentView() {
       {offer && (
         <section aria-labelledby="switch-heading" className="flex flex-col gap-3 rounded-2xl bg-surface p-5 sm:p-6">
           <TrackOnce name="switch_offer_shown" props={{ savingRupees: roundRupees(offer.saving.totalInterestDiff) }} />
-          <h2 id="switch-heading" className="flex flex-col">
-            <span className="text-sm text-muted">Bank said no?</span>
+          {/* The label gives screen readers the pause the two visual lines give (S-001). */}
+          <h2 id="switch-heading" aria-label="If your bank says no, Sure can help you switch" className="flex flex-col">
+            <span className="text-sm text-muted">If your bank says no</span>
             <span className="text-lg font-bold">Sure can help you switch</span>
           </h2>
           <Link
