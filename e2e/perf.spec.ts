@@ -93,6 +93,7 @@ for (const state of ["empty", "error"] as const) {
       release();
       await expect(page.getByTestId(state === "empty" ? "funnel-empty" : "funnel-error")).toBeVisible();
       expect((await heading.boundingBox())!.y).toBe(before);
+      expect(await shiftAfterLoad(page)).toBeLessThan(0.1);
     } finally {
       await context.close();
     }

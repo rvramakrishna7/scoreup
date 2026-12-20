@@ -8,7 +8,8 @@ import type { Assumptions } from "@/config/assumptions";
 import { rupeeGap } from "@/lib/finance/gap";
 import { repriceOffer } from "@/lib/finance/reprice";
 import { measureAssumptionUpdate } from "@/lib/perf";
-import { personaFromSearch, withoutPersonaParam } from "@/lib/personas/link";
+import { PERSONA_PARAM, personaFromSearch, withoutPersonaParam } from "@/lib/personas/link";
+import { replaceAddress, useLocationSearch } from "@/lib/personas/useLocationSearch";
 import { getPersona } from "@/lib/personas/personas";
 import { crossedBand } from "@/lib/score/bands";
 import { useAppStore, useHydrated } from "@/lib/store/store";
@@ -42,19 +43,22 @@ export function DashboardView() {
   // D-057: a persona card links here with ?persona=P2. Once the saved state has loaded, the
   // persona is saved, persona_selected is sent once and the parameter is removed, so a
   // reload or Back does not pick it again. While a known persona waits in the address, the
-  // page shows its loading state; saving it re-renders the page without the parameter.
-  const linkedPersona = hydrated ? personaFromSearch(window.location.search) : null;
+  // page shows its loading state; removing the parameter re-renders it (also when the
+  // persona was already saved and the store does not change).
+  const search = useLocationSearch();
+  const linkedPersona = hydrated ? personaFromSearch(search) : null;
   useEffect(() => {
     if (!hydrated) return;
+    // Read the address now, not the render's copy: a second run (StrictMode) finds it clean.
     const { pathname, search, hash } = window.location;
-    if (!search) return;
-    history.replaceState(history.state, "", withoutPersonaParam(pathname, search, hash));
+    if (!new URLSearchParams(search).has(PERSONA_PARAM)) return; // an unknown id is removed too
+    replaceAddress(withoutPersonaParam(pathname, search, hash));
     const id = personaFromSearch(search);
     if (id) {
       selectPersona(id);
       track("persona_selected");
     }
-  }, [hydrated, selectPersona]);
+  }, [hydrated, search, selectPersona]);
   // The sheet is open while the address ends in #assumptions, so rupee links, the home
   // page link, reload and Back all agree.
   const [sheetOpen, setSheetOpen] = useState(hashIsAssumptions);
@@ -93,7 +97,9 @@ export function DashboardView() {
   // for hydration. Every return keeps the same root and header, so React keeps the heading.
   const header = (name: string | null) => (
     <header className="flex flex-col gap-1">
-      <p className="text-sm text-muted">{name ? `${name}'s home loan · mock profile` : "\u00a0"}</p>
+      <p className="text-sm text-muted" aria-hidden={name ? undefined : true}>
+        {name ? `${name}'s home loan · mock profile` : "\u00a0"}
+      </p>
       <h1 className="text-3xl font-black tracking-tight sm:text-4xl">What your score is worth</h1>
     </header>
   );

@@ -5,9 +5,12 @@ import Link from "next/link";
 export function NeedPersona({ headingLevel = 1 }: { headingLevel?: 1 | 2 }) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
-    // At least one screen tall, like the loading state before it, so the footer stays below
-    // the fold and does not jump when this replaces the loading state (layout shift, T-025).
-    <div className={`flex min-h-svh flex-col items-start gap-4 ${headingLevel === 1 ? "py-16" : "py-6"}`}>
+    // Tall enough that the footer starts just below the fold (a screen minus the site header),
+    // as during the loading state before it, so the footer does not jump into view when this
+    // replaces it (layout shift, T-025).
+    <div
+      className={`flex min-h-[calc(100svh-3.5rem)] flex-col items-start gap-4 ${headingLevel === 1 ? "py-16" : "py-6"}`}
+    >
       <Heading className={headingLevel === 1 ? "text-3xl font-black" : "text-xl font-bold"}>No borrower picked yet</Heading>
       <p className="text-muted">Pick one of the three mock borrowers to see their score in rupees.</p>
       <Link href="/" className="rounded-full bg-lime px-5 py-3 text-sm font-bold text-ink">

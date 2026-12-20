@@ -144,7 +144,7 @@ export function FunnelView() {
         )}
       </div>
 
-      <section aria-labelledby="flow-heading" aria-busy={result.status === "loading"} className="flex flex-col gap-3">
+      <section aria-labelledby="flow-heading" className="flex flex-col gap-3">
         <h2 id="flow-heading" className="text-lg font-bold">
           {FLOW_NAMES[flow]}
         </h2>
@@ -170,8 +170,10 @@ export function FunnelView() {
           )}
         </div>
         {/* Steps stay visible at 0, so an empty funnel still shows what is counted. */}
+        {/* Only the chart's placeholder is busy, so the messages above are announced as they
+            arrive; the chart replaces it as a new element, which is not a layout shift. */}
         {result.status === "ok" && <FunnelChart steps={result.steps} keyConversion={keyConversion} />}
-        {result.status === "loading" && <div className="min-h-40" />}
+        {result.status === "loading" && <div className="min-h-40" aria-busy="true" />}
       </section>
     </div>
   );
