@@ -189,7 +189,7 @@ Rupee props are rounded to the nearest ₹1,000 (no exact personal amounts).
   query with one join per step (flows have at most 4 steps).
 - `sample=1` returns fixed counts from `src/lib/funnel/sample.ts` with `"sample": true`.
   Sample data is never written to the database.
-- Read limit: 120 requests per minute globally (same counter table).
+- Read limit: 600 requests per minute globally (same counter table); 4 reads per /case-study view, so 150 views a minute (B-007, D-065, was 120).
 - `Cache-Control: no-store`.
 
 ### `GET /api/health`
@@ -318,6 +318,7 @@ M2 polish (T-022, D-056):
 | End to end | Playwright, projects `chromium` and `webkit`, against `next build && next start` with PGlite | main flows (both engines): activation, review + switch, plan + simulate + alert, dispute + Sure help; funnel shows my own clicks |
 | Layout | Playwright, projects `chromium` and `webkit` | every route in `e2e/routes.ts` at 360, 375 (mobile emulation: `isMobile`, `hasTouch`) and 1440 px: `innerWidth` equals the viewport and `document.scrollWidth <= clientWidth`; on failure, print the elements past the right edge |
 | Reduced motion | Playwright, project `chromium` | context with `reducedMotion: 'reduce'`: 50 ms after load the score shows its final value and `document.getAnimations()` has no running animation; with `'no-preference'`, the count-up is running |
+| API smoke (G3, first step; owner 2026-12-20) | Agent (owner while the preview needs a Vercel login) | before the human walk-through, on the preview: `GET /api/health` is 200 with `db: "up"`, one write (`POST /api/events`, 202) and one read (`GET /api/funnel?flow=review&mine=1` with the same `x-scoreup-anon` header, 200 and the written event counted); any 503 stops G3 |
 | Real device (G3) | Owner, iPhone Safari | the G3 checklist on the preview URL; WebKit in CI is close to Safari but not the same |
 | Accessibility (M2) | `@axe-core/playwright` | every route, no serious or critical violations |
 | Performance (M2) | Lighthouse | mobile performance 90+, LCP < 2.5 s: median of 3 Lighthouse CLI runs per entry page (/, /dashboard, /privacy, /case-study, /funnel) on the public production URL after release (D-060) |
