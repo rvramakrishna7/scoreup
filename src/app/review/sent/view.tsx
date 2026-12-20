@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { NeedPersona } from "@/components/NeedPersona";
+import { ReviewAside } from "@/components/ReviewAside";
 import { DemoStrip, StepShell } from "@/components/StepShell";
 import { roundRupees } from "@/lib/events/catalog";
 import { TrackOnce, track } from "@/lib/events/track";
@@ -19,6 +20,7 @@ export function ReviewSentView() {
   const personaId = useAppStore((s) => s.personaId);
   const reviewRequested = useAppStore((s) => s.reviewRequested);
   const assumptions = useAppStore((s) => s.assumptions);
+  const score = useAppStore((s) => s.score);
   const [switchAsked, setSwitchAsked] = useState(false);
   const statusRef = useRef<HTMLParagraphElement>(null);
 
@@ -39,7 +41,7 @@ export function ReviewSentView() {
   const offer = switchOffer(assumptions, getPersona(personaId).score);
 
   return (
-    <StepShell step={2} of={2}>
+    <StepShell step={2} of={2} aside={<ReviewAside persona={getPersona(personaId)} score={score} assumptions={assumptions} />}>
       <section data-testid="request-received" className="flex flex-col gap-2">
         <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-green text-lg font-bold">
           ✓

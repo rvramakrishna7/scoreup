@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { NeedPersona } from "@/components/NeedPersona";
+import { ReviewAside } from "@/components/ReviewAside";
 import { DemoStrip, StepShell } from "@/components/StepShell";
 import { ownRateToSpread, validateAssumptions } from "@/config/assumptions";
 import { roundRupees } from "@/lib/events/catalog";
@@ -43,7 +44,7 @@ export function ReviewDetailsView() {
   const rate = rates(assumptions).currentRate ?? rateForScore(persona.score, assumptions);
 
   return (
-    <StepShell step={1} of={2} backHref="/dashboard">
+    <StepShell step={1} of={2} backHref="/dashboard" aside={<ReviewAside persona={persona} score={score} assumptions={assumptions} />}>
       <h1 className="text-3xl font-black tracking-tight">Confirm your loan details</h1>
       <p className="text-sm text-muted">Sure&apos;s team would use these to ask your bank to review your rate.</p>
 
