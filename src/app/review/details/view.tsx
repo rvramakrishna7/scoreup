@@ -37,15 +37,23 @@ export function ReviewDetailsView() {
     wasEditing.current = editing;
   }, [editing]);
 
-  if (!hydrated) return <div className="min-h-svh" aria-busy="true" />;
-  if (!personaId) return <NeedPersona />;
+  // T-028: the heading is in the server HTML (the LCP); what depends on the saved state
+  // renders after hydration, under the same heading element.
+  const heading = <h1 className="text-3xl font-black tracking-tight">Confirm your loan details</h1>;
+  if (!hydrated || !personaId)
+    return (
+      <StepShell step={1} of={2} backHref="/dashboard">
+        {heading}
+        {hydrated ? <NeedPersona headingLevel={2} /> : <div className="min-h-svh" aria-busy="true" />}
+      </StepShell>
+    );
 
   const persona = getPersona(personaId);
   const rate = rates(assumptions).currentRate ?? rateForScore(persona.score, assumptions);
 
   return (
     <StepShell step={1} of={2} backHref="/dashboard" aside={<ReviewAside persona={persona} score={score} assumptions={assumptions} />}>
-      <h1 className="text-3xl font-black tracking-tight">Confirm your loan details</h1>
+      {heading}
       <p className="text-sm text-muted">Sure&apos;s team would use these to ask your bank to review your rate.</p>
 
       {editing ? (

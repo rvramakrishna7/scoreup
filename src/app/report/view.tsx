@@ -27,14 +27,26 @@ export function ReportView() {
   // D-046: a dispute starts only when step 1 opens with a flagged item.
   useTrackOnce("dispute_started", hydrated && anyFlagged);
 
-  if (!hydrated) return <div className="min-h-svh" aria-busy="true" />;
-  if (!personaId) return <NeedPersona />;
+  // T-028: the eyebrow and heading are in the server HTML (the LCP); what depends on the
+  // saved state renders after hydration, under the same heading element.
+  const top = (
+    <>
+      <p className="text-sm text-muted">Check my report</p>
+      <h1 className="text-3xl font-black tracking-tight">Your mock credit report</h1>
+    </>
+  );
+  if (!hydrated || !personaId)
+    return (
+      <StepShell step={1} of={3}>
+        {top}
+        {hydrated ? <NeedPersona headingLevel={2} /> : <div className="min-h-svh" aria-busy="true" />}
+      </StepShell>
+    );
   const flag = (i: ReportItem, mark: string) => router.push(`/report/issue?item=${i.id}&mark=${mark}`);
 
   return (
     <StepShell step={1} of={3}>
-      <p className="text-sm text-muted">Check my report</p>
-      <h1 className="text-3xl font-black tracking-tight">Your mock credit report</h1>
+      {top}
       <p id="report-mock-note" className="text-sm text-muted">Mock report items. ScoreUp never pulls a real report and does not file anything with a bureau.</p>
       {/* C-310, checked in T-021 against the Sure blog "hidden loans in your name". */}
       {anyFlagged && (

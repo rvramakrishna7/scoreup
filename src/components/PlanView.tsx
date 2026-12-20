@@ -43,8 +43,29 @@ export function PlanView() {
 
   useTrackOnce("plan_viewed", hydrated && personaId !== null);
 
-  if (!hydrated) return <div className="min-h-svh" aria-busy="true" />;
-  if (!personaId) return <NeedPersona />;
+  // T-028 (D-061): the heading is in the server HTML (the LCP); the borrower's name is in the
+  // line below it, filled in after hydration. Every return keeps the same root and header,
+  // so React keeps the heading element.
+  const header = (name: string | null) => (
+    <header className="flex max-w-2xl flex-col gap-2">
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Your plan</h1>
+      <p className="text-sm font-semibold" aria-hidden={name ? undefined : true}>
+        {name ? `For ${name} · mock profile` : "\u00a0"}
+      </p>
+      <p className="text-sm text-muted">
+        Up to three steps, the biggest estimated score effect first. Points
+        are illustrative estimates from the simulation, not a promise.
+      </p>
+    </header>
+  );
+  const shell = "flex flex-col gap-8 py-6 md:py-10";
+  if (!hydrated || !personaId)
+    return (
+      <div className={shell}>
+        {header(null)}
+        {hydrated ? <NeedPersona headingLevel={2} /> : <div className="min-h-svh" aria-busy="true" />}
+      </div>
+    );
 
   const persona = getPersona(personaId);
   const actions = planActions(persona, cardSpends);
@@ -55,16 +76,8 @@ export function PlanView() {
   const alert = alertOffer(score);
 
   return (
-    <div className="flex flex-col gap-8 py-6 md:py-10">
-      <header className="flex max-w-2xl flex-col gap-2">
-        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
-          {persona.name}&apos;s plan
-        </h1>
-        <p className="text-sm text-muted">
-          Up to three steps, the biggest estimated score effect first. Points
-          are illustrative estimates from the simulation, not a promise.
-        </p>
-      </header>
+    <div className={shell}>
+      {header(persona.name)}
 
       {/* Laptop (lg): what to do left, card use and due dates right; phone order unchanged. */}
       <div className="flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:items-start">

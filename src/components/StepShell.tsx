@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 // Frame for a flow step: back link, "Step n of N", and the 250 ms step transition.
 // With an aside, laptops (lg) show two columns as in the approved mockup (1fr / 1.05fr):
 // the aside left and the step as a panel right. The aside comes after the step in the DOM,
-// so the step's heading is read first; phones show only the step.
+// so the step's heading is read first; phones show only the step. The wrapper and both
+// columns are always rendered (an empty aside while the saved state loads), so a heading
+// rendered on the server stays the same element after hydration (T-028).
 export function StepShell({
   step,
   of,
@@ -41,11 +43,10 @@ export function StepShell({
       {children}
     </div>
   );
-  if (!aside) return panel;
   return (
-    <div className="lg:grid lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-7 lg:py-10">
+    <div className={aside ? "lg:grid lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-7 lg:py-10" : undefined}>
       {panel}
-      <div className="hidden lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">{aside}</div>
+      <div className={aside ? "hidden lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-4" : "hidden"}>{aside}</div>
     </div>
   );
 }
