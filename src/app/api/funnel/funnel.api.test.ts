@@ -149,7 +149,8 @@ describe("GET /api/funnel", () => {
       expect(res.status).toBe(503);
       expect(call).toBe(3);
       expect(await res.text()).not.toContain("secret");
-      expect(log).toHaveBeenCalledWith("funnel: db error", "Error", "none");
+      expect(log).toHaveBeenCalledWith("funnel: db not configured (DATABASE_URL is not set for this environment)");
+      expect(log).toHaveBeenCalledWith("funnel: db error Error: ***");
       expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
     } finally {
       log.mockRestore();
