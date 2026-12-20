@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { gotoHydrated } from "./nav";
+import { NAV, gotoHydrated } from "./nav";
 
 const KEY = "scoreup:v1";
 
@@ -27,7 +27,7 @@ test.describe("landing", () => {
     await expect(notice).toBeHidden();
     // Pick a persona so the reloaded page has a hydration-only marker ("Continue as").
     await page.getByTestId("persona-card").filter({ hasText: "Rohit" }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/dashboard$/, NAV);
     await page.goto("/");
     await expect(page.getByRole("link", { name: "Continue as Rohit" })).toBeVisible();
     await expect(page.getByRole("region", { name: "About usage data" })).toBeHidden();
@@ -47,7 +47,7 @@ test.describe("landing", () => {
   test("picking a persona saves it and navigates to /dashboard (dashboard content: T-004)", async ({ page }) => {
     await gotoHydrated(page, "/");
     await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/dashboard$/, NAV);
     const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), KEY);
     expect(saved).toMatchObject({ version: 2, state: { personaId: "P2", score: 735 } });
   });
@@ -55,7 +55,7 @@ test.describe("landing", () => {
   test("a returning visitor can continue as their last persona", async ({ page }) => {
     await gotoHydrated(page, "/");
     await page.getByTestId("persona-card").filter({ hasText: "Farhan" }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/dashboard$/, NAV);
     await page.goto("/");
     await expect(page.getByRole("link", { name: "Continue as Farhan" })).toHaveAttribute("href", "/dashboard");
   });

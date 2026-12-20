@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { NAV } from "./nav";
 import { parseDecisions } from "../src/lib/decisions";
 import { seedPersona } from "./seed";
 
@@ -86,8 +87,8 @@ test("metrics lead with sure_review_requested and count my request (live, aggreg
 test("the footer and /funnel link to the case study", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("contentinfo").getByRole("link", { name: "Case study" }).click();
-  await expect(page).toHaveURL(/\/case-study$/);
+  await expect(page).toHaveURL(/\/case-study$/, NAV);
   await page.goto("/funnel");
   await page.getByRole("main").getByRole("link", { name: "Case study" }).click();
-  await expect(page).toHaveURL(/\/case-study$/);
+  await expect(page).toHaveURL(/\/case-study$/, NAV);
 });

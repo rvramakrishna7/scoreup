@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { gotoHydrated } from "./nav";
+import { NAV, gotoHydrated } from "./nav";
 import { seedPersona } from "./seed";
 
 // T-009: the pages send catalog events to POST /api/events, and the server stores them
@@ -35,7 +35,7 @@ test("activation: landing, persona and calculator events are stored", async ({ p
   const rec = recordEvents(page);
   await gotoHydrated(page, "/");
   await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard$/, NAV);
   await expect.poll(rec.names, { timeout: NET }).toEqual(["landing_viewed", "persona_selected", "calculator_viewed"]);
   expect(rec.sent[1]).toMatchObject({ persona: "P2", flow: "activation", step: 2 });
   expect(rec.sent[2].props).toEqual({ gapRupees: 378000 }); // ₹3,78,490 (8.65% → 8.15%) rounded to the nearest ₹1,000
