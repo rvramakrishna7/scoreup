@@ -279,8 +279,8 @@ Today + 14 days (fortnightly reporting, RBI/2024-25/60), shown as "~<date>, esti
   state at once, no running animations.
 
 M2 polish (T-022, D-056):
-- Lists (persona cards, plan steps, funnel steps) and the privacy and case study pages
-  enter one item after another: 400 ms rise, 60 ms apart, up to 8 items.
+- Lists (persona cards, plan steps, funnel steps, the case study contents and decisions,
+  the privacy sections after the intro) enter one item after another: 400 ms rise, 60 ms apart, up to 8 items.
 - The assumptions sheet slides in over 250 ms when it opens.
 - Buttons and links ease colour changes over 150 ms and press in to 98% scale.
 - All of it stops under reduced motion (`e2e/motion.spec.ts`, `e2e/reduced-motion.spec.ts`).
@@ -288,7 +288,8 @@ M2 polish (T-022, D-056):
   (`[data-key-number]`) of every page are visible from the first frame: no animation on
   them or a parent starts below full opacity. So the step transition only slides, the home
   promise does not rise in, and the nudge after a band cross shows at once with only its
-  highlight ring (after the 1 s band fill). `e2e/motion.spec.ts` checks every route.
+  highlight ring (after the 1 s band fill); this replaces the nudge pop-in shown in
+  `docs/mockup.html`. `e2e/motion.spec.ts` checks every route.
 
 ## 9. Security (OWASP ASVS Level 1 scope)
 

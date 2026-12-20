@@ -80,14 +80,14 @@ function HelpView({ itemId, issue }: { itemId: string; issue: string | null }) {
           )}
           {o?.kind === "crossed" && (
             <p className="text-sm">
-              That moves you to the {o.band.label} band: about {formatRupees(o.saving)} less interest over the loan
+              That moves you to the {o.band.label} band: about <span data-key-number="">{formatRupees(o.saving)}</span> less interest over the loan
               (estimate).
             </p>
           )}
           {o?.kind === "same-band" && (
             <p className="text-sm">
               Still in the {o.band.label} band, so no rate change from this alone. {o.pointsMore} more points reach{" "}
-              {o.next.label}, worth about {formatRupees(o.saving)} over the loan (estimate).
+              {o.next.label}, worth about <span data-key-number="">{formatRupees(o.saving)}</span> over the loan (estimate).
             </p>
           )}
           {o && o.kind !== "none" && (

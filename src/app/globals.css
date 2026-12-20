@@ -61,7 +61,6 @@ body {
     transform: translateX(12px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -116,8 +115,7 @@ body {
 .stagger > :nth-child(7) { animation-delay: 360ms; }
 .stagger > :nth-child(n + 8) { animation-delay: 420ms; }
 /* The main heading and the key rupee number never wait (owner rule on D-056). */
-.stagger > h1,
-.stagger > [data-key-number] {
+.stagger > :is(h1, [data-key-number], :has(h1, [data-key-number])) {
   animation: none;
 }
 
@@ -138,7 +136,9 @@ body {
 }
 
 /* Buttons and links ease their colours and press in slightly. Only without reduced
-   motion: the reduced-motion rule below removes every transition and animation. */
+   motion: the reduced-motion rule below removes every transition and animation.
+   Base layer: a Tailwind transition-* utility on an element replaces this (and its
+   press easing), so interactive elements should not add one. */
 @layer base {
   a,
   button,

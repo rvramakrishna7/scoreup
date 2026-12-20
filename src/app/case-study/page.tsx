@@ -37,14 +37,14 @@ function Section({ id, children }: { id: (typeof SECTIONS)[number]["id"]; childr
 
 export default function CaseStudyPage() {
   return (
-    <article className="stagger flex max-w-3xl flex-col gap-10 py-8 md:py-14">
+    <article className="flex max-w-3xl flex-col gap-10 py-8 md:py-14">
       <h1 className="text-4xl font-black tracking-tight">Case study</h1>
 
       <nav aria-labelledby="toc-heading" className="flex flex-col gap-2 rounded-2xl bg-surface p-4">
         <p id="toc-heading" className="text-sm font-bold">
           On this page
         </p>
-        <ol className="flex flex-col gap-1 text-sm">
+        <ol className="stagger flex flex-col gap-1 text-sm">
           {SECTIONS.map((s) => (
             <li key={s.id}>
               <a href={`#${s.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4 sm:min-h-0">
@@ -66,7 +66,7 @@ export default function CaseStudyPage() {
       <Section id="decisions">
         <p className="text-muted">Taken from docs/DECISIONS.md in the repo, each with its reason.</p>
         {/* Quoted records, not claims of this page (the F8 rupee check skips them). */}
-        <ol data-quoted-record className="flex flex-col gap-3">
+        <ol data-quoted-record className="stagger flex flex-col gap-3">
           {decisions.map((d) => (
             <li key={d.id} data-testid="decision" className="flex flex-col gap-1 rounded-2xl bg-surface p-4">
               <p className="font-mono text-xs text-muted">

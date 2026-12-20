@@ -87,38 +87,63 @@ for (const motion of ["no-preference", "reduce"] as const) {
 }
 
 // Owner rule on D-056 (2026-12-20): the main heading and the key rupee number of each page
-// appear at once. No animation on them or on any parent may start them below full opacity,
-// so motion never delays the main content or the LCP budget (T-025). Motion stays on lists
-// and small parts. Finished CSS animations with fill "both" stay in getAnimations(), so the
-// check also sees entrances that already ran.
+// appear at once. No animation or style on them or on any parent may start them below full
+// opacity, so motion never delays the main content or the LCP budget (T-025). Motion stays on
+// lists and small parts. Three checks, so a short fade that already ended cannot slip by:
+// - from the first frame, every animation and transition start is recorded with the target's
+//   opacity at that moment;
+// - every animation still listed in getAnimations() is read for opacity keyframes below 1;
+// - the computed opacity of the element and every parent is 1 when checked.
+async function recordStarts(context: import("@playwright/test").BrowserContext) {
+  await context.addInitScript(() => {
+    const starts: { target: Element; name: string; opacity: number }[] = [];
+    (window as unknown as { motionStarts: typeof starts }).motionStarts = starts;
+    const record = (e: Event) => {
+      if (!(e.target instanceof Element)) return;
+      const name = (e as AnimationEvent).animationName ?? `transition:${(e as TransitionEvent).propertyName}`;
+      starts.push({ target: e.target, name, opacity: Number(getComputedStyle(e.target).opacity) });
+    };
+    document.addEventListener("animationstart", record, true);
+    document.addEventListener("transitionstart", record, true);
+  });
+}
+
 async function hiddenStarts(page: import("@playwright/test").Page) {
-  return page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>("h1, [data-key-number]")].map((el) => ({
-      el: el.tagName.toLowerCase() + (el.dataset.testid ? `[${el.dataset.testid}]` : ""),
-      fades: document
-        .getAnimations()
-        .filter((a) => {
-          const effect = a.effect as KeyframeEffect | null;
-          const target = effect?.target;
-          return (
-            target instanceof Element &&
-            target.contains(el) &&
-            effect!.getKeyframes().some((k) => k.opacity !== undefined && Number(k.opacity) < 1)
-          );
-        })
-        .map((a) => (a as CSSAnimation).animationName ?? "animation"),
-    })),
-  );
+  return page.evaluate(() => {
+    const starts = (window as unknown as { motionStarts: { target: Element; name: string; opacity: number }[] }).motionStarts;
+    return [...document.querySelectorAll<HTMLElement>("h1, [data-key-number]")].map((el) => {
+      const fades = new Set<string>();
+      for (const s of starts) if (s.target.contains(el) && s.opacity < 0.99) fades.add(`${s.name} (start)`);
+      for (const a of document.getAnimations()) {
+        const effect = a.effect as KeyframeEffect | null;
+        const target = effect?.target;
+        if (target instanceof Element && target.contains(el) && effect!.getKeyframes().some((k) => k.opacity !== undefined && Number(k.opacity) < 1)) {
+          fades.add((a as CSSAnimation).animationName ?? "animation");
+        }
+      }
+      for (let n: Element | null = el; n; n = n.parentElement) {
+        if (Number(getComputedStyle(n).opacity) < 1) fades.add(`opacity on ${n.tagName.toLowerCase()}`);
+      }
+      return { el: el.tagName.toLowerCase() + (el.dataset.testid ? `[${el.dataset.testid}]` : ""), key: el.hasAttribute("data-key-number"), fades: [...fades] };
+    });
+  });
 }
 
 for (const r of routes) {
   test(`heading and key rupee number appear at once on ${r.path}`, async ({ browser, baseURL }) => {
-    const { context, page } = await open(browser, baseURL, r.path, "no-preference", r.persona, r.state);
+    const context = await browser.newContext({ baseURL, reducedMotion: "no-preference" });
+    await recordStarts(context);
+    if (r.persona) await seedPersona(context, r.persona, r.state);
+    const page = await context.newPage();
     try {
+      await page.goto(r.path, { waitUntil: "load" });
+      await page.waitForSelector("html[data-hydrated='true']");
       if (r.ready) await expect(page.getByTestId(r.ready).first()).toBeVisible({ timeout: 15_000 });
+      await page.waitForTimeout(1000); // let every entrance start, so the start log sees it
       const found = await hiddenStarts(page);
-      expect(found.some((f) => f.el.startsWith("h1"))).toBe(true);
-      for (const f of found) expect(f, `${f.el} starts hidden`).toEqual({ el: f.el, fades: [] });
+      expect(found.filter((f) => f.el === "h1")).toHaveLength(1);
+      expect(found.some((f) => f.key)).toBe(Boolean(r.keyNumber));
+      for (const f of found) expect(f, `${f.el} starts hidden`).toEqual({ ...f, fades: [] });
     } finally {
       await context.close();
     }
@@ -126,12 +151,18 @@ for (const r of routes) {
 }
 
 test("the nudge's rupee number appears at once after a band cross", async ({ browser, baseURL }) => {
-  const { context, page } = await open(browser, baseURL, "/dashboard", "no-preference", "P2", { score: 752 });
+  const context = await browser.newContext({ baseURL, reducedMotion: "no-preference" });
+  await recordStarts(context);
+  await seedPersona(context, "P2", { score: 752 });
+  const page = await context.newPage();
   try {
+    await page.goto("/dashboard", { waitUntil: "load" });
+    await page.waitForSelector("html[data-hydrated='true']");
     await expect(page.getByTestId("nudge-saving")).toBeVisible();
+    await page.waitForTimeout(1000);
     await expect(page.getByTestId("nudge-saving")).toHaveAttribute("data-key-number", "");
     const found = await hiddenStarts(page);
-    for (const f of found) expect(f, `${f.el} starts hidden`).toEqual({ el: f.el, fades: [] });
+    for (const f of found) expect(f, `${f.el} starts hidden`).toEqual({ ...f, fades: [] });
     // The band-cross moment stays: the nudge still gets its highlight ring.
     const names = await page
       .getByRole("region", { name: "You moved up a band" })
