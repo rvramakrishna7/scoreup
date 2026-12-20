@@ -29,7 +29,9 @@ export function featuredDecisions(md: string, all: Decision[]): Decision[] {
     .slice(FEATURED.length)
     .split(",")
     .map((s) => s.trim())
-    .map((id) => {
+    .map((id, i, ids) => {
+      if (!id) throw new Error(`empty entry in the "${FEATURED}" line`);
+      if (ids.indexOf(id) !== i) throw new Error(`${id} is featured twice`);
       const d = all.find((x) => x.id === id);
       if (!d) throw new Error(`${id} is featured but not in the decision log`);
       return d;

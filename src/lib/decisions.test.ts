@@ -62,6 +62,13 @@ describe("featuredDecisions", () => {
     expect(() => featuredDecisions(md, parseDecisions(md))).toThrow("D-099");
   });
 
+  it("fails loudly on a repeated id or an empty entry", () => {
+    const twiceId = withLine("Featured on the case study: D-002, D-010, D-002");
+    expect(() => featuredDecisions(twiceId, parseDecisions(twiceId))).toThrow("D-002 is featured twice");
+    const empty = withLine("Featured on the case study: D-002, , D-010");
+    expect(() => featuredDecisions(empty, parseDecisions(empty))).toThrow("empty entry");
+  });
+
   it("fails loudly when the line is missing or listed twice", () => {
     expect(() => featuredDecisions(FIXTURE, parseDecisions(FIXTURE))).toThrow("Featured on the case study");
     const twice = withLine("Featured on the case study: D-002\nFeatured on the case study: D-010");

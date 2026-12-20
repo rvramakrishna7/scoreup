@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
-import { pageMetadata } from "@/config/site";
+import { DECISION_LOG_URL, pageMetadata } from "@/config/site";
 import { InlineCode } from "@/components/InlineCode";
 import { featuredDecisions, parseDecisions } from "@/lib/decisions";
-import { DECISION_LOG_URL } from "@/config/site";
 import { CaseStudyMetrics } from "./metrics";
 
 export const metadata: Metadata = pageMetadata("/case-study");
@@ -18,7 +17,10 @@ const decisions = parseDecisions(decisionsMd);
 // T-026 (D-063): only the featured decisions, in the order DECISIONS.md lists them.
 const featured = featuredDecisions(decisionsMd, decisions);
 // The intro says "Eight decisions" (COPY.md C-506): a different count must change the copy too.
-if (featured.length !== 8) throw new Error(`the case study features ${featured.length} decisions; C-506 says eight`);
+const FEATURED_COUNT = 8; // the "Eight" in the intro below
+if (featured.length !== FEATURED_COUNT) {
+  throw new Error(`case study features ${featured.length} decisions, but its intro (COPY.md C-506) says "Eight": change both together`);
+}
 
 const SECTIONS = [
   { id: "problem", title: "Problem" },
@@ -90,7 +92,7 @@ export default function CaseStudyPage() {
                 </li>
               ))}
             </ol>
-            <a href={DECISION_LOG_URL} className="self-start text-sm text-white underline underline-offset-4">
+            <a href={DECISION_LOG_URL} className="inline-flex min-h-11 items-center self-start text-sm underline underline-offset-4 sm:min-h-0">
               Full decision log on GitHub ({decisions.length} decisions)
             </a>
           </Section>

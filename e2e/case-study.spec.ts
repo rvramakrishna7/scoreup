@@ -32,8 +32,10 @@ test("sections in order, each reachable from the contents list", async ({ page }
 // reason, and a link to the full log on the release branch (what production runs).
 test("key decisions are the featured entries of docs/DECISIONS.md, with a link to the full log", async ({ page }) => {
   await page.goto("/case-study");
+  // Which ids are featured is checked in src/lib/decisions.test.ts; here, the page shows them.
   const featured = featuredDecisions(decisionsMd, decisions);
-  expect(featured.map((d) => d.id)).toEqual(["D-002", "D-053", "D-004", "D-006", "D-007", "D-009", "D-010", "D-012"]);
+  // The log count in the link is checked against the file's rows, not only the parser.
+  expect(decisions.length).toBe(decisionsMd.split(/\r?\n/).filter((l) => /^D-\d{3} \| /.test(l)).length);
   const section = page.locator("#decisions");
   await expect(section).toContainText("Eight decisions that shaped ScoreUp, each with its reason.");
   const items = page.getByTestId("decision");
