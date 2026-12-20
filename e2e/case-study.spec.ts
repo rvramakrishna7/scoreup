@@ -40,8 +40,9 @@ test("key decisions are the featured entries of docs/DECISIONS.md, with a link t
   await expect(items).toHaveCount(featured.length);
   for (const [i, d] of featured.entries()) {
     await expect(items.nth(i)).toContainText(d.id);
-    await expect(items.nth(i)).toContainText(d.decision);
-    await expect(items.nth(i)).toContainText(d.why);
+    // `code` in the log is shown as code, without the backticks.
+    await expect(items.nth(i)).toContainText(d.decision.replaceAll("`", ""));
+    await expect(items.nth(i)).toContainText(d.why.replaceAll("`", ""));
   }
   const log = section.getByRole("link", { name: `Full decision log on GitHub (${decisions.length} decisions)` });
   await expect(log).toHaveAttribute("href", "https://github.com/rvramakrishna7/scoreup/blob/release/docs/DECISIONS.md");
