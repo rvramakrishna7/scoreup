@@ -47,7 +47,7 @@ function HelpView({ itemId, issue }: { itemId: string; issue: string | null }) {
     if (justRequested) statusRef.current?.focus();
   }, [justRequested]);
 
-  if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
+  if (!hydrated) return <div className="min-h-svh" aria-busy="true" />;
   if (!personaId) return <NeedPersona />;
   if (!item || !isIssue(issue)) {
     return (

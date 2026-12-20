@@ -144,30 +144,31 @@ export function FunnelView() {
         )}
       </div>
 
-      {/* One live region that is always in the page, so screen readers hear each change. */}
-      <div role="status" aria-live="polite" className="flex flex-col gap-3 empty:hidden">
-        {sample && (
-          <p data-testid="sample-banner" className="rounded-xl border border-orange/60 px-4 py-3 text-sm">
-            <strong>Sample data</strong>: made-up counts to show the layout. Not real users, and never
-            mixed with real events.
-          </p>
-        )}
-        {result.status === "error" && (
-          <p data-testid="funnel-error" className="rounded-xl border border-white/20 px-4 py-3 text-sm text-muted">
-            Funnel data is not available right now. Try again later.
-          </p>
-        )}
-        {empty && (
-          <p data-testid="funnel-empty" className="rounded-xl border border-white/20 px-4 py-3 text-sm text-muted">
-            No events in this range yet{mine ? " from this browser" : ""}. Use the app, then come back here.
-          </p>
-        )}
-      </div>
-
       <section aria-labelledby="flow-heading" aria-busy={result.status === "loading"} className="flex flex-col gap-3">
         <h2 id="flow-heading" className="text-lg font-bold">
           {FLOW_NAMES[flow]}
         </h2>
+        {/* One live region that is always in the page, so screen readers hear each change. It sits
+            under the flow heading, so a message that arrives with the data does not push the
+            heading down (layout shift, T-025). */}
+        <div role="status" aria-live="polite" className="flex flex-col gap-3 empty:hidden">
+          {sample && (
+            <p data-testid="sample-banner" className="rounded-xl border border-orange/60 px-4 py-3 text-sm">
+              <strong>Sample data</strong>: made-up counts to show the layout. Not real users, and never
+              mixed with real events.
+            </p>
+          )}
+          {result.status === "error" && (
+            <p data-testid="funnel-error" className="rounded-xl border border-white/20 px-4 py-3 text-sm text-muted">
+              Funnel data is not available right now. Try again later.
+            </p>
+          )}
+          {empty && (
+            <p data-testid="funnel-empty" className="rounded-xl border border-white/20 px-4 py-3 text-sm text-muted">
+              No events in this range yet{mine ? " from this browser" : ""}. Use the app, then come back here.
+            </p>
+          )}
+        </div>
         {/* Steps stay visible at 0, so an empty funnel still shows what is counted. */}
         {result.status === "ok" && <FunnelChart steps={result.steps} keyConversion={keyConversion} />}
         {result.status === "loading" && <div className="min-h-40" />}

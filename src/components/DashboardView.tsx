@@ -88,9 +88,32 @@ export function DashboardView() {
     measureAssumptionUpdate();
   }, [assumptions]);
 
-  if (!hydrated || linkedPersona) return <div className="min-h-[60vh]" aria-busy="true" />;
+  // T-025: the page heading is in the server HTML, so it paints with the first frame (the
+  // largest text on a phone, so it is the LCP). Only what depends on the saved state waits
+  // for hydration. Every return keeps the same root and header, so React keeps the heading.
+  const header = (name: string | null) => (
+    <header className="flex flex-col gap-1">
+      <p className="text-sm text-muted">{name ? `${name}'s home loan · mock profile` : "\u00a0"}</p>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">What your score is worth</h1>
+    </header>
+  );
+  const shell = "flex flex-col gap-6 py-6 md:py-10";
 
-  if (!personaId) return <NeedPersona />;
+  if (!hydrated || linkedPersona)
+    return (
+      <div className={shell}>
+        {header(null)}
+        <div className="min-h-svh" aria-busy="true" />
+      </div>
+    );
+
+  if (!personaId)
+    return (
+      <div className={shell}>
+        {header(null)}
+        <NeedPersona headingLevel={2} />
+      </div>
+    );
 
   const persona = getPersona(personaId);
   const gap = rupeeGap(score, assumptions);
@@ -99,12 +122,9 @@ export function DashboardView() {
   const linkClass = "font-mono text-white underline underline-offset-4";
 
   return (
-    <div className="flex flex-col gap-6 py-6 md:py-10">
+    <div className={shell}>
+      {header(persona.name)}
       <TrackOnce name="calculator_viewed" props={{ gapRupees: roundRupees(gap.saving?.totalInterestDiff ?? 0) }} />
-      <header className="flex flex-col gap-1">
-        <p className="text-sm text-muted">{persona.name}&apos;s home loan · mock profile</p>
-        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">What your score is worth</h1>
-      </header>
 
       {/* Phone: score, then the nudge, then the gap. Laptop: score left, nudge right (SPEC section 6). */}
       <div className="grid gap-4 md:grid-cols-2">

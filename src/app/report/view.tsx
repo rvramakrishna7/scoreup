@@ -27,7 +27,7 @@ export function ReportView() {
   // D-046: a dispute starts only when step 1 opens with a flagged item.
   useTrackOnce("dispute_started", hydrated && anyFlagged);
 
-  if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
+  if (!hydrated) return <div className="min-h-svh" aria-busy="true" />;
   if (!personaId) return <NeedPersona />;
   const flag = (i: ReportItem, mark: string) => router.push(`/report/issue?item=${i.id}&mark=${mark}`);
 

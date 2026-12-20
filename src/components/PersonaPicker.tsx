@@ -34,6 +34,7 @@ export function PersonaPicker() {
             <Link
               href={personaHref(p.id)}
               data-testid="persona-card"
+              data-press
               className="flex h-full w-full flex-col gap-2 rounded-2xl border border-white/10 bg-surface p-5 text-left hover:border-lime/60 focus-visible:border-lime"
             >
               <span className="flex items-baseline justify-between gap-3">

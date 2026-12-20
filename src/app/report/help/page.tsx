@@ -8,7 +8,7 @@ export const metadata: Metadata = pageMetadata("/report/help");
 // PRD F5 step 3. The item and issue come from the URL, read in the browser inside Suspense.
 export default function ReportHelpPage() {
   return (
-    <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+    <Suspense fallback={<div className="min-h-svh" aria-busy="true" />}>
       <HelpRoute />
     </Suspense>
   );

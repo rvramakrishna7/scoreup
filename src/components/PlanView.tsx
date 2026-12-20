@@ -43,7 +43,7 @@ export function PlanView() {
 
   useTrackOnce("plan_viewed", hydrated && personaId !== null);
 
-  if (!hydrated) return <div className="min-h-96" />;
+  if (!hydrated) return <div className="min-h-svh" aria-busy="true" />;
   if (!personaId) return <NeedPersona />;
 
   const persona = getPersona(personaId);
