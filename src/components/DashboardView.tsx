@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ASSUMPTION_FIELDS, roundRupees } from "@/lib/events/catalog";
 import { TrackOnce, track } from "@/lib/events/track";
 import { formatRate, formatRupees } from "@/lib/finance/format";
 import type { Assumptions } from "@/config/assumptions";
 import { rupeeGap } from "@/lib/finance/gap";
 import { repriceOffer } from "@/lib/finance/reprice";
+import { measureAssumptionUpdate } from "@/lib/perf";
 import { getPersona } from "@/lib/personas/personas";
 import { crossedBand } from "@/lib/score/bands";
 import { useAppStore, useHydrated } from "@/lib/store/store";
@@ -63,6 +64,11 @@ export function DashboardView() {
     setSheetOpen(false);
     toggleRef.current?.focus();
   };
+
+  // The new rupees are in the DOM: close the edit-to-update measure (B-001).
+  useLayoutEffect(() => {
+    measureAssumptionUpdate();
+  }, [assumptions]);
 
   if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
 

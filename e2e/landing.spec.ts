@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoHydrated } from "./nav";
 
 const KEY = "scoreup:v1";
 
@@ -44,7 +45,7 @@ test.describe("landing", () => {
   });
 
   test("picking a persona saves it and navigates to /dashboard (dashboard content: T-004)", async ({ page }) => {
-    await page.goto("/");
+    await gotoHydrated(page, "/");
     await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), KEY);
@@ -52,7 +53,7 @@ test.describe("landing", () => {
   });
 
   test("a returning visitor can continue as their last persona", async ({ page }) => {
-    await page.goto("/");
+    await gotoHydrated(page, "/");
     await page.getByTestId("persona-card").filter({ hasText: "Farhan" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.goto("/");

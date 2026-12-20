@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { gotoHydrated } from "./nav";
 import { seedPersona } from "./seed";
 
 // T-009: the pages send catalog events to POST /api/events, and the server stores them
@@ -32,7 +33,7 @@ function recordEvents(page: Page) {
 
 test("activation: landing, persona and calculator events are stored", async ({ page }) => {
   const rec = recordEvents(page);
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect.poll(rec.names, { timeout: NET }).toEqual(["landing_viewed", "persona_selected", "calculator_viewed"]);
@@ -120,7 +121,7 @@ test("a failing events API never shows anything to the user and is retried once"
   const sentNames = () => [...attemptsPerBatch.keys()].flatMap((k) => (JSON.parse(k) as { events: Sent[] }).events.map((e) => e.name));
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
   await expect(page.getByTestId("score")).toBeVisible();
   await expect.poll(sentNames, { timeout: NET }).toEqual(["landing_viewed", "persona_selected", "calculator_viewed"]);
