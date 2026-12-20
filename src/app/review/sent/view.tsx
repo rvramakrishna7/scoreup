@@ -66,10 +66,9 @@ export function ReviewSentView() {
       {offer && (
         <section aria-labelledby="switch-heading" className="flex flex-col gap-3 rounded-2xl bg-surface p-5 sm:p-6">
           <TrackOnce name="switch_offer_shown" props={{ savingRupees: roundRupees(offer.saving.totalInterestDiff) }} />
-          <h2 id="switch-heading" className="flex flex-col">
-            <span className="text-sm text-muted">
-              If your bank says no<span className="sr-only">,</span>
-            </span>
+          {/* The label gives screen readers the pause the two visual lines give (S-001). */}
+          <h2 id="switch-heading" aria-label="If your bank says no, Sure can help you switch" className="flex flex-col">
+            <span className="text-sm text-muted">If your bank says no</span>
             <span className="text-lg font-bold">Sure can help you switch</span>
           </h2>
           <Link
