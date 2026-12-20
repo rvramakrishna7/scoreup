@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { brand } from "@/config/brand";
-import { ogFonts } from "./fonts";
+import { OG_HEADING_FONT, ogFonts } from "./fonts";
 
 // PRD F10 and COPY.md C-601: "ScoreUp" large, the tagline, and the demo label. Dark background,
 // lime accent, no Sure logo. The heading "ScoreUp" is in Montserrat 900 like the site's
@@ -24,7 +24,7 @@ export function scoreUpOgImage() {
           color: "#ffffff",
         }}
       >
-        <div style={{ display: "flex", fontFamily: "Montserrat", fontSize: 140, fontWeight: 900, letterSpacing: -4 }}>
+        <div style={{ display: "flex", fontFamily: OG_HEADING_FONT, fontSize: 140, fontWeight: 900, letterSpacing: -4 }}>
           {/* "Up" in lime, as in the header logo */}
           <span>{brand.name.slice(0, -2)}</span>
           <span style={{ color: "#e1ff8f" }}>{brand.name.slice(-2)}</span>

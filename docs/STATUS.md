@@ -6,7 +6,7 @@ Current step: 6 to 9 Build (M2)
 Progress: 78% (27 of 28 tasks; T-028 added by D-061; M1 done, G3 passed)
 Gates: G1 2026-12-18 | G2 2026-12-18 | G3 2026-12-19 | G4 -
 Merge mode: B (agent merges task PRs into main when CI is green and the review is clean)
-Current task: release PR v1.0.0 (T-025 is ticked after the production Lighthouse run, D-060) (T-025 is ticked after the production Lighthouse run, D-060)
+Current task: release PR v1.0.0 (T-025 is ticked after the production Lighthouse run, D-060)
 Blocked: none
 Next: release PR v1.0.0, short G3, then G4; open for the owner: B-007 (funnel read limit)
 
