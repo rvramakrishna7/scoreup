@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { NAV } from "./nav";
 import { seedPersona } from "./seed";
 
 // T-016 (F5 steps 1 and 2). Text from docs/COPY.md (C-301 to C-320).
@@ -31,10 +30,10 @@ test("P3: Not mine opens step 2 with that issue chosen; Confirm issue sends the 
   await seedPersona(page, "P3");
   await page.goto("/report");
   await page.getByTestId("report-item-flagged").nth(0).getByRole("button", { name: "Not mine" }).click();
-  await expect(page).toHaveURL(/\/report\/issue\?item=p3-pl&mark=not-mine$/, NAV);
+  await expect(page).toHaveURL(/\/report\/issue\?item=p3-pl&mark=not-mine$/);
   // D-046: the step-1 tap does not send dispute_item_flagged; Confirm issue does.
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
-  await expect.poll(events, { timeout: 15_000 }).toContain('"dispute_started"');
+  await expect.poll(events).toContain('"dispute_started"');
   expect(events()).not.toContain('"dispute_item_flagged"');
   await expect(page.getByText("Step 2 of 3")).toBeVisible();
   await expect(page.getByRole("heading", { name: "What is wrong with Personal loan · Example Finance (mock)?" })).toBeVisible();
@@ -45,9 +44,9 @@ test("P3: Not mine opens step 2 with that issue chosen; Confirm issue sends the 
 
   await page.getByLabel("It appears twice").check();
   await page.getByRole("button", { name: "Confirm issue" }).click();
-  await expect(page).toHaveURL(/\/report\/help\?item=p3-pl&issue=duplicate$/, NAV);
+  await expect(page).toHaveURL(/\/report\/help\?item=p3-pl&issue=duplicate$/);
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
-  await expect.poll(events, { timeout: 15_000 }).toContain('"dispute_item_flagged"');
+  await expect.poll(events).toContain('"dispute_item_flagged"');
   expect(events()).toContain('"issue":"duplicate"');
   expect(events().split('"dispute_item_flagged"').length - 1).toBe(1);
 });
@@ -71,7 +70,7 @@ for (const id of ["P1", "P2"] as const) {
     await page.waitForTimeout(1_000);
     expect(events()).not.toContain('"dispute_started"');
     await page.getByRole("link", { name: "Back to your plan" }).click();
-    await expect(page).toHaveURL(/\/plan$/, NAV);
+    await expect(page).toHaveURL(/\/plan$/);
   });
 }
 
@@ -115,7 +114,7 @@ test("P3: three steps end in Sure dispute help with the estimate, tracker and re
   await page.goto("/report");
   await page.getByTestId("report-item-flagged").nth(0).getByRole("button", { name: "Not mine" }).click();
   await page.getByRole("button", { name: "Confirm issue" }).click();
-  await expect(page).toHaveURL(/\/report\/help\?item=p3-pl&issue=not-mine$/, NAV);
+  await expect(page).toHaveURL(/\/report\/help\?item=p3-pl&issue=not-mine$/);
 
   const help = page.getByTestId("dispute-help");
   await expect(page.getByText("Step 3 of 3")).toBeVisible();
@@ -147,7 +146,7 @@ test("P3: three steps end in Sure dispute help with the estimate, tracker and re
   await expect(page.getByRole("link", { name: "Once it is fixed, let Sure review your rate" })).toHaveAttribute("href", "/review/details");
 
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
-  await expect.poll(events, { timeout: 15_000 }).toContain('"sure_dispute_help_requested"');
+  await expect.poll(events).toContain('"sure_dispute_help_requested"');
   const all = events();
   const count = (name: string) => all.split(`"${name}"`).length - 1;
   expect([count("dispute_started"), count("dispute_item_flagged"), count("dispute_issue_confirmed"), count("sure_dispute_help_requested")]).toEqual([1, 1, 1, 1]);
@@ -196,7 +195,7 @@ test("an invalid issue sends no dispute_issue_confirmed; a reload after the requ
   await page.goto("/report/help?item=p3-pl&issue=not-mine");
   await page.getByRole("button", { name: "Let Sure's team raise and follow up this dispute" }).click();
   // Sent on the tap itself, without a page hide.
-  await expect.poll(events, { timeout: 15_000 }).toContain('"sure_dispute_help_requested"');
+  await expect.poll(events).toContain('"sure_dispute_help_requested"');
   await page.reload();
   await expect(page.getByRole("list", { name: "Dispute status" })).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));

@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { NAV } from "./nav";
 import { parseDecisions } from "../src/lib/decisions";
 import { seedPersona } from "./seed";
 
@@ -10,7 +9,6 @@ import { seedPersona } from "./seed";
 const SECTIONS = ["Problem", "User", "Key decisions", "What we cut and why", "Metrics", "Next steps"];
 const decisions = parseDecisions(readFileSync(path.join(process.cwd(), "docs/DECISIONS.md"), "utf8"));
 // Counts come from the database; under parallel workers a read can take longer than 5 s.
-const NET = 15_000;
 
 test("sections in order, each reachable from the contents list", async ({ page }) => {
   await page.goto("/case-study");
@@ -55,7 +53,7 @@ const keyCount = async (page: Page) => Number(await page.getByTestId("key-conver
 test("metrics lead with sure_review_requested and count my request (live, aggregate)", async ({ page }) => {
   await page.goto("/case-study");
   const metrics = page.locator("#metrics");
-  await expect(page.getByTestId("case-study-metrics")).toBeVisible({ timeout: NET });
+  await expect(page.getByTestId("case-study-metrics")).toBeVisible();
   await expect(metrics).toContainText("The key conversion is sure_review_requested");
   await expect(metrics).toContainText("Live counts, last 30 days, anonymous events only.");
   await expect(metrics.getByRole("link", { name: "See the funnel" })).toHaveAttribute("href", "/funnel");
@@ -74,7 +72,7 @@ test("metrics lead with sure_review_requested and count my request (live, aggreg
   expect((await stored).status()).toBe(202);
 
   await page.goto("/case-study");
-  await expect(page.getByTestId("key-conversion")).toBeVisible({ timeout: NET });
+  await expect(page.getByTestId("key-conversion")).toBeVisible();
   // Other workers share the database, so the page total can only be checked as "at least one more".
   expect(await keyCount(page)).toBeGreaterThanOrEqual(before + 1);
   // This session's own request is counted at the last review step (same query as the page).
@@ -87,8 +85,8 @@ test("metrics lead with sure_review_requested and count my request (live, aggreg
 test("the footer and /funnel link to the case study", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("contentinfo").getByRole("link", { name: "Case study" }).click();
-  await expect(page).toHaveURL(/\/case-study$/, NAV);
+  await expect(page).toHaveURL(/\/case-study$/);
   await page.goto("/funnel");
   await page.getByRole("main").getByRole("link", { name: "Case study" }).click();
-  await expect(page).toHaveURL(/\/case-study$/, NAV);
+  await expect(page).toHaveURL(/\/case-study$/);
 });

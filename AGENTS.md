@@ -51,7 +51,9 @@ Same quality, less waiting and repeated work.
 - Never block on the owner's approvals: continue with the next task and batch questions.
 - Locally run unit tests and the e2e tests for the changed area, Chromium only
   (`npx playwright test <files> --project=chromium`). CI runs the full suite and WebKit.
-  Repeat only new or changed e2e tests 3 times.
+- Proof rule (owner, 2026-12-20): run the changed e2e tests 10 times under load
+  (`--repeat-each=10`) and the full Chromium suite once. Flaky tests are bugs (B-00X), fixed
+  before the next task. No automatic retries, locally or in CI.
 - Negative (revert-the-fix) checks only for tests that guard money numbers, privacy or
   security.
 - While CI or a review runs, start the next independent task.
