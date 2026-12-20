@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getDb } from "@/lib/db/client";
-import { logDbError } from "@/lib/db/log";
+import { logDbError, logDbMissing } from "@/lib/db/log";
 import { FLOWS } from "@/lib/events/catalog";
 import { anonIdSchema } from "@/lib/events/schema";
 import { funnelFor } from "@/lib/funnel/definitions";
@@ -66,7 +66,10 @@ export async function GET(req: Request): Promise<Response> {
 
   try {
     const db = await getDb();
-    if (!db) return json(503, { error: "unavailable" });
+    if (!db) {
+      logDbMissing("funnel");
+      return json(503, { error: "unavailable" });
+    }
     await cleanupExpired(db, new Date());
     if (!(await checkFunnelReadLimit(db))) return json(429, { error: "rate_limited" });
     const r = await funnelCounts(db, { flow: q.flow, from: q.from, to: q.to, anonId });

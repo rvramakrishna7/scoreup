@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db/client";
-import { logDbError } from "@/lib/db/log";
+import { logDbError, logDbMissing } from "@/lib/db/log";
 import { events } from "@/lib/db/schema";
 import { anonIdSchema, eventsBodySchema, MAX_BODY_BYTES } from "@/lib/events/schema";
 import { checkEventLimits, cleanupExpired, releaseEventLimits } from "@/lib/ratelimit";
@@ -56,7 +56,10 @@ export async function POST(req: Request): Promise<Response> {
   let db;
   try {
     db = await getDb();
-    if (!db) return json(503, { error: "unavailable" });
+    if (!db) {
+      logDbMissing("events");
+      return json(503, { error: "unavailable" });
+    }
     await cleanupExpired(db, now);
     const limit = await checkEventLimits(db, anon.data, n, now);
     if (!limit.ok) return json(429, { error: "rate_limited" });

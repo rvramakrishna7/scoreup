@@ -242,7 +242,7 @@ describe("POST /api/events without a database", () => {
     }
   });
 
-  it("503 when the database throws, without leaking or logging the message", async () => {
+  it("503 when the database throws, logging a masked, readable cause (B-009) and leaking nothing", async () => {
     const saved = store.__scoreupDb;
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
@@ -251,7 +251,7 @@ describe("POST /api/events without a database", () => {
       const res = await post({ events: [ev()] });
       expect(res.status).toBe(503);
       expect(await res.text()).not.toContain("secret");
-      expect(log).toHaveBeenCalledWith("events: db error", "Error", "28P01");
+      expect(log).toHaveBeenCalledWith("events: db error Error [28P01]: password authentication failed for ***");
       expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
     } finally {
       log.mockRestore();
