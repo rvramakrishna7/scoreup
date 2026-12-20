@@ -41,9 +41,9 @@ Owner setup items are not tasks and do not count in the percentage.
 ## M2: polish
 
 - [x] T-022 (motion) Motion polish: refined transitions and micro-interactions, still reduced-motion safe | Proof: reduced-motion.spec.ts on every route
-- [ ] T-023 (a11y) Accessibility: axe on every route, keyboard paths, focus states, contrast | Proof: e2e/a11y.spec.ts
+- [x] T-023 (a11y) Accessibility: axe on every route, keyboard paths, focus states, contrast | Proof: e2e/a11y.spec.ts
 - [ ] T-024 (layout) Laptop layouts for every screen (two columns where useful) | Proof: layout.spec.ts plus screenshots in the PR
-- [ ] T-025 (perf) Performance budget: Lighthouse mobile 90+, LCP < 2.5 s on the preview URL | Proof: Lighthouse report in the PR
+- [ ] T-025 (perf) Performance budget: Lighthouse mobile 90+, LCP < 2.5 s on the preview URL. Also (owner, 2026-12-20, D-057): persona cards become real links (for example /dashboard?persona=P2), so a tap before hydration still opens the dashboard; the dashboard reads the persona from the link and saves it; `persona_selected` still fires once | Proof: Lighthouse report in the PR; e2e slow-JS test (tap before hydration opens the dashboard), events.spec.ts (persona_selected once)
 - [ ] T-026 (F9) Case study polish: show the featured decisions D-002, D-003, D-004, D-006, D-007, D-009, D-010, D-012 (a "featured" mark in DECISIONS.md, owner 2026-12-19), each with its why, plus a link to the full log on GitHub | Proof: e2e/case-study.spec.ts, layout.spec.ts
 - [ ] T-027 (F10) Share image heading in Montserrat (one weight, 800 or 900) to match the site; the font file stays within the 500 KB image bundle limit (owner, 2026-12-19: the first thing Sure sees when the link is shared) | Files: src/lib/og/image.tsx | Proof: e2e/meta.spec.ts (1200 x 630 PNG), the image checked by eye in the PR
 
