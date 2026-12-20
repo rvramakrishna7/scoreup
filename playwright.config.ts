@@ -12,7 +12,10 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://127.0.0.1:${port}`,
+    // Every failure keeps its evidence (B-004): trace and screenshot in test-results/,
+    // which CI uploads as the playwright-results artifact when the job fails.
     trace: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
