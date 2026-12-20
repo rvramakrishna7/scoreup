@@ -4,21 +4,27 @@ import type { ReactNode } from "react";
 // Frame for a flow step: back link, "Step n of N", and the 250 ms step transition.
 // With an aside, laptops (lg) show two columns as in the approved mockup (1fr / 1.05fr):
 // the aside left and the step as a panel right. The aside comes after the step in the DOM,
-// so the step's heading is read first; phones show only the step.
+// so the step's heading is read first; phones show only the step. The wrapper and both
+// columns are always rendered (an empty aside while the saved state loads), so a heading
+// rendered on the server stays the same element after hydration (T-028).
 export function StepShell({
   step,
   of,
   backHref,
   aside,
+  split = aside !== undefined,
   children,
 }: {
   step: number;
   of: number;
   backHref?: string;
   aside?: ReactNode;
+  /** Laptop two-column layout. Set it on every render of a page that has an aside, also
+      before the aside can render, so the step panel does not move when it arrives. */
+  split?: boolean;
   children: ReactNode;
 }) {
-  const panelClass = aside
+  const panelClass = split
     ? "lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-w-none lg:rounded-[22px] lg:border lg:border-white/10 lg:bg-surface lg:p-7"
     : "";
   const panel = (
@@ -41,11 +47,10 @@ export function StepShell({
       {children}
     </div>
   );
-  if (!aside) return panel;
   return (
-    <div className="lg:grid lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-7 lg:py-10">
+    <div className={split ? "lg:grid lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-7 lg:py-10" : undefined}>
       {panel}
-      <div className="hidden lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">{aside}</div>
+      <div className={split ? "hidden lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-4" : "hidden"}>{aside}</div>
     </div>
   );
 }

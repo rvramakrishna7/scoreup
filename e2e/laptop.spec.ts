@@ -33,6 +33,9 @@ async function openAt(page: Page, width: number, path: string, persona?: Persona
   await page.setViewportSize({ width, height: 900 });
   if (persona) await seedPersona(page, persona, state);
   await gotoHydrated(page, path);
+  // B-008: list items rise in with a transform (D-056); measure once every animation on the
+  // page has finished, so boxes compare layout, not a frame of the rise-in.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
 }
 
 const crossed = { score: 752 };
