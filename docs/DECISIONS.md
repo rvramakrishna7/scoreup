@@ -2,6 +2,7 @@
 
 Format: `D-000 | date | decision | why | options rejected | approved by`
 `/case-study` reads this file, so keep one decision per line.
+Featured on the case study: D-002, D-053, D-004, D-006, D-007, D-009, D-010, D-012
 
 D-001 | 2026-12-18 | Responsive web app on Next.js 16.5 (App Router, TypeScript) hosted on Vercel | Owner's choice; listed in Sure's JD; one codebase for phone and laptop | Native app, Flutter, plain static site | Owner (G1, G2)
 D-002 | 2026-12-18 | Mock personas only, no login, no real bureau data, no PAN or phone | Privacy and a safe public demo | Real bureau pull, login with OTP | Owner (G1)

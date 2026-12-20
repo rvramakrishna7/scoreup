@@ -20,6 +20,10 @@ export const PAGES = [
   { path: "/privacy", title: `Privacy · ${brand.name}`, description: `What the ${brand.name} demo stores in your browser and the anonymous events it records.` },
 ] as const;
 
+// T-026 (D-063): the case study links the full decision log on the release branch, which is
+// what production runs.
+export const DECISION_LOG_URL = "https://github.com/rvramakrishna7/scoreup/blob/release/docs/DECISIONS.md";
+
 export type PagePath = (typeof PAGES)[number]["path"];
 
 /** The site's own origin: production domain, the preview's branch URL, or localhost. */

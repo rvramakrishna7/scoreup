@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { parseDecisions } from "../src/lib/decisions";
+import { featuredDecisions, parseDecisions } from "../src/lib/decisions";
 import { seedPersona } from "./seed";
 
 // T-018 (PRD F9). Text from docs/COPY.md C-501 to C-512.
 
 const SECTIONS = ["Problem", "User", "Key decisions", "What we cut and why", "Metrics", "Next steps"];
-const decisions = parseDecisions(readFileSync(path.join(process.cwd(), "docs/DECISIONS.md"), "utf8"));
+const decisionsMd = readFileSync(path.join(process.cwd(), "docs/DECISIONS.md"), "utf8");
+const decisions = parseDecisions(decisionsMd);
 // Counts come from the database; under parallel workers a read can take longer than 5 s.
 
 test("sections in order, each reachable from the contents list", async ({ page }) => {
@@ -27,15 +28,26 @@ test("sections in order, each reachable from the contents list", async ({ page }
   await expect(page.getByRole("heading", { level: 2, name: "Metrics" })).toBeInViewport();
 });
 
-test("key decisions are the entries of docs/DECISIONS.md, each with its reason", async ({ page }) => {
+// T-026 (D-063): the featured decisions, in the order of the "Featured" line, each with its
+// reason, and a link to the full log on the release branch (what production runs).
+test("key decisions are the featured entries of docs/DECISIONS.md, with a link to the full log", async ({ page }) => {
   await page.goto("/case-study");
+  // Which ids are featured is checked in src/lib/decisions.test.ts; here, the page shows them.
+  const featured = featuredDecisions(decisionsMd, decisions);
+  // The log count in the link is checked against the file's rows, not only the parser.
+  expect(decisions.length).toBe(decisionsMd.split(/\r?\n/).filter((l) => /^D-\d{3} \| /.test(l)).length);
+  const section = page.locator("#decisions");
+  await expect(section).toContainText("Eight decisions that shaped ScoreUp, each with its reason.");
   const items = page.getByTestId("decision");
-  await expect(items).toHaveCount(decisions.length);
-  for (const i of [0, decisions.length - 1]) {
-    await expect(items.nth(i)).toContainText(decisions[i].id);
-    await expect(items.nth(i)).toContainText(decisions[i].decision);
-    await expect(items.nth(i)).toContainText(decisions[i].why);
+  await expect(items).toHaveCount(featured.length);
+  for (const [i, d] of featured.entries()) {
+    await expect(items.nth(i)).toContainText(d.id);
+    // `code` in the log is shown as code, without the backticks.
+    await expect(items.nth(i)).toContainText(d.decision.replaceAll("`", ""));
+    await expect(items.nth(i)).toContainText(d.why.replaceAll("`", ""));
   }
+  const log = section.getByRole("link", { name: `Full decision log on GitHub (${decisions.length} decisions)` });
+  await expect(log).toHaveAttribute("href", "https://github.com/rvramakrishna7/scoreup/blob/release/docs/DECISIONS.md");
 });
 
 test("problem, user, cuts and next steps use the approved text", async ({ page }) => {
