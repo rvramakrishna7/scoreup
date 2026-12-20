@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { NAV } from "./nav";
 import { seedPersona } from "./seed";
 
 // T-016 (F5 steps 1 and 2). Text from docs/COPY.md (C-301 to C-320).
@@ -30,7 +31,7 @@ test("P3: Not mine opens step 2 with that issue chosen; Confirm issue sends the 
   await seedPersona(page, "P3");
   await page.goto("/report");
   await page.getByTestId("report-item-flagged").nth(0).getByRole("button", { name: "Not mine" }).click();
-  await expect(page).toHaveURL(/\/report\/issue\?item=p3-pl&mark=not-mine$/);
+  await expect(page).toHaveURL(/\/report\/issue\?item=p3-pl&mark=not-mine$/, NAV);
   // D-046: the step-1 tap does not send dispute_item_flagged; Confirm issue does.
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await expect.poll(events, { timeout: 15_000 }).toContain('"dispute_started"');
@@ -44,7 +45,7 @@ test("P3: Not mine opens step 2 with that issue chosen; Confirm issue sends the 
 
   await page.getByLabel("It appears twice").check();
   await page.getByRole("button", { name: "Confirm issue" }).click();
-  await expect(page).toHaveURL(/\/report\/help\?item=p3-pl&issue=duplicate$/);
+  await expect(page).toHaveURL(/\/report\/help\?item=p3-pl&issue=duplicate$/, NAV);
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await expect.poll(events, { timeout: 15_000 }).toContain('"dispute_item_flagged"');
   expect(events()).toContain('"issue":"duplicate"');
@@ -70,7 +71,7 @@ for (const id of ["P1", "P2"] as const) {
     await page.waitForTimeout(1_000);
     expect(events()).not.toContain('"dispute_started"');
     await page.getByRole("link", { name: "Back to your plan" }).click();
-    await expect(page).toHaveURL(/\/plan$/);
+    await expect(page).toHaveURL(/\/plan$/, NAV);
   });
 }
 
@@ -114,7 +115,7 @@ test("P3: three steps end in Sure dispute help with the estimate, tracker and re
   await page.goto("/report");
   await page.getByTestId("report-item-flagged").nth(0).getByRole("button", { name: "Not mine" }).click();
   await page.getByRole("button", { name: "Confirm issue" }).click();
-  await expect(page).toHaveURL(/\/report\/help\?item=p3-pl&issue=not-mine$/);
+  await expect(page).toHaveURL(/\/report\/help\?item=p3-pl&issue=not-mine$/, NAV);
 
   const help = page.getByTestId("dispute-help");
   await expect(page.getByText("Step 3 of 3")).toBeVisible();

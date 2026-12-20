@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { NAV, gotoHydrated } from "./nav";
 import { seedPersona } from "./seed";
 
 // T-009: the pages send catalog events to POST /api/events, and the server stores them
@@ -32,9 +33,9 @@ function recordEvents(page: Page) {
 
 test("activation: landing, persona and calculator events are stored", async ({ page }) => {
   const rec = recordEvents(page);
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard$/, NAV);
   await expect.poll(rec.names, { timeout: NET }).toEqual(["landing_viewed", "persona_selected", "calculator_viewed"]);
   expect(rec.sent[1]).toMatchObject({ persona: "P2", flow: "activation", step: 2 });
   expect(rec.sent[2].props).toEqual({ gapRupees: 378000 }); // ₹3,78,490 (8.65% → 8.15%) rounded to the nearest ₹1,000
@@ -120,7 +121,7 @@ test("a failing events API never shows anything to the user and is retried once"
   const sentNames = () => [...attemptsPerBatch.keys()].flatMap((k) => (JSON.parse(k) as { events: Sent[] }).events.map((e) => e.name));
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await gotoHydrated(page, "/");
   await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
   await expect(page.getByTestId("score")).toBeVisible();
   await expect.poll(sentNames, { timeout: NET }).toEqual(["landing_viewed", "persona_selected", "calculator_viewed"]);

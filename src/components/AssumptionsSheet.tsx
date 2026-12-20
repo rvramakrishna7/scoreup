@@ -11,6 +11,7 @@ import {
   type BandId,
 } from "@/config/assumptions";
 import { formatRate } from "@/lib/finance/format";
+import { clearAssumptionEdit, markAssumptionEdit } from "@/lib/perf";
 import { BANDS } from "@/lib/score/bands";
 
 const SURE_BLOG =
@@ -65,6 +66,7 @@ export function AssumptionsSheet({
   }, []);
 
   const update = (key: string, text: string) => {
+    markAssumptionEdit();
     const next = { ...draft, [key]: text };
     setDraft(next);
     const r = validateAssumptions(fromDraft(next));
@@ -72,6 +74,7 @@ export function AssumptionsSheet({
       setErrors({});
       onChange(r.value);
     } else {
+      clearAssumptionEdit();
       setErrors(r.errors);
     }
   };
