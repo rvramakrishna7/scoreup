@@ -67,10 +67,16 @@ test.describe("1440 px: two columns where useful", () => {
     await expect(summary.getByTestId("aside-score")).toHaveText("752");
     await expect(summary.getByTestId("aside-saving")).toHaveText("₹3,78,490");
     await expect(summary.getByTestId("aside-saving")).toHaveAttribute("href", "/dashboard#assumptions");
+    await expect(summary.getByRole("link", { name: "Edit assumptions" })).toHaveAttribute("href", "/dashboard#assumptions");
+    // The step comes first in the DOM, so its h1 is read before the summary (D-058).
+    const panelFirst = await page
+      .getByTestId("step-panel")
+      .evaluate((panel) => !!(panel.compareDocumentPosition(document.querySelector("aside")!) & Node.DOCUMENT_POSITION_FOLLOWING));
+    expect(panelFirst).toBe(true);
 
     await openAt(page, 1440, "/review/sent");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Request received");
-    await expectSideBySide(page.getByRole("complementary"), page.getByTestId("step-panel"));
+    await expectSideBySide(page.getByRole("complementary", { name: "Your score just moved up a band." }), page.getByTestId("step-panel"));
   });
 
   test("plan: steps left, card use and due dates right", async ({ page }) => {
@@ -99,8 +105,12 @@ test.describe("375 px: one column", () => {
     await expectStacked(page.getByRole("navigation", { name: "On this page" }), page.locator("section").first());
   });
 
-  test("review steps show only the step panel (the summary is the dashboard itself)", async ({ page }) => {
+  test("review steps show only the step panel below lg (the summary is the dashboard itself)", async ({ page }) => {
     await openAt(page, 375, "/review/details", "P2", crossed);
+    await expect(page.getByTestId("step-panel")).toBeVisible();
+    await expect(page.getByRole("complementary")).toBeHidden();
+    // 1023 px is the widest size below lg (1024 px): still one column.
+    await page.setViewportSize({ width: 1023, height: 900 });
     await expect(page.getByTestId("step-panel")).toBeVisible();
     await expect(page.getByRole("complementary")).toBeHidden();
   });
