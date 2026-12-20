@@ -90,7 +90,7 @@ test.describe("Let Sure review your rate", () => {
     await expect(page.getByTestId("request-note")).toHaveText("In the real app, Sure's team would contact you.");
     await expect(page.getByText("Demo: nothing was sent to Sure. No one will contact you.", { exact: true })).toBeVisible();
 
-    const sw = page.getByRole("region", { name: "Bank said no? Sure can help you switch" });
+    const sw = page.getByRole("region", { name: "If your bank says no Sure can help you switch" });
     await expect(sw.getByTestId("switch-saving")).toHaveText("₹4,90,802");
     await expect(sw).toContainText("possible saving at 8.00%");
     await expect(sw.getByTestId("switch-spread")).toHaveText(
@@ -167,12 +167,26 @@ test.describe("Let Sure review your rate", () => {
     });
     await page.goto("/review/sent");
     await expect(page.getByTestId("request-received")).toBeVisible();
-    await expect(page.getByRole("region", { name: "Bank said no? Sure can help you switch" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "If your bank says no Sure can help you switch" })).toHaveCount(0);
   });
 
   test("step 1 has a way back to the dashboard", async ({ page }) => {
     await seedPersona(page, "P2", crossed);
     await page.goto("/review/details");
     await expect(page.getByRole("link", { name: "Back" })).toHaveAttribute("href", "/dashboard");
+  });
+
+  // S-001 (owner, 2026-12-20): review pages are not part of any nav item, so none is highlighted;
+  // the dashboard still belongs to Home.
+  test("the main nav highlights nothing on review pages, and Home on the dashboard", async ({ page }) => {
+    await seedPersona(page, "P2", { ...crossed, reviewRequested: true });
+    const nav = page.getByRole("navigation", { name: "Main" });
+    for (const path of ["/review/details", "/review/sent"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(nav.locator("[aria-current]")).toHaveCount(0);
+    }
+    await page.goto("/dashboard");
+    await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "true");
   });
 });

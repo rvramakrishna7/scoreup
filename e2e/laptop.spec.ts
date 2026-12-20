@@ -62,12 +62,12 @@ test.describe("1440 px: two columns where useful", () => {
     await expectSideBySide(page.getByRole("region", { name: "Credit score" }), page.getByRole("region", { name: "You moved up a band" }));
   });
 
-  test("review step 1 and 2: dashboard summary left, step panel right", async ({ page }) => {
-    // seedPersona seeds once per tab, so seed the state both steps need up front.
-    await openAt(page, 1440, "/review/details", "P2", { ...crossed, reviewRequested: true });
+  test("review step 1: dashboard summary left, step panel right", async ({ page }) => {
+    await openAt(page, 1440, "/review/details", "P2", crossed);
     const summary = page.getByRole("complementary", { name: "Your score just moved up a band." });
     await expectSideBySide(summary, page.getByTestId("step-panel"));
     await expect(summary.getByTestId("aside-score")).toHaveText("752");
+    await expect(summary).toContainText("Sure could help you save");
     await expect(summary.getByTestId("aside-saving")).toHaveText("₹3,78,490");
     await expect(summary.getByTestId("aside-saving")).toHaveAttribute("href", "/dashboard#assumptions");
     await expect(summary.getByRole("link", { name: "Edit assumptions" })).toHaveAttribute("href", "/dashboard#assumptions");
@@ -77,9 +77,21 @@ test.describe("1440 px: two columns where useful", () => {
       .evaluate((panel) => !!(panel.compareDocumentPosition(document.querySelector("aside")!) & Node.DOCUMENT_POSITION_FOLLOWING));
     expect(panelFirst).toBe(true);
 
-    await openAt(page, 1440, "/review/sent");
+  });
+
+  // S-001 (owner, 2026-12-20): once the request is sent, the summary shows that Sure is
+  // reviewing the rate, not an offer, and keeps the saving.
+  test("review step 2: the summary shows the request is with Sure", async ({ page }) => {
+    await openAt(page, 1440, "/review/sent", "P2", { ...crossed, reviewRequested: true });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Request received");
-    await expectSideBySide(page.getByRole("complementary", { name: "Your score just moved up a band." }), page.getByTestId("step-panel"));
+    const summary = page.getByRole("complementary", { name: "Your score just moved up a band." });
+    await expectSideBySide(summary, page.getByTestId("step-panel"));
+    await expect(summary).toContainText("Sure is reviewing your rate");
+    await expect(summary.getByTestId("aside-saving")).toHaveText("₹3,78,490");
+    await expect(summary.getByTestId("aside-saving")).toHaveAttribute("href", "/dashboard#assumptions");
+    await expect(summary).toContainText("if your bank lowers your rate");
+    await expect(summary).not.toContainText("Sure could help you save");
+    await expect(summary).not.toContainText("if your bank reviews your rate");
   });
 
   test("plan: steps left, card use and due dates right", async ({ page }) => {

@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const items = [
-  { href: "/", label: "Home", match: (p: string) => p === "/" || p.startsWith("/dashboard") || p.startsWith("/review") },
+  { href: "/", label: "Home", match: (p: string) => p === "/" || p.startsWith("/dashboard") },
   { href: "/plan", label: "Plan", match: (p: string) => p.startsWith("/plan") },
   { href: "/report", label: "Report", match: (p: string) => p.startsWith("/report") },
 ] as const;
 
 // One nav: a bottom tab bar under 768 px, inline in the header above (SPEC section 6).
+// The review steps belong to no item, so none is highlighted there (S-001).
 export function Nav() {
   const pathname = usePathname();
   return (

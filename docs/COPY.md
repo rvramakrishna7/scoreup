@@ -183,3 +183,11 @@ the owner on 2026-12-19.
 | C-808 | An assumed rate through a Sure partner lender, not a quote: your spread {2.65%} → partner {2.00%}. | copy | owner, CR-008 (switch card) |
 | C-809 | Current rate cannot be below the repo rate ({6.00%}) · Current rate must be {16.00%} or less (repo + the 10% spread limit) · Enter the current rate with up to 2 decimals | copy | CR-008 (review step errors) |
 | C-810 | Enter the spread for {800+} · The spread for {650 to 699} must be 10% or less · cannot be negative | copy | CR-008 (sheet errors; 10% is an assumed typo guard) |
+
+## S-001 Review step 2 wording (`/review/sent`, owner 2026-12-20)
+
+| ID | Text | Kind | Source |
+|---|---|---|---|
+| C-526 | Switch card heading: If your bank says no · Sure can help you switch (was "Bank said no?") | copy | owner 2026-12-20 (the old heading read as if the bank had already refused) |
+| C-527 | Laptop summary after the request is sent: Sure is reviewing your rate (was "Sure could help you save"); the saving amount stays | copy | owner 2026-12-20 |
+| C-528 | …lower EMI every month, if your bank lowers your rate (sent state; step 1 keeps "if your bank reviews your rate") | copy | agent, follows the owner's sent-state request; no promise (PRD F3) |
