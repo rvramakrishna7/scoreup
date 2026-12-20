@@ -71,6 +71,7 @@ export function ReviewSentView() {
           <Link
             href="/dashboard#assumptions"
             data-testid="switch-saving"
+            data-key-number=""
             className="self-start font-mono text-3xl font-bold text-white underline-offset-4 hover:underline"
           >
             {formatRupees(offer.saving.totalInterestDiff)}

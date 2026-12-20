@@ -47,6 +47,7 @@ export function Nudge({
         href={assumptionsHref}
         onClick={onOpenAssumptions}
         data-testid="nudge-saving"
+        data-key-number=""
         className={`self-start font-mono text-4xl font-bold text-lime ${link}`}
       >
         {formatRupees(offer.saving.totalInterestDiff)}

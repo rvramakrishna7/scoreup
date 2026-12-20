@@ -1,14 +1,16 @@
 import { expect, test, type Browser } from "@playwright/test";
 import type { PersonaId } from "../src/lib/personas/personas";
+import type { StoredState } from "../src/lib/store/state";
+import { routes } from "./routes";
 import { seedPersona } from "./seed";
 
 // T-022 motion polish (SPEC section 8, M2): micro-interactions and list entrances run
 // without reduced motion, and none of them run with it (D-015).
 type Motion = "reduce" | "no-preference";
 
-async function open(browser: Browser, baseURL: string | undefined, path: string, reducedMotion: Motion, persona?: PersonaId) {
+async function open(browser: Browser, baseURL: string | undefined, path: string, reducedMotion: Motion, persona?: PersonaId, state?: Partial<StoredState>) {
   const context = await browser.newContext({ baseURL, reducedMotion });
-  if (persona) await seedPersona(context, persona);
+  if (persona) await seedPersona(context, persona, state);
   const page = await context.newPage();
   await page.goto(path, { waitUntil: "load" });
   await page.waitForSelector("html[data-hydrated='true']");
@@ -83,3 +85,59 @@ for (const motion of ["no-preference", "reduce"] as const) {
     }
   });
 }
+
+// Owner rule on D-056 (2026-12-20): the main heading and the key rupee number of each page
+// appear at once. No animation on them or on any parent may start them below full opacity,
+// so motion never delays the main content or the LCP budget (T-025). Motion stays on lists
+// and small parts. Finished CSS animations with fill "both" stay in getAnimations(), so the
+// check also sees entrances that already ran.
+async function hiddenStarts(page: import("@playwright/test").Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("h1, [data-key-number]")].map((el) => ({
+      el: el.tagName.toLowerCase() + (el.dataset.testid ? `[${el.dataset.testid}]` : ""),
+      fades: document
+        .getAnimations()
+        .filter((a) => {
+          const effect = a.effect as KeyframeEffect | null;
+          const target = effect?.target;
+          return (
+            target instanceof Element &&
+            target.contains(el) &&
+            effect!.getKeyframes().some((k) => k.opacity !== undefined && Number(k.opacity) < 1)
+          );
+        })
+        .map((a) => (a as CSSAnimation).animationName ?? "animation"),
+    })),
+  );
+}
+
+for (const r of routes) {
+  test(`heading and key rupee number appear at once on ${r.path}`, async ({ browser, baseURL }) => {
+    const { context, page } = await open(browser, baseURL, r.path, "no-preference", r.persona, r.state);
+    try {
+      if (r.ready) await expect(page.getByTestId(r.ready).first()).toBeVisible({ timeout: 15_000 });
+      const found = await hiddenStarts(page);
+      expect(found.some((f) => f.el.startsWith("h1"))).toBe(true);
+      for (const f of found) expect(f, `${f.el} starts hidden`).toEqual({ el: f.el, fades: [] });
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("the nudge's rupee number appears at once after a band cross", async ({ browser, baseURL }) => {
+  const { context, page } = await open(browser, baseURL, "/dashboard", "no-preference", "P2", { score: 752 });
+  try {
+    await expect(page.getByTestId("nudge-saving")).toBeVisible();
+    await expect(page.getByTestId("nudge-saving")).toHaveAttribute("data-key-number", "");
+    const found = await hiddenStarts(page);
+    for (const f of found) expect(f, `${f.el} starts hidden`).toEqual({ el: f.el, fades: [] });
+    // The band-cross moment stays: the nudge still gets its highlight ring.
+    const names = await page
+      .getByRole("region", { name: "You moved up a band" })
+      .evaluate((e) => e.getAnimations().map((a) => (a as CSSAnimation).animationName));
+    expect(names).toContain("nudge-highlight");
+  } finally {
+    await context.close();
+  }
+});

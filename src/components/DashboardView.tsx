@@ -127,6 +127,7 @@ export function DashboardView() {
                 href={ASSUMPTIONS_HASH}
                 onClick={openSheet}
                 data-testid="gap-total"
+                data-key-number={offer ? undefined : ""}
                 className={`self-start font-mono font-bold underline-offset-4 hover:underline ${offer ? "text-2xl text-white" : "text-4xl text-lime"}`}
               >
                 {formatRupees(gap.saving.totalInterestDiff)}
