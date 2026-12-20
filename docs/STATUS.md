@@ -8,7 +8,7 @@ Gates: G1 2026-12-18 | G2 2026-12-18 | G3 2026-12-19 | G4 -
 Merge mode: B (agent merges task PRs into main when CI is green and the review is clean)
 Current task: release v1.0.0: main → release PR open, waiting for APPROVED PREVIEW and APPROVED DEPLOY (T-025 is ticked after the production Lighthouse run, D-060)
 Blocked: none
-Next: B-009 cause on the preview, then short G3 again, then G4
+Next: short G3 on the main preview, then G4
 
 ## Notes
 - T-021 (2026-12-19): repo rate, dispute rule, Neon restore window checked; spreads are labelled assumptions (CR-008); transfer fees not shown as numbers; C-316 to C-319 and the Economic Times stories could not be read and are left out. The DPDP note is a known limit (CR-009, D-055).
