@@ -9,7 +9,7 @@ import { ogFonts } from "./fonts";
 export { OG_SIZE } from "@/config/site";
 import { OG_SIZE } from "@/config/site";
 
-export async function scoreUpOgImage() {
+export function scoreUpOgImage() {
   return new ImageResponse(
     (
       <div
@@ -46,6 +46,6 @@ export async function scoreUpOgImage() {
         </div>
       </div>
     ),
-    { ...OG_SIZE, fonts: await ogFonts() },
+    { ...OG_SIZE, fonts: ogFonts() },
   );
 }
