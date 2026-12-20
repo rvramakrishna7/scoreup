@@ -60,6 +60,56 @@ test.describe("landing", () => {
     await expect(page.getByRole("link", { name: "Continue as Farhan" })).toHaveAttribute("href", "/dashboard");
   });
 
+  // D-057 (owner, 2026-12-20): the cards are links, so a tap before the page hydrates still
+  // opens the dashboard; the dashboard reads the persona from the link, saves it and sends
+  // persona_selected once.
+  test("persona cards are links to the dashboard with the persona", async ({ page }) => {
+    await page.goto("/");
+    const cards = page.getByTestId("persona-card");
+    await expect(cards.nth(0)).toHaveAttribute("href", "/dashboard?persona=P1");
+    await expect(cards.nth(1)).toHaveAttribute("href", "/dashboard?persona=P2");
+    await expect(cards.nth(2)).toHaveAttribute("href", "/dashboard?persona=P3");
+  });
+
+  test("a tap before hydration (JS 3 s late) still opens the dashboard; persona_selected once", async ({ page }) => {
+    const sent: string[] = [];
+    page.on("request", (req) => {
+      if (req.url().endsWith("/api/events") && req.method() === "POST") {
+        for (const e of (req.postDataJSON() as { events: { name: string }[] }).events) sent.push(e.name);
+      }
+    });
+    // Only the home page's JS is late (CSS is not, so the page paints), so the tap lands
+    // before it hydrates.
+    let slow = true;
+    await page.route("**/_next/static/chunks/**/*.js", async (r) => {
+      if (slow) await new Promise((res) => setTimeout(res, 3000));
+      await r.continue();
+    });
+    await page.goto("/", { waitUntil: "commit" });
+    await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
+    expect(await page.evaluate(() => document.documentElement.dataset.hydrated ?? "no")).not.toBe("true");
+    slow = false;
+    await expect(page).toHaveURL(/\/dashboard$/); // the persona param is removed once saved
+    await expect(page.getByTestId("score")).toHaveText("735");
+    const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), KEY);
+    expect(saved).toMatchObject({ state: { personaId: "P2", score: 735 } });
+    await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+    await expect.poll(() => sent.filter((n) => n === "persona_selected").length).toBe(1);
+
+    // A reload does not pick the persona again.
+    await page.reload();
+    await expect(page.getByTestId("score")).toHaveText("735");
+    await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+    await page.waitForTimeout(500);
+    expect(sent.filter((n) => n === "persona_selected")).toHaveLength(1);
+  });
+
+  test("an unknown persona in the link is ignored", async ({ page }) => {
+    await gotoHydrated(page, "/dashboard?persona=P9");
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByRole("heading", { name: "No borrower picked yet" })).toBeVisible();
+  });
+
   test("a first visit saves one anon id that survives a reload", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("region", { name: "About usage data" })).toBeVisible();

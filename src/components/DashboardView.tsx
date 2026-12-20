@@ -8,6 +8,7 @@ import type { Assumptions } from "@/config/assumptions";
 import { rupeeGap } from "@/lib/finance/gap";
 import { repriceOffer } from "@/lib/finance/reprice";
 import { measureAssumptionUpdate } from "@/lib/perf";
+import { personaFromSearch, withoutPersonaParam } from "@/lib/personas/link";
 import { getPersona } from "@/lib/personas/personas";
 import { crossedBand } from "@/lib/score/bands";
 import { useAppStore, useHydrated } from "@/lib/store/store";
@@ -37,6 +38,23 @@ export function DashboardView() {
   const assumptions = useAppStore((s) => s.assumptions);
   const reviewRequested = useAppStore((s) => s.reviewRequested);
   const setAssumptions = useAppStore((s) => s.setAssumptions);
+  const selectPersona = useAppStore((s) => s.selectPersona);
+  // D-057: a persona card links here with ?persona=P2. Once the saved state has loaded, the
+  // persona is saved, persona_selected is sent once and the parameter is removed, so a
+  // reload or Back does not pick it again. While a known persona waits in the address, the
+  // page shows its loading state; saving it re-renders the page without the parameter.
+  const linkedPersona = hydrated ? personaFromSearch(window.location.search) : null;
+  useEffect(() => {
+    if (!hydrated) return;
+    const { pathname, search, hash } = window.location;
+    if (!search) return;
+    history.replaceState(history.state, "", withoutPersonaParam(pathname, search, hash));
+    const id = personaFromSearch(search);
+    if (id) {
+      selectPersona(id);
+      track("persona_selected");
+    }
+  }, [hydrated, selectPersona]);
   // The sheet is open while the address ends in #assumptions, so rupee links, the home
   // page link, reload and Back all agree.
   const [sheetOpen, setSheetOpen] = useState(hashIsAssumptions);
@@ -70,7 +88,7 @@ export function DashboardView() {
     measureAssumptionUpdate();
   }, [assumptions]);
 
-  if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
+  if (!hydrated || linkedPersona) return <div className="min-h-[60vh]" aria-busy="true" />;
 
   if (!personaId) return <NeedPersona />;
 
