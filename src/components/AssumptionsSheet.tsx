@@ -11,7 +11,7 @@ import {
   type BandId,
 } from "@/config/assumptions";
 import { formatRate } from "@/lib/finance/format";
-import { markAssumptionEdit } from "@/lib/perf";
+import { clearAssumptionEdit, markAssumptionEdit } from "@/lib/perf";
 import { BANDS } from "@/lib/score/bands";
 
 const SURE_BLOG =
@@ -74,6 +74,7 @@ export function AssumptionsSheet({
       setErrors({});
       onChange(r.value);
     } else {
+      clearAssumptionEdit();
       setErrors(r.errors);
     }
   };

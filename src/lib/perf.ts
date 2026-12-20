@@ -4,6 +4,11 @@
 export const EDIT_MARK = "assumption-edit";
 export const UPDATE_MEASURE = "assumption-update";
 
+/** An edit that does not apply (invalid value) commits nothing, so its mark is dropped. */
+export function clearAssumptionEdit() {
+  performance.clearMarks(EDIT_MARK);
+}
+
 export function markAssumptionEdit() {
   performance.clearMarks(EDIT_MARK);
   performance.mark(EDIT_MARK);
@@ -11,6 +16,8 @@ export function markAssumptionEdit() {
 
 export function measureAssumptionUpdate() {
   if (performance.getEntriesByName(EDIT_MARK, "mark").length === 0) return;
+  // Keep only the latest measure, so the entries do not grow for the whole session.
+  performance.clearMeasures(UPDATE_MEASURE);
   performance.measure(UPDATE_MEASURE, EDIT_MARK);
   performance.clearMarks(EDIT_MARK);
 }

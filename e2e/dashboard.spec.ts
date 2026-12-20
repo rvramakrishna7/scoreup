@@ -86,8 +86,9 @@ test.describe("dashboard", () => {
     const measures = await page.evaluate(() =>
       performance.getEntriesByName("assumption-update", "measure").map((m) => m.duration),
     );
-    expect(measures.length).toBeGreaterThan(0);
-    const ms = measures.at(-1)!;
+    // One measure is kept (the latest edit), so a slow earlier commit cannot hide.
+    expect(measures).toHaveLength(1);
+    const ms = measures[0];
     console.log(`update took ${ms.toFixed(1)} ms (in page)`);
     expect(ms).toBeLessThan(100);
   });
