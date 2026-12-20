@@ -44,7 +44,7 @@ Dev: `typescript` (the version create-next-app 16.5.3 installs), `@types/node`,
 `@types/react`, `@types/react-dom`, `eslint` + `eslint-config-next@16.5.3`,
 `tailwindcss@4` + `@tailwindcss/turbopack@4` (CR-002, D-027), `vitest@5`,
 `@electric-sql/pglite@0.6`, `drizzle-kit@0.31`, `@playwright/test@1.66`,
-`@axe-core/playwright@4` (M2).
+`@axe-core/playwright@4` (M2), `@fontsource/montserrat@5` (latin 900 woff for the share image only, D-062).
 
 Dependency upgrades, including ones suggested by Next.js CLI output, are Stop-and-ask:
 versions change only with `APPROVED CHANGE` (D-029).
@@ -320,7 +320,7 @@ M2 polish (T-022, D-056):
 | Reduced motion | Playwright, project `chromium` | context with `reducedMotion: 'reduce'`: 50 ms after load the score shows its final value and `document.getAnimations()` has no running animation; with `'no-preference'`, the count-up is running |
 | Real device (G3) | Owner, iPhone Safari | the G3 checklist on the preview URL; WebKit in CI is close to Safari but not the same |
 | Accessibility (M2) | `@axe-core/playwright` | every route, no serious or critical violations |
-| Performance (M2) | Lighthouse | mobile performance 90+, LCP < 2.5 s on the preview URL |
+| Performance (M2) | Lighthouse | mobile performance 90+, LCP < 2.5 s: median of 3 Lighthouse CLI runs per entry page (/, /dashboard, /privacy, /case-study, /funnel) on the public production URL after release (D-060) |
 
 The layout and reduced-motion checks come from the script used on the mockup
 (2026-12-18) and land in T-001, so CI runs them from the first UI task on.
@@ -358,11 +358,13 @@ No secrets are needed in CI (PGlite).
 - Rollback: Vercel Instant Rollback to the previous production deployment, then revert
   on `release`. Events data is non-critical; Neon point-in-time restore covers it
   (free plan: up to 6 hours of history, up to 1 GB of changes; https://neon.com/docs/introduction/plans, checked 2026-12-19).
-- Version: `package.json` version, tagged `v<x.y.z>` on `release`.
+- Version: `package.json` version, tagged `v<x.y.z>` on `release`. First release: v1.0.0 (D-063).
+- Emergency: if production is broken, the agent may merge a revert-only PR into `release`
+  without a new `APPROVED DEPLOY`, and tells the owner right away (D-063).
 
 ## 13. Monitoring
 
-- `/api/health` checked before every demo and after each release.
+- `/api/health` checked before every demo and after each release: at release, after 1 hour and the next day (D-063).
 - Vercel function logs for 4xx/5xx on `/api/*`.
 - Main journey check after release: landing → Ananya → simulate → review → sent →
   `/funnel` (mine) shows the clicks.
