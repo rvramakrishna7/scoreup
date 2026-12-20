@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 import type { PersonaId } from "../src/lib/personas/personas";
 import type { StoredState } from "../src/lib/store/state";
-import { NAV, gotoHydrated } from "./nav";
+import { gotoHydrated } from "./nav";
 import { routes, type RouteEntry } from "./routes";
 import { seedPersona } from "./seed";
 
@@ -25,7 +25,7 @@ async function open(browser: Browser, baseURL: string | undefined, path: string,
 async function openRoute(browser: Browser, baseURL: string | undefined, route: RouteEntry) {
   const opened = await open(browser, baseURL, route.path, route.persona, route.state);
   // The first /api/funnel request boots the in-memory database, which can take over 5 s.
-  if (route.ready) await expect(opened.page.getByTestId(route.ready).first()).toBeVisible({ timeout: 15_000 });
+  if (route.ready) await expect(opened.page.getByTestId(route.ready).first()).toBeVisible();
   return opened;
 }
 
@@ -179,7 +179,7 @@ test.describe("keyboard paths (Tab, Enter, Space and arrows only)", () => {
     try {
       await tabTo(page, page.getByTestId("persona-card").filter({ hasText: "Ananya" }));
       await page.keyboard.press("Enter");
-      await expect(page).toHaveURL(/\/dashboard$/, NAV);
+      await expect(page).toHaveURL(/\/dashboard$/);
       await expect(page.getByTestId("score")).toBeVisible();
 
       const toggle = page.getByRole("button", { name: "See and change assumptions" });
@@ -201,10 +201,10 @@ test.describe("keyboard paths (Tab, Enter, Space and arrows only)", () => {
       const p = crossed.page;
       await tabTo(p, p.getByRole("link", { name: "Let Sure review my rate" }));
       await p.keyboard.press("Enter");
-      await expect(p).toHaveURL(/\/review\/details$/, NAV);
+      await expect(p).toHaveURL(/\/review\/details$/);
       await tabTo(p, p.getByRole("button", { name: "Request review" }));
       await p.keyboard.press("Enter");
-      await expect(p).toHaveURL(/\/review\/sent$/, NAV);
+      await expect(p).toHaveURL(/\/review\/sent$/);
       await expect(p.getByRole("heading", { level: 1 })).toHaveText("Request received");
     } finally {
       await crossed.context.close();
@@ -216,13 +216,13 @@ test.describe("keyboard paths (Tab, Enter, Space and arrows only)", () => {
     try {
       await tabTo(page, page.getByTestId("report-item-flagged").nth(0).getByRole("button", { name: "Not mine" }));
       await page.keyboard.press("Enter");
-      await expect(page).toHaveURL(/\/report\/issue\?item=p3-pl&mark=not-mine$/, NAV);
+      await expect(page).toHaveURL(/\/report\/issue\?item=p3-pl&mark=not-mine$/);
       await tabTo(page, page.getByLabel("It is not mine"));
       await page.keyboard.press("ArrowDown");
       await expect(page.getByLabel("It is not mine")).not.toBeChecked();
       await tabTo(page, page.getByRole("button", { name: "Confirm issue" }));
       await page.keyboard.press("Enter");
-      await expect(page).toHaveURL(/\/report\/help\?item=p3-pl&issue=/, NAV);
+      await expect(page).toHaveURL(/\/report\/help\?item=p3-pl&issue=/);
       await tabTo(page, page.getByRole("button", { name: "Let Sure's team raise and follow up this dispute" }));
     } finally {
       await context.close();
@@ -233,7 +233,7 @@ test.describe("keyboard paths (Tab, Enter, Space and arrows only)", () => {
     const { context, page } = await open(browser, baseURL, "/funnel");
     try {
       const sample = page.getByLabel("Sample data");
-      await expect(sample).toBeEnabled({ timeout: 15_000 });
+      await expect(sample).toBeEnabled();
       await tabTo(page, sample);
       await page.keyboard.press("Space");
       await expect(sample).toBeChecked();

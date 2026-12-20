@@ -26,7 +26,6 @@ function recordEvents(page: Page, lastEvent: string) {
 }
 // Counts come from the database through the dev server; under 12 workers a read can take
 // longer than the default 5 s (same budget as e2e/events.spec.ts).
-const NET = 15_000;
 
 test("my review clicks appear with Only my session", async ({ page }) => {
   const allStored = recordEvents(page, "sure_review_requested");
@@ -36,12 +35,12 @@ test("my review clicks appear with Only my session", async ({ page }) => {
   await page.getByRole("button", { name: "Request review" }).click();
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   // Every batch (however the 2 s timer split them) must be stored before the funnel reads.
-  await expect.poll(allStored, { timeout: NET }).toBe(true);
+  await expect.poll(allStored).toBe(true);
 
   await page.goto("/funnel");
   await page.getByLabel("Only my session").check();
   // This browser did all 4 review steps once: 1, 1, 1, 1.
-  await expect.poll(() => users(page), { timeout: NET }).toEqual(["1", "1", "1", "1"]);
+  await expect.poll(() => users(page)).toEqual(["1", "1", "1", "1"]);
   await expect(page.getByTestId("key-conversion")).toContainText("Requested a Sure review");
   // Counts only: no anon id or other raw id on the page.
   const anon = await page.evaluate(() => JSON.parse(localStorage.getItem("scoreup:v1")!).state.anonId as string);
@@ -53,7 +52,7 @@ test("review flow is first and the flow picker switches flows", async ({ page })
   await expect(page.getByLabel("Flow")).toHaveValue("review");
   await page.getByLabel("Flow").selectOption("activation");
   const labels = FUNNELS.find((f) => f.flow === "activation")!.steps.map((s) => s.label);
-  await expect(page.getByTestId("step-label")).toHaveText(labels, { timeout: NET });
+  await expect(page.getByTestId("step-label")).toHaveText(labels);
   await expect(page.getByTestId("step-label").nth(1)).toHaveText("Picked a borrower"); // matches "Pick a borrower to try" on the home page
 });
 
@@ -75,7 +74,7 @@ test("Sample data shows the banner and the fixed sample counts, and turns Only m
 test("a fresh browser with Only my session sees the empty state, not an error", async ({ page }) => {
   await page.goto("/funnel");
   await page.getByLabel("Only my session").check();
-  await expect(page.getByTestId("funnel-empty")).toBeVisible({ timeout: NET });
+  await expect(page.getByTestId("funnel-empty")).toBeVisible();
   // The steps still show, at 0.
   await expect.poll(() => users(page)).toEqual(["0", "0", "0", "0"]);
   await expect(page.getByTestId("funnel-error")).toHaveCount(0);
@@ -109,7 +108,7 @@ test("Only my session sends the anon id in the header, never in the URL", async 
 test("when the funnel API is down the page says so calmly", async ({ page }) => {
   await page.route("**/api/funnel**", (route) => route.fulfill({ status: 503, body: "{}" }));
   await page.goto("/funnel");
-  await expect(page.getByTestId("funnel-error")).toHaveText("Funnel data is not available right now. Try again later.", { timeout: NET });
+  await expect(page.getByTestId("funnel-error")).toHaveText("Funnel data is not available right now. Try again later.");
   await expect(page.getByLabel("Sample data")).toBeEnabled();
 });
 

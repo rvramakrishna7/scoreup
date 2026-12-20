@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { NAV } from "./nav";
 import { seedPersona } from "./seed";
 
 // PRD F3: nudge → step 1 (confirm mock loan) → step 2 (request received) → switch card.
@@ -63,7 +62,7 @@ test.describe("Let Sure review your rate", () => {
     await page.goto("/dashboard");
     await page.getByRole("link", { name: "Let Sure review my rate" }).click();
 
-    await expect(page).toHaveURL(/\/review\/details$/, NAV);
+    await expect(page).toHaveURL(/\/review\/details$/);
     await expect(page.getByText("Step 1 of 2")).toBeVisible();
     const details = page.getByTestId("loan-details");
     await expect(details).toContainText("Sample Housing Finance (mock)");
@@ -85,7 +84,7 @@ test.describe("Let Sure review your rate", () => {
     await noPromiseCopy(page);
 
     await page.getByRole("button", { name: "Request review" }).click();
-    await expect(page).toHaveURL(/\/review\/sent$/, NAV);
+    await expect(page).toHaveURL(/\/review\/sent$/);
     await expect(page.getByText("Step 2 of 2")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Request received");
     await expect(page.getByTestId("request-note")).toHaveText("In the real app, Sure's team would contact you.");

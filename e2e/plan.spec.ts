@@ -114,7 +114,7 @@ test("marking an action done is saved and sends action_completed once", async ({
   expect((await saved(page)).actionsDone).toEqual(["reduce-utilisation"]);
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await expect
-    .poll(() => sent.join("\n").match(/"action_completed"/g)?.length ?? 0, { timeout: 15_000 })
+    .poll(() => sent.join("\n").match(/"action_completed"/g)?.length ?? 0)
     .toBe(1);
   expect(sent.join("\n")).toContain('"actionId":"reduce-utilisation"');
   expect(sent.join("\n")).toContain('"plan_viewed"');

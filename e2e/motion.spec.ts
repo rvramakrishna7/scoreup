@@ -138,7 +138,7 @@ for (const r of routes) {
     try {
       await page.goto(r.path, { waitUntil: "load" });
       await page.waitForSelector("html[data-hydrated='true']");
-      if (r.ready) await expect(page.getByTestId(r.ready).first()).toBeVisible({ timeout: 15_000 });
+      if (r.ready) await expect(page.getByTestId(r.ready).first()).toBeVisible();
       await page.waitForTimeout(1000); // let every entrance start, so the start log sees it
       const found = await hiddenStarts(page);
       expect(found.filter((f) => f.el === "h1")).toHaveLength(1);

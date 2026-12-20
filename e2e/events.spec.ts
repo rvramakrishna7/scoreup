@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { NAV, gotoHydrated } from "./nav";
+import { gotoHydrated } from "./nav";
 import { seedPersona } from "./seed";
 
 // T-009: the pages send catalog events to POST /api/events, and the server stores them
@@ -7,7 +7,6 @@ import { seedPersona } from "./seed";
 
 // Waits on the network: generous, because a loaded machine (many workers) makes the
 // PGlite server slow. The assertions themselves do not change.
-const NET = 15_000;
 
 type Sent = { name: string; props: Record<string, unknown>; persona: string | null; flow: string | null; step: number | null };
 
@@ -35,12 +34,12 @@ test("activation: landing, persona and calculator events are stored", async ({ p
   const rec = recordEvents(page);
   await gotoHydrated(page, "/");
   await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/, NAV);
-  await expect.poll(rec.names, { timeout: NET }).toEqual(["landing_viewed", "persona_selected", "calculator_viewed"]);
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect.poll(rec.names).toEqual(["landing_viewed", "persona_selected", "calculator_viewed"]);
   expect(rec.sent[1]).toMatchObject({ persona: "P2", flow: "activation", step: 2 });
   expect(rec.sent[2].props).toEqual({ gapRupees: 378000 }); // ₹3,78,490 (8.65% → 8.15%) rounded to the nearest ₹1,000
   // One or more batches, depending on timing; every one is stored.
-  await expect.poll(rec.allStored, { timeout: NET }).toBe(true);
+  await expect.poll(rec.allStored).toBe(true);
   expect(rec.anonIds.size).toBe(1);
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("scoreup:v1")!).state.anonId);
   expect([...rec.anonIds]).toEqual([stored]);
@@ -55,9 +54,9 @@ test("assumption_changed goes once per field while the sheet is open, not per ke
   await loan.pressSequentially("4500000"); // seven keystrokes, one event
   await page.getByLabel("Years left").fill("15");
   await expect
-    .poll(() => rec.sent.filter((e) => e.name === "assumption_changed").map((e) => e.props.field), { timeout: NET })
+    .poll(() => rec.sent.filter((e) => e.name === "assumption_changed").map((e) => e.props.field))
     .toEqual(["loanAmount", "tenureYears"]);
-  await expect.poll(rec.allStored, { timeout: NET }).toBe(true);
+  await expect.poll(rec.allStored).toBe(true);
 });
 
 test("review flow stores sure_review_requested and the switch events", async ({ page }) => {
@@ -72,14 +71,14 @@ test("review flow stores sure_review_requested and the switch events", async ({ 
   const review = ["reprice_nudge_shown", "sure_review_started", "loan_details_confirmed", "sure_review_requested"];
   const sw = ["switch_offer_shown", "sure_switch_requested"];
   await expect
-    .poll(() => rec.names().filter((n) => [...review, ...sw].includes(n)), { timeout: NET })
+    .poll(() => rec.names().filter((n) => [...review, ...sw].includes(n)))
     .toEqual([...review, ...sw]);
   const by = (n: string) => rec.sent.find((e) => e.name === n)!;
   expect(by("reprice_nudge_shown").props).toEqual({ fromBand: "700-749", toBand: "750-799", savingRupees: 378000 });
   expect(by("loan_details_confirmed").props).toEqual({ edited: false });
   expect(by("sure_review_requested")).toMatchObject({ flow: "review", step: 4, persona: "P2", props: { savingRupees: 378000 } });
   expect(by("switch_offer_shown").props).toEqual({ savingRupees: 491000 }); // ₹4,90,802 (8.65% → 8.00%) rounded
-  await expect.poll(rec.allStored, { timeout: NET }).toBe(true);
+  await expect.poll(rec.allStored).toBe(true);
 });
 
 test("step 1 edits are reported as edited: true", async ({ page }) => {
@@ -91,7 +90,7 @@ test("step 1 edits are reported as edited: true", async ({ page }) => {
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "Request review" }).click();
   await expect(page.getByTestId("request-received")).toBeVisible();
-  await expect.poll(() => rec.sent.find((e) => e.name === "loan_details_confirmed")?.props, { timeout: NET }).toEqual({ edited: true });
+  await expect.poll(() => rec.sent.find((e) => e.name === "loan_details_confirmed")?.props).toEqual({ edited: true });
 });
 
 test("Back to step 1 and a second tap do not send the request events again", async ({ page }) => {
@@ -104,7 +103,7 @@ test("Back to step 1 and a second tap do not send the request events again", asy
   await page.goBack();
   await page.getByRole("button", { name: "Request review" }).click();
   await expect(page.getByTestId("request-received")).toBeVisible();
-  await expect.poll(rec.allStored, { timeout: NET }).toBe(true);
+  await expect.poll(rec.allStored).toBe(true);
   expect(rec.names().filter((n) => n === "sure_review_requested")).toHaveLength(1);
 });
 
@@ -124,8 +123,8 @@ test("a failing events API never shows anything to the user and is retried once"
   await gotoHydrated(page, "/");
   await page.getByTestId("persona-card").filter({ hasText: "Ananya" }).click();
   await expect(page.getByTestId("score")).toBeVisible();
-  await expect.poll(sentNames, { timeout: NET }).toEqual(["landing_viewed", "persona_selected", "calculator_viewed"]);
-  await expect.poll(() => counts().every((n) => n === 2), { timeout: NET }).toBe(true); // retry 3 s after a failure
+  await expect.poll(sentNames).toEqual(["landing_viewed", "persona_selected", "calculator_viewed"]);
+  await expect.poll(() => counts().every((n) => n === 2)).toBe(true); // retry 3 s after a failure
   await page.waitForTimeout(4000);
   expect(counts().every((n) => n === 2)).toBe(true); // and no third try
   expect(errors).toEqual([]);

@@ -95,7 +95,7 @@ test("alert on, then a simulated update crosses 750: the alert fires and the nud
   expect(s.cardSpends).toEqual({ "p2-c1": 90_000, "p2-c2": 60_000 });
 
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
-  await expect.poll(events, { timeout: 15_000 }).toContain('"score_update_simulated"');
+  await expect.poll(events).toContain('"score_update_simulated"');
   const all = events();
   const count = (name: string) => all.split(`"${name}"`).length - 1;
   // One view, one tap, one simulate: exactly one of each.

@@ -8,8 +8,3 @@ export async function gotoHydrated(page: Page, path: string) {
   await page.waitForSelector("html[data-hydrated='true']");
 }
 
-// A client navigation waits for the server, which under the parallel suite also serves
-// every other test and Next's link prefetches. It took up to 2.1 s locally with 8 workers
-// and no extra delay, past 8 s when JS chunks were slow, against a 5 s expect default
-// (B-003). Route-changing URL checks wait this long; speed itself is T-025's check.
-export const NAV = { timeout: 15_000 };

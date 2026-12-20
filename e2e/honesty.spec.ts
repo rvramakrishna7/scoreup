@@ -72,7 +72,7 @@ for (const route of routes) {
   test(`${route.path}: rupee numbers link to assumptions; Sure actions say nothing is sent`, async ({ page }) => {
     if (route.persona) await seedPersona(page, route.persona, route.state);
     await page.goto(route.path);
-    if (route.ready) await expect(page.getByTestId(route.ready)).toBeVisible({ timeout: 15_000 });
+    if (route.ready) await expect(page.getByTestId(route.ready)).toBeVisible();
     await checkPage(page);
   });
 }

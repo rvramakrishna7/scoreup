@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { NAV, gotoHydrated } from "./nav";
+import { gotoHydrated } from "./nav";
 import { seedPersona } from "./seed";
 
 // PRD F1 (dashboard within 1 step) and F2 (score to rupees, assumptions), F8 (labels, links).
@@ -14,7 +14,7 @@ test.describe("dashboard", () => {
   test("picking a persona on the landing shows their score, band and rupee gap", async ({ page }) => {
     await gotoHydrated(page, "/");
     await page.getByTestId("persona-card").filter({ hasText: "Rohit" }).click();
-    await expect(page).toHaveURL(/\/dashboard$/, NAV);
+    await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByTestId("score")).toHaveText("680");
     await expect(page.getByTestId("band")).toContainText("650 to 699");
     await expect(page.getByTestId("gap-total")).toBeVisible();
