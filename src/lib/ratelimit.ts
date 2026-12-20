@@ -7,7 +7,8 @@ import type { Db } from "@/lib/db/client";
 export const RATE_LIMITS = {
   perAnonPerMinute: 60,
   globalPerDay: 50_000,
-  funnelReadsPerMinute: 120,
+  // 4 reads per /case-study view, so 150 views a minute (B-007, D-065)
+  funnelReadsPerMinute: 600,
 } as const;
 
 const CLEANUP_BATCH = 50;

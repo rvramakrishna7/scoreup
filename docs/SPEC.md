@@ -189,7 +189,7 @@ Rupee props are rounded to the nearest ₹1,000 (no exact personal amounts).
   query with one join per step (flows have at most 4 steps).
 - `sample=1` returns fixed counts from `src/lib/funnel/sample.ts` with `"sample": true`.
   Sample data is never written to the database.
-- Read limit: 120 requests per minute globally (same counter table).
+- Read limit: 600 requests per minute globally (same counter table); 4 reads per /case-study view, so 150 views a minute (B-007, D-065, was 120).
 - `Cache-Control: no-store`.
 
 ### `GET /api/health`
