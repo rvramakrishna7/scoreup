@@ -49,7 +49,7 @@ export function PlanView() {
   const header = (name: string | null) => (
     <header className="flex max-w-2xl flex-col gap-2">
       <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Your plan</h1>
-      <p className="text-sm font-semibold" aria-hidden={name ? undefined : true}>
+      <p className="text-sm text-muted" aria-hidden={name ? undefined : true}>
         {name ? `For ${name} · mock profile` : "\u00a0"}
       </p>
       <p className="text-sm text-muted">

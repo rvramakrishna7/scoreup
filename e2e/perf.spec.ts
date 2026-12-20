@@ -111,23 +111,39 @@ const serverHeadings = [
 ];
 
 for (const s of serverHeadings) {
-  test(`${s.path}: the heading is in the server HTML and stays the same element after hydration`, async ({ page, context }) => {
-    await seedPersona(context, s.persona, s.path === "/review/details" ? { score: 752 } : {});
-    const html = await (await page.request.get(s.path)).text();
-    expect(html.match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1]).toBe(s.h1);
+  for (const width of [412, 1440]) {
+    for (const withPersona of [true, false]) {
+      const state = withPersona ? "with a persona" : "with no persona yet (what Lighthouse sees)";
+      test(`${s.path} at ${width} px, ${state}: the server heading stays the same element in the same place`, async ({ page, context }) => {
+        await page.setViewportSize({ width, height: 900 });
+        // The step panel slides in with a transform (not a layout shift); reduced motion turns
+        // it off so the boxes compare layout only.
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        if (withPersona) await seedPersona(context, s.persona, s.path === "/review/details" ? { score: 752 } : {});
+        const html = await (await page.request.get(s.path)).text();
+        expect(html.match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1]).toBe(s.h1);
 
-    await page.route("**/_next/static/chunks/**/*.js", async (r) => {
-      await new Promise((res) => setTimeout(res, 3000));
-      await r.continue();
-    });
-    await page.goto(s.path, { waitUntil: "commit" });
-    const h1 = page.getByRole("heading", { level: 1, name: s.h1 });
-    await expect(h1).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.dataset.hydrated ?? "no")).not.toBe("true");
-    await h1.evaluate((el) => ((el as HTMLElement & { painted?: boolean }).painted = true));
+        await page.route("**/_next/static/chunks/**/*.js", async (r) => {
+          await new Promise((res) => setTimeout(res, 3000));
+          await r.continue();
+        });
+        await page.goto(s.path, { waitUntil: "commit" });
+        const h1 = page.getByRole("heading", { level: 1, name: s.h1, exact: true });
+        await expect(h1).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.dataset.hydrated ?? "no")).not.toBe("true");
+        await page.evaluate(() => document.fonts.ready);
+        await h1.evaluate((el) => ((el as HTMLElement & { painted?: boolean }).painted = true));
+        const before = await h1.boundingBox();
 
-    await expect(page.getByTestId(s.ready)).toBeVisible();
-    if (s.line) await expect(page.getByText(s.line)).toBeVisible();
-    expect(await h1.evaluate((el) => (el as HTMLElement & { painted?: boolean }).painted)).toBe(true);
-  });
+        if (withPersona) {
+          await expect(page.getByTestId(s.ready)).toBeVisible();
+          if (s.line) await expect(page.getByText(s.line)).toBeVisible();
+        } else {
+          await expect(page.getByRole("heading", { level: 2, name: "No borrower picked yet" })).toBeVisible();
+        }
+        expect(await h1.evaluate((el) => (el as HTMLElement & { painted?: boolean }).painted)).toBe(true);
+        expect(await h1.boundingBox()).toEqual(before);
+      });
+    }
+  }
 }

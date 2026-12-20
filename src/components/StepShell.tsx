@@ -12,15 +12,19 @@ export function StepShell({
   of,
   backHref,
   aside,
+  split = aside !== undefined,
   children,
 }: {
   step: number;
   of: number;
   backHref?: string;
   aside?: ReactNode;
+  /** Laptop two-column layout. Set it on every render of a page that has an aside, also
+      before the aside can render, so the step panel does not move when it arrives. */
+  split?: boolean;
   children: ReactNode;
 }) {
-  const panelClass = aside
+  const panelClass = split
     ? "lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-w-none lg:rounded-[22px] lg:border lg:border-white/10 lg:bg-surface lg:p-7"
     : "";
   const panel = (
@@ -44,9 +48,9 @@ export function StepShell({
     </div>
   );
   return (
-    <div className={aside ? "lg:grid lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-7 lg:py-10" : undefined}>
+    <div className={split ? "lg:grid lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-7 lg:py-10" : undefined}>
       {panel}
-      <div className={aside ? "hidden lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-4" : "hidden"}>{aside}</div>
+      <div className={split ? "hidden lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-4" : "hidden"}>{aside}</div>
     </div>
   );
 }

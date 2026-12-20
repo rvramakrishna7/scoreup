@@ -42,7 +42,7 @@ export function ReviewDetailsView() {
   const heading = <h1 className="text-3xl font-black tracking-tight">Confirm your loan details</h1>;
   if (!hydrated || !personaId)
     return (
-      <StepShell step={1} of={2} backHref="/dashboard">
+      <StepShell step={1} of={2} backHref="/dashboard" split>
         {heading}
         {hydrated ? <NeedPersona headingLevel={2} /> : <div className="min-h-svh" aria-busy="true" />}
       </StepShell>
