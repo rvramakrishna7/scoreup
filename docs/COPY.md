@@ -124,7 +124,8 @@ If T-021 cannot verify C-310 and C-316 to C-319, the app shows "Ask the bureau w
 | C-503 | Problem / User / Key decisions / What we cut and why / Metrics / Next steps | copy | PRD F9 |
 | C-504 | Problem: A home loan rate is the RBI repo rate plus a spread, and the credit score is one input to that spread. Borrowers rarely see what a few score points are worth in rupees, so they neither improve the score nor ask their lender for a better rate. ScoreUp shows that number and ends every flow in a Sure action. | claim | Sure blog "why-cibil-score-alone-doesnt-decide-your-home-loan-rate" (PRD section 2) |
 | C-505 | User: Indian home loan borrowers, shown as three mock people: Rohit (680, cards about 70% used, one late payment), Ananya (735, close to the 750 band) and Farhan (728, an error on his report). | copy | PRD section 4, personas |
-| C-506 | Key decisions: taken from docs/DECISIONS.md in the repo, each with its reason. | copy | PRD F9 (one source) |
+| C-506 | Key decisions: Eight decisions that shaped ScoreUp, each with its reason. (The featured decisions from docs/DECISIONS.md, decision and why.) | copy | owner 2026-12-20 (D-063, T-026) |
+| C-517 | Full decision log on GitHub ({n} decisions), linking docs/DECISIONS.md on the release branch | copy | owner 2026-12-20 (D-063, T-026) |
 | C-507 | What we cut and why: real bureau pulls, KYC, OTP and login (a demo needs none); sending anything to Sure, a bank or a bureau (every Sure action is a demo); do-it-yourself letters and bank email templates (each flow ends with Sure); a general expense tracker (only card spend matters for utilisation); native apps; payments. | copy | PRD section 6 |
 | C-508 | Metrics: the key conversion is sure_review_requested, a user asking Sure to review their rate. | copy | PRD section 3 |
 | C-509 | Activation · Review conversion · Action plan engagement · Dispute conversion · Drop-off per step | copy | PRD section 3 (definitions shown as written there) |

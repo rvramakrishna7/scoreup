@@ -3,7 +3,8 @@ import path from "node:path";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/config/site";
 import { InlineCode } from "@/components/InlineCode";
-import { parseDecisions } from "@/lib/decisions";
+import { featuredDecisions, parseDecisions } from "@/lib/decisions";
+import { DECISION_LOG_URL } from "@/config/site";
 import { CaseStudyMetrics } from "./metrics";
 
 export const metadata: Metadata = pageMetadata("/case-study");
@@ -12,7 +13,12 @@ export const metadata: Metadata = pageMetadata("/case-study");
 // its heading. Decisions are read from docs/DECISIONS.md once, at module scope, so the list
 // is part of the static shell. The function also runs at request time (bot user agents bypass
 // the prerender), so next.config.ts traces the file.
-const decisions = parseDecisions(readFileSync(path.join(process.cwd(), "docs/DECISIONS.md"), "utf8"));
+const decisionsMd = readFileSync(path.join(process.cwd(), "docs/DECISIONS.md"), "utf8");
+const decisions = parseDecisions(decisionsMd);
+// T-026 (D-063): only the featured decisions, in the order DECISIONS.md lists them.
+const featured = featuredDecisions(decisionsMd, decisions);
+// The intro says "Eight decisions" (COPY.md C-506): a different count must change the copy too.
+if (featured.length !== 8) throw new Error(`the case study features ${featured.length} decisions; C-506 says eight`);
 
 const SECTIONS = [
   { id: "problem", title: "Problem" },
@@ -67,10 +73,10 @@ export default function CaseStudyPage() {
           </Section>
 
           <Section id="decisions">
-            <p className="text-muted">Taken from docs/DECISIONS.md in the repo, each with its reason.</p>
+            <p className="text-muted">Eight decisions that shaped ScoreUp, each with its reason.</p>
             {/* Quoted records, not claims of this page (the F8 rupee check skips them). */}
             <ol data-quoted-record className="stagger flex flex-col gap-3">
-              {decisions.map((d) => (
+              {featured.map((d) => (
                 <li key={d.id} data-testid="decision" className="flex flex-col gap-1 rounded-2xl bg-surface p-4">
                   <p className="font-mono text-xs text-muted">
                     {d.id} · {d.date}
@@ -84,6 +90,9 @@ export default function CaseStudyPage() {
                 </li>
               ))}
             </ol>
+            <a href={DECISION_LOG_URL} className="self-start text-sm text-white underline underline-offset-4">
+              Full decision log on GitHub ({decisions.length} decisions)
+            </a>
           </Section>
 
           <Section id="cut">

@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { parseDecisions } from "../src/lib/decisions";
+import { featuredDecisions, parseDecisions } from "../src/lib/decisions";
 import { seedPersona } from "./seed";
 
 // T-018 (PRD F9). Text from docs/COPY.md C-501 to C-512.
 
 const SECTIONS = ["Problem", "User", "Key decisions", "What we cut and why", "Metrics", "Next steps"];
-const decisions = parseDecisions(readFileSync(path.join(process.cwd(), "docs/DECISIONS.md"), "utf8"));
+const decisionsMd = readFileSync(path.join(process.cwd(), "docs/DECISIONS.md"), "utf8");
+const decisions = parseDecisions(decisionsMd);
 // Counts come from the database; under parallel workers a read can take longer than 5 s.
 
 test("sections in order, each reachable from the contents list", async ({ page }) => {
@@ -27,15 +28,23 @@ test("sections in order, each reachable from the contents list", async ({ page }
   await expect(page.getByRole("heading", { level: 2, name: "Metrics" })).toBeInViewport();
 });
 
-test("key decisions are the entries of docs/DECISIONS.md, each with its reason", async ({ page }) => {
+// T-026 (D-063): the featured decisions, in the order of the "Featured" line, each with its
+// reason, and a link to the full log on the release branch (what production runs).
+test("key decisions are the featured entries of docs/DECISIONS.md, with a link to the full log", async ({ page }) => {
   await page.goto("/case-study");
+  const featured = featuredDecisions(decisionsMd, decisions);
+  expect(featured.map((d) => d.id)).toEqual(["D-002", "D-053", "D-004", "D-006", "D-007", "D-009", "D-010", "D-012"]);
+  const section = page.locator("#decisions");
+  await expect(section).toContainText("Eight decisions that shaped ScoreUp, each with its reason.");
   const items = page.getByTestId("decision");
-  await expect(items).toHaveCount(decisions.length);
-  for (const i of [0, decisions.length - 1]) {
-    await expect(items.nth(i)).toContainText(decisions[i].id);
-    await expect(items.nth(i)).toContainText(decisions[i].decision);
-    await expect(items.nth(i)).toContainText(decisions[i].why);
+  await expect(items).toHaveCount(featured.length);
+  for (const [i, d] of featured.entries()) {
+    await expect(items.nth(i)).toContainText(d.id);
+    await expect(items.nth(i)).toContainText(d.decision);
+    await expect(items.nth(i)).toContainText(d.why);
   }
+  const log = section.getByRole("link", { name: `Full decision log on GitHub (${decisions.length} decisions)` });
+  await expect(log).toHaveAttribute("href", "https://github.com/rvramakrishna7/scoreup/blob/release/docs/DECISIONS.md");
 });
 
 test("problem, user, cuts and next steps use the approved text", async ({ page }) => {

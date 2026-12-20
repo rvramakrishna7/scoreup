@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseDecisions } from "./decisions";
+import { featuredDecisions, parseDecisions } from "./decisions";
 
 // PRD F9: key decisions come from docs/DECISIONS.md (one source, not typed twice).
 
@@ -45,5 +45,32 @@ describe("parseDecisions", () => {
     expect(nums).toEqual([...nums].sort((a, b) => a - b));
     expect(new Set(nums).size).toBe(nums.length);
     for (const d of all) expect(d.why.length, d.id).toBeGreaterThan(0);
+  });
+});
+
+// T-026 (D-063): one line at the top of DECISIONS.md names the decisions the case study features.
+describe("featuredDecisions", () => {
+  const withLine = (line: string) => FIXTURE.replace("`/case-study` reads this file", `${line}\n\`/case-study\` reads this file`);
+
+  it("returns the featured decisions in the order the line lists them", () => {
+    const md = withLine("Featured on the case study: D-010, D-002");
+    expect(featuredDecisions(md, parseDecisions(md)).map((d) => d.id)).toEqual(["D-010", "D-002"]);
+  });
+
+  it("fails loudly on an id that is not in the log", () => {
+    const md = withLine("Featured on the case study: D-002, D-099");
+    expect(() => featuredDecisions(md, parseDecisions(md))).toThrow("D-099");
+  });
+
+  it("fails loudly when the line is missing or listed twice", () => {
+    expect(() => featuredDecisions(FIXTURE, parseDecisions(FIXTURE))).toThrow("Featured on the case study");
+    const twice = withLine("Featured on the case study: D-002\nFeatured on the case study: D-010");
+    expect(() => featuredDecisions(twice, parseDecisions(twice))).toThrow("Featured on the case study");
+  });
+
+  it("the real file features eight decisions, D-053 instead of the outdated D-003", () => {
+    const md = readFileSync(path.join(process.cwd(), "docs/DECISIONS.md"), "utf8");
+    const ids = featuredDecisions(md, parseDecisions(md)).map((d) => d.id);
+    expect(ids).toEqual(["D-002", "D-053", "D-004", "D-006", "D-007", "D-009", "D-010", "D-012"]);
   });
 });
