@@ -54,14 +54,13 @@ body {
   animation: band-fill 700ms 300ms ease-out both;
 }
 
-/* Step transitions between flow steps (SPEC section 8: 250 ms fade + 12 px slide). */
+/* Step transitions between flow steps (SPEC section 8: 250 ms, 12 px slide). No fade: the
+   step's heading and rupee number are visible from the first frame (owner rule on D-056). */
 @keyframes step-in {
   from {
-    opacity: 0;
     transform: translateX(12px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -96,10 +95,66 @@ body {
   }
 }
 
+/* The nudge is visible at once (its rupee number is the page's key number, owner rule on
+   D-056); the band-cross moment is the highlight ring after the band fill. */
 .nudge-in {
-  animation:
-    rise-in 400ms 1200ms ease-out both,
-    nudge-highlight 900ms 1600ms ease-out 1;
+  animation: nudge-highlight 900ms 1000ms ease-out 1;
+}
+
+/* M2 motion polish (T-022, D-056). */
+
+/* Lists enter one item after another, 60 ms apart (up to 8 items, then together). */
+.stagger > * {
+  animation: rise-in 400ms ease-out both;
+}
+.stagger > :nth-child(2) { animation-delay: 60ms; }
+.stagger > :nth-child(3) { animation-delay: 120ms; }
+.stagger > :nth-child(4) { animation-delay: 180ms; }
+.stagger > :nth-child(5) { animation-delay: 240ms; }
+.stagger > :nth-child(6) { animation-delay: 300ms; }
+.stagger > :nth-child(7) { animation-delay: 360ms; }
+.stagger > :nth-child(n + 8) { animation-delay: 420ms; }
+/* The main heading and the key rupee number never wait (owner rule on D-056). */
+.stagger > :is(h1, [data-key-number], :has(h1, [data-key-number])) {
+  animation: none;
+}
+
+/* The assumptions sheet slides in when opened. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sheet-in {
+  animation: sheet-in 250ms ease-out both;
+}
+
+/* Buttons and links ease their colours and press in slightly. Only without reduced
+   motion: the reduced-motion rule below removes every transition and animation.
+   Base layer: a Tailwind transition-* utility on an element replaces this (and its
+   press easing), so interactive elements should not add one. */
+@layer base {
+  a,
+  button,
+  summary {
+    transition-property: color, background-color, border-color, opacity, filter, transform;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active,
+  a.rounded-full:active,
+  summary:active {
+    transform: scale(0.98);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

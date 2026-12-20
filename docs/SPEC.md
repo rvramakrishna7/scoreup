@@ -274,9 +274,22 @@ Today + 14 days (fortnightly reporting, RBI/2024-25/60), shown as "~<date>, esti
 - Score count-up 800 ms ease-out (Motion `animate`), screen-reader text holds the final
   value (`aria-label`), not the counting numbers.
 - Band cross: band bar fill 700 ms, then "New band" label and a single nudge highlight.
-- Step transitions: 250 ms fade + 12 px slide between flow steps.
+- Step transitions: 250 ms 12 px slide between flow steps (no fade since D-056).
 - `prefers-reduced-motion: reduce` (Motion `useReducedMotion` + CSS media query): final
   state at once, no running animations.
+
+M2 polish (T-022, D-056):
+- Lists (persona cards, plan steps, funnel steps, the case study contents and decisions,
+  the privacy sections after the intro) enter one item after another: 400 ms rise, 60 ms apart, up to 8 items.
+- The assumptions sheet slides in over 250 ms when it opens.
+- Buttons and links ease colour changes over 150 ms and press in to 98% scale.
+- All of it stops under reduced motion (`e2e/motion.spec.ts`, `e2e/reduced-motion.spec.ts`).
+- Owner rule (2026-12-20): the main heading (`h1`) and the key rupee number
+  (`[data-key-number]`) of every page are visible from the first frame: no animation on
+  them or a parent starts below full opacity. So the step transition only slides, the home
+  promise does not rise in, and the nudge after a band cross shows at once with only its
+  highlight ring (after the 1 s band fill); this replaces the nudge pop-in shown in
+  `docs/mockup.html`. `e2e/motion.spec.ts` checks every route.
 
 ## 9. Security (OWASP ASVS Level 1 scope)
 

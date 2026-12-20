@@ -90,7 +90,7 @@ export function PlanView() {
             Mock data
           </span>
         </div>
-        <ol data-testid="plan-actions" className="flex flex-col gap-3">
+        <ol data-testid="plan-actions" className="stagger flex flex-col gap-3">
           {actions.map((a, i) => {
             const done = actionsDone.includes(a.id);
             return (
@@ -166,7 +166,7 @@ export function PlanView() {
           rule. Edit a spend if the mock number is off; only credit card spend
           is tracked.
         </p>
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="stagger grid gap-3 md:grid-cols-2">
           {meters.map((c) => (
             <UtilisationMeter
               key={c.id}

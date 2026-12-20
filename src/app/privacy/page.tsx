@@ -14,6 +14,7 @@ export default function PrivacyPage() {
         funnel, it records anonymous usage events, described below.
       </p>
 
+      <div className="stagger flex flex-col gap-6">
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-bold">In your browser</h2>
         <p className="text-muted">
@@ -42,6 +43,7 @@ export default function PrivacyPage() {
         <h2 className="text-lg font-bold">How long</h2>
         <p className="text-muted">Events older than 90 days can be deleted.</p>
       </section>
+      </div>
     </article>
   );
 }

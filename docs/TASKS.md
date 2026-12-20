@@ -40,7 +40,7 @@ Owner setup items are not tasks and do not count in the percentage.
 
 ## M2: polish
 
-- [ ] T-022 (motion) Motion polish: refined transitions and micro-interactions, still reduced-motion safe | Proof: reduced-motion.spec.ts on every route
+- [x] T-022 (motion) Motion polish: refined transitions and micro-interactions, still reduced-motion safe | Proof: reduced-motion.spec.ts on every route
 - [ ] T-023 (a11y) Accessibility: axe on every route, keyboard paths, focus states, contrast | Proof: e2e/a11y.spec.ts
 - [ ] T-024 (layout) Laptop layouts for every screen (two columns where useful) | Proof: layout.spec.ts plus screenshots in the PR
 - [ ] T-025 (perf) Performance budget: Lighthouse mobile 90+, LCP < 2.5 s on the preview URL | Proof: Lighthouse report in the PR

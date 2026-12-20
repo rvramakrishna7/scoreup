@@ -80,7 +80,7 @@ export function AssumptionsSheet({
     <section
       id="assumptions"
       aria-labelledby="assumptions-heading"
-      className="flex scroll-mt-4 flex-col gap-5 rounded-2xl border border-white/10 bg-surface p-5 sm:p-6"
+      className="sheet-in flex scroll-mt-4 flex-col gap-5 rounded-2xl border border-white/10 bg-surface p-5 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="assumptions-heading" ref={headingRef} tabIndex={-1} className="text-lg font-bold outline-none">
