@@ -135,7 +135,8 @@ body {
   animation: sheet-in 250ms ease-out both;
 }
 
-/* Buttons and links ease their colours and press in slightly. Only without reduced
+/* Buttons and links ease their colours and press in slightly (button-like links: pill
+   links, and card links marked data-press, such as the persona cards). Only without reduced
    motion: the reduced-motion rule below removes every transition and animation.
    Base layer: a Tailwind transition-* utility on an element replaces this (and its
    press easing), so interactive elements should not add one. */
@@ -152,6 +153,7 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   button:not(:disabled):active,
   a.rounded-full:active,
+  a[data-press]:active,
   summary:active {
     transform: scale(0.98);
   }

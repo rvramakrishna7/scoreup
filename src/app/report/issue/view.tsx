@@ -32,7 +32,7 @@ function IssueView({ itemId, mark }: { itemId: string; mark: string | null }) {
   const [issue, setIssue] = useState<Issue>(isIssue(mark) ? mark : "not-mine");
   const [submitting, setSubmitting] = useState(false);
 
-  if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
+  if (!hydrated) return <div className="min-h-svh" aria-busy="true" />;
   if (!personaId) return <NeedPersona />;
 
   const item = findReportItem(getPersona(personaId), itemId);

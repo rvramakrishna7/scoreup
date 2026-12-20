@@ -1,17 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { personaHref } from "@/lib/personas/link";
 import { PERSONAS, getPersona } from "@/lib/personas/personas";
-import { track, useTrackOnce } from "@/lib/events/track";
+import { useTrackOnce } from "@/lib/events/track";
 import { bandFor } from "@/lib/score/bands";
 import { useAppStore, useHydrated } from "@/lib/store/store";
 
 export function PersonaPicker() {
-  const router = useRouter();
   const hydrated = useHydrated();
   const personaId = useAppStore((s) => s.personaId);
-  const selectPersona = useAppStore((s) => s.selectPersona);
   const last = hydrated && personaId ? getPersona(personaId) : null;
   useTrackOnce("landing_viewed", hydrated);
 
@@ -31,14 +29,12 @@ export function PersonaPicker() {
       <ul className="stagger grid gap-3 md:grid-cols-3">
         {PERSONAS.map((p) => (
           <li key={p.id}>
-            <button
-              type="button"
+            {/* A link, not a button, so a tap works before the page hydrates (D-057). The
+                dashboard saves the persona and sends persona_selected. */}
+            <Link
+              href={personaHref(p.id)}
               data-testid="persona-card"
-              onClick={() => {
-                selectPersona(p.id);
-                track("persona_selected");
-                router.push("/dashboard");
-              }}
+              data-press
               className="flex h-full w-full flex-col gap-2 rounded-2xl border border-white/10 bg-surface p-5 text-left hover:border-lime/60 focus-visible:border-lime"
             >
               <span className="flex items-baseline justify-between gap-3">
@@ -47,7 +43,7 @@ export function PersonaPicker() {
               </span>
               <span className="text-xs text-muted">Band {bandFor(p.score).label} · mock profile</span>
               <span className="text-sm text-white/85">{p.situation}</span>
-            </button>
+            </Link>
           </li>
         ))}
       </ul>

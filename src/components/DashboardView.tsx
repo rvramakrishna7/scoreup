@@ -8,6 +8,8 @@ import type { Assumptions } from "@/config/assumptions";
 import { rupeeGap } from "@/lib/finance/gap";
 import { repriceOffer } from "@/lib/finance/reprice";
 import { measureAssumptionUpdate } from "@/lib/perf";
+import { PERSONA_PARAM, personaFromSearch, withoutPersonaParam } from "@/lib/personas/link";
+import { replaceAddress, useLocationSearch } from "@/lib/personas/useLocationSearch";
 import { getPersona } from "@/lib/personas/personas";
 import { crossedBand } from "@/lib/score/bands";
 import { useAppStore, useHydrated } from "@/lib/store/store";
@@ -37,6 +39,26 @@ export function DashboardView() {
   const assumptions = useAppStore((s) => s.assumptions);
   const reviewRequested = useAppStore((s) => s.reviewRequested);
   const setAssumptions = useAppStore((s) => s.setAssumptions);
+  const selectPersona = useAppStore((s) => s.selectPersona);
+  // D-057: a persona card links here with ?persona=P2. Once the saved state has loaded, the
+  // persona is saved, persona_selected is sent once and the parameter is removed, so a
+  // reload or Back does not pick it again. While a known persona waits in the address, the
+  // page shows its loading state; removing the parameter re-renders it (also when the
+  // persona was already saved and the store does not change).
+  const search = useLocationSearch();
+  const linkedPersona = hydrated ? personaFromSearch(search) : null;
+  useEffect(() => {
+    if (!hydrated) return;
+    // Read the address now, not the render's copy: a second run (StrictMode) finds it clean.
+    const { pathname, search, hash } = window.location;
+    if (!new URLSearchParams(search).has(PERSONA_PARAM)) return; // an unknown id is removed too
+    replaceAddress(withoutPersonaParam(pathname, search, hash));
+    const id = personaFromSearch(search);
+    if (id) {
+      selectPersona(id);
+      track("persona_selected");
+    }
+  }, [hydrated, search, selectPersona]);
   // The sheet is open while the address ends in #assumptions, so rupee links, the home
   // page link, reload and Back all agree.
   const [sheetOpen, setSheetOpen] = useState(hashIsAssumptions);
@@ -70,9 +92,34 @@ export function DashboardView() {
     measureAssumptionUpdate();
   }, [assumptions]);
 
-  if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
+  // T-025: the page heading is in the server HTML, so it paints with the first frame (the
+  // largest text on a phone, so it is the LCP). Only what depends on the saved state waits
+  // for hydration. Every return keeps the same root and header, so React keeps the heading.
+  const header = (name: string | null) => (
+    <header className="flex flex-col gap-1">
+      <p className="text-sm text-muted" aria-hidden={name ? undefined : true}>
+        {name ? `${name}'s home loan · mock profile` : "\u00a0"}
+      </p>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">What your score is worth</h1>
+    </header>
+  );
+  const shell = "flex flex-col gap-6 py-6 md:py-10";
 
-  if (!personaId) return <NeedPersona />;
+  if (!hydrated || linkedPersona)
+    return (
+      <div className={shell}>
+        {header(null)}
+        <div className="min-h-svh" aria-busy="true" />
+      </div>
+    );
+
+  if (!personaId)
+    return (
+      <div className={shell}>
+        {header(null)}
+        <NeedPersona headingLevel={2} />
+      </div>
+    );
 
   const persona = getPersona(personaId);
   const gap = rupeeGap(score, assumptions);
@@ -81,12 +128,9 @@ export function DashboardView() {
   const linkClass = "font-mono text-white underline underline-offset-4";
 
   return (
-    <div className="flex flex-col gap-6 py-6 md:py-10">
+    <div className={shell}>
+      {header(persona.name)}
       <TrackOnce name="calculator_viewed" props={{ gapRupees: roundRupees(gap.saving?.totalInterestDiff ?? 0) }} />
-      <header className="flex flex-col gap-1">
-        <p className="text-sm text-muted">{persona.name}&apos;s home loan · mock profile</p>
-        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">What your score is worth</h1>
-      </header>
 
       {/* Phone: score, then the nudge, then the gap. Laptop: score left, nudge right (SPEC section 6). */}
       <div className="grid gap-4 md:grid-cols-2">

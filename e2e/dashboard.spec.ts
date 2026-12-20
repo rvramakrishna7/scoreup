@@ -210,3 +210,26 @@ test.describe("dashboard", () => {
     }
   });
 });
+
+// T-025: the heading is the largest text on a phone (the LCP). It is in the server HTML, so
+// it paints before the JS loads, and React keeps the same element after hydration, so the
+// LCP is not reported again when the saved state arrives.
+test("the heading paints before the JS loads and stays the same element after hydration", async ({ page, context }) => {
+  await seedPersona(context, "P2");
+  const html = await (await page.request.get("/dashboard")).text();
+  expect(html.match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1]).toBe("What your score is worth");
+
+  await page.route("**/_next/static/chunks/**/*.js", async (r) => {
+    await new Promise((res) => setTimeout(res, 3000));
+    await r.continue();
+  });
+  await page.goto("/dashboard", { waitUntil: "commit" });
+  const h1 = page.getByRole("heading", { level: 1, name: "What your score is worth" });
+  await expect(h1).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.dataset.hydrated ?? "no")).not.toBe("true");
+  await h1.evaluate((el) => ((el as HTMLElement & { painted?: boolean }).painted = true));
+
+  await expect(page.getByTestId("score")).toBeVisible();
+  await expect(page.getByText("Ananya's home loan · mock profile")).toBeVisible();
+  expect(await h1.evaluate((el) => (el as HTMLElement & { painted?: boolean }).painted)).toBe(true);
+});

@@ -37,7 +37,7 @@ export function ReviewDetailsView() {
     wasEditing.current = editing;
   }, [editing]);
 
-  if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
+  if (!hydrated) return <div className="min-h-svh" aria-busy="true" />;
   if (!personaId) return <NeedPersona />;
 
   const persona = getPersona(personaId);

@@ -24,7 +24,7 @@ export function ReviewSentView() {
   const [switchAsked, setSwitchAsked] = useState(false);
   const statusRef = useRef<HTMLParagraphElement>(null);
 
-  if (!hydrated) return <div className="min-h-[60vh]" aria-busy="true" />;
+  if (!hydrated) return <div className="min-h-svh" aria-busy="true" />;
   if (!personaId) return <NeedPersona />;
 
   if (!reviewRequested) {
