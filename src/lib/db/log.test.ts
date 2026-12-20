@@ -8,7 +8,10 @@ import { describeDbError, logDbError, logDbMissing } from "./log";
 // strings, hosts, users, passwords and query parameters masked.
 const URL_WITH_SECRET = "postgresql://scoreup_app:s3cretPass@ep-cool-sun-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 function neonError(message: string, code?: string) {
   return Object.assign(new Error(message), { name: "NeonDbError", ...(code ? { code } : {}) });
@@ -40,7 +43,6 @@ describe("describeDbError", () => {
     const line = describeDbError(e);
     expect(line).not.toContain("s3cretPass");
     expect(line).not.toContain("ep-cool-sun-123456");
-    vi.unstubAllEnvs();
   });
 
   it("reads non-Error values and stops at a few causes", () => {
@@ -48,7 +50,31 @@ describe("describeDbError", () => {
     expect(describeDbError(null)).toBe("unknown: none");
     const loop: Error & { cause?: unknown } = new Error("a");
     loop.cause = loop;
-    expect(describeDbError(loop).split("cause").length).toBeLessThanOrEqual(5);
+    expect(describeDbError(loop)).toBe("Error: a");
+  });
+});
+
+describe("describeDbError, more shapes (B-009 review)", () => {
+  it("masks values Postgres quotes, IPv6, other TLDs, single-quoted names and URL-encoded passwords", () => {
+    vi.stubEnv("DATABASE_URL", "postgresql://app:p%40ss-word@ep-x-1-pooler.aws.neon.tech/db");
+    const msgs = [
+      'invalid input syntax for type uuid: "anon-123-user"',
+      "connect ECONNREFUSED 2600:1f18:abcd::1:443",
+      "getaddrinfo ENOTFOUND host.example.dev",
+      "role 'someone' does not exist",
+      "auth failed with p@ss-word on ep-x-1",
+    ];
+    const line = msgs.map((m) => describeDbError(new Error(m))).join(" ");
+    for (const leak of ["anon-123", "2600:1f18", "example.dev", "someone", "p@ss-word", "ep-x-1"]) expect(line).not.toContain(leak);
+    expect(line).toContain("invalid input syntax for type uuid");
+    expect(line).toContain("ECONNREFUSED");
+    expect(describeDbError(new Error("at 17:11:05 the query failed"))).toBe("Error: at 17:11:05 the query failed");
+  });
+
+  it("reads an AggregateError's own errors (Node's happy eyeballs)", () => {
+    const a = Object.assign(new Error("connect ECONNREFUSED 10.0.0.1:443"), { code: "ECONNREFUSED" });
+    const e = Object.assign(new AggregateError([a], ""), { code: "ECONNREFUSED" });
+    expect(describeDbError(e)).toBe("AggregateError [ECONNREFUSED] | cause Error [ECONNREFUSED]: connect ECONNREFUSED ***");
   });
 });
 
