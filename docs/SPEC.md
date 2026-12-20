@@ -204,7 +204,7 @@ Used before the demo and to measure the Neon cold start.
 | `/` | F1 | Promise in rupees, three persona cards, first-load analytics notice |
 | `/dashboard` | F2, F3 entry | Score card (count-up, band bar), rupee gap, assumptions sheet, reprice nudge when a band is crossed, streak summary |
 | `/review/details` | F3 step 1 | Mock loan details to confirm or edit, demo strip, "Request review" |
-| `/review/sent` | F3 step 2 | Request received, timeline, demo strip, "Bank said no?" switch card, switch confirmation |
+| `/review/sent` | F3 step 2 | Request received, timeline, demo strip, "If your bank says no" switch card (S-001, D-064), switch confirmation |
 | `/plan` | F4 | Up to 3 actions, utilisation meters, due dates with .ics, monthly streak, next update estimate, "Simulate next update", Sure alert card |
 | `/report` | F5 step 1 | Mock report items, flagged items |
 | `/report/issue` | F5 step 2 | Issue type, usual proof |

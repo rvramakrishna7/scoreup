@@ -189,5 +189,4 @@ the owner on 2026-12-19.
 | ID | Text | Kind | Source |
 |---|---|---|---|
 | C-526 | Switch card heading: If your bank says no · Sure can help you switch (was "Bank said no?") | copy | owner 2026-12-20 (the old heading read as if the bank had already refused) |
-| C-527 | Laptop summary after the request is sent: Sure is reviewing your rate (was "Sure could help you save"); the saving amount stays | copy | owner 2026-12-20 |
-| C-528 | …lower EMI every month, if your bank lowers your rate (sent state; step 1 keeps "if your bank reviews your rate") | copy | agent, follows the owner's sent-state request; no promise (PRD F3) |
+| C-527 | Laptop summary after the request is sent: Sure is reviewing your rate (was "Sure could help you save"); the saving amount and "if your bank reviews your rate" stay | copy | owner 2026-12-20 (owner's example wording) |

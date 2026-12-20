@@ -68,6 +68,7 @@ test.describe("1440 px: two columns where useful", () => {
     await expectSideBySide(summary, page.getByTestId("step-panel"));
     await expect(summary.getByTestId("aside-score")).toHaveText("752");
     await expect(summary).toContainText("Sure could help you save");
+    await expect(summary).not.toContainText("Sure is reviewing your rate");
     await expect(summary.getByTestId("aside-saving")).toHaveText("₹3,78,490");
     await expect(summary.getByTestId("aside-saving")).toHaveAttribute("href", "/dashboard#assumptions");
     await expect(summary.getByRole("link", { name: "Edit assumptions" })).toHaveAttribute("href", "/dashboard#assumptions");
@@ -76,7 +77,6 @@ test.describe("1440 px: two columns where useful", () => {
       .getByTestId("step-panel")
       .evaluate((panel) => !!(panel.compareDocumentPosition(document.querySelector("aside")!) & Node.DOCUMENT_POSITION_FOLLOWING));
     expect(panelFirst).toBe(true);
-
   });
 
   // S-001 (owner, 2026-12-20): once the request is sent, the summary shows that Sure is
@@ -89,9 +89,7 @@ test.describe("1440 px: two columns where useful", () => {
     await expect(summary).toContainText("Sure is reviewing your rate");
     await expect(summary.getByTestId("aside-saving")).toHaveText("₹3,78,490");
     await expect(summary.getByTestId("aside-saving")).toHaveAttribute("href", "/dashboard#assumptions");
-    await expect(summary).toContainText("if your bank lowers your rate");
     await expect(summary).not.toContainText("Sure could help you save");
-    await expect(summary).not.toContainText("if your bank reviews your rate");
   });
 
   test("plan: steps left, card use and due dates right", async ({ page }) => {

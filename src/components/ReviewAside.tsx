@@ -11,7 +11,7 @@ const ASSUMPTIONS = "/dashboard#assumptions";
 // Laptop-only summary beside the review steps (T-024, D-058, approved mockup "4. Laptop": the
 // dashboard stays in view while the step panel is open). Text comes from the mockup and the
 // dashboard; every rupee number opens the assumptions that made it (F8). After the request is
-// sent (step 2) the saving card shows that Sure is reviewing the rate (S-001, C-527, C-528).
+// sent (step 2) the saving card shows that Sure is reviewing the rate (S-001, C-527).
 export function ReviewAside({
   persona,
   score,
@@ -96,7 +96,7 @@ export function ReviewAside({
             <Link href={ASSUMPTIONS} className={`underline ${link}`}>
               {formatRupees(offer.saving.emiDiff)}
             </Link>{" "}
-            lower EMI every month, {sent ? "if your bank lowers your rate" : "if your bank reviews your rate"}
+            lower EMI every month, if your bank reviews your rate
           </p>
           <p className="font-mono text-sm text-muted">
             {formatRate(offer.currentRate)} → {formatRate(offer.possibleRate)} · illustrative
