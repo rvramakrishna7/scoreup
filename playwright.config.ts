@@ -16,6 +16,9 @@ export default defineConfig({
   // Server-bound waits (navigation, first /api/funnel call booting PGlite, event batches)
   // need more than the 5 s default; one global value instead of per-test waits.
   expect: { timeout: 15_000 },
+  // Room for a 20 s navigation plus a few 15 s waits, so a failure names the slow step
+  // rather than the test timeout.
+  timeout: 60_000,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://127.0.0.1:${port}`,
