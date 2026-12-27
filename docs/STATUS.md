@@ -2,13 +2,18 @@
 
 Chat language: Hinglish (LOCKED on 2026-12-18)
 Lane: New project, steps 1 to 12
-Current step: 12 Monitor (v1.0.0 live; v1.0.1 release PR waits for G4)
-Progress: 95% (28 of 28 tasks; T-028 added by D-061; M1 done, G3 passed)
-Gates: G1 2026-12-18 | G2 2026-12-18 | G3 2026-12-19, v1.0.0 2026-12-20 | G4 2026-12-20 (v1.0.0)
+Current step: DONE (2026-12-27): v1.0.1 live at https://scoreup-sure.vercel.app
+Progress: 100% (28 of 28 tasks; T-028 added by D-061; M1 done, G3 passed)
+Gates: G1 2026-12-18 | G2 2026-12-18 | G3 2026-12-19, v1.0.0 2026-12-20 | G4 2026-12-20 (v1.0.0), 2026-12-27 (v1.0.1)
 Merge mode: B (agent merges task PRs into main when CI is green and the review is clean)
-Current task: release v1.0.0: main → release PR open, waiting for APPROVED PREVIEW and APPROVED DEPLOY (T-025 is ticked after the production Lighthouse run, D-060)
+Current task: none
 Blocked: none
-Next: APPROVED DEPLOY for v1.0.1 (case-study next steps without the Lighthouse line, log fix); monitoring 1 hour after the DB fix
+Next: none (the owner skipped the 1-hour monitoring check; demo)
+
+## Retrospective (step 12, 2026-12-27)
+- Went well: tests first and the 10x proof caught real flakes (B-001 to B-008); the masked DB log (B-009) named the production cause (B-010) in one read; Lighthouse 95 to 99 on production.
+- To change: check each environment's DATABASE_URL with /api/health before asking for a gate (the G3 API smoke rule now does this); merge release PRs so main and release keep one history (a squash merge into release split them, fixed for v1.0.1 with an "ours" merge, #50); put bookkeeping in the next code PR.
+- Releases: v1.0.0 (#42, tag v1.0.0), v1.0.1 (#50, tag v1.0.1; share links on scoreup-sure.vercel.app, #49, D-067). Pre-release audit for v1.0.1: 11 routes x 10 widths (320 to 1920 px), no overflow, no console errors, axe clean.
 
 ## Notes
 - T-021 (2026-12-19): repo rate, dispute rule, Neon restore window checked; spreads are labelled assumptions (CR-008); transfer fees not shown as numbers; C-316 to C-319 and the Economic Times stories could not be read and are left out. The DPDP note is a known limit (CR-009, D-055).
