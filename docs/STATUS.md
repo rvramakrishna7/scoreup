@@ -2,13 +2,13 @@
 
 Chat language: Hinglish (LOCKED on 2026-12-18)
 Lane: New project, steps 1 to 12
-Current step: 11 Deploy (waiting for G4)
-Progress: 78% (27 of 28 tasks; T-028 added by D-061; M1 done, G3 passed)
-Gates: G1 2026-12-18 | G2 2026-12-18 | G3 2026-12-19, v1.0.0 2026-12-20 | G4 -
+Current step: 12 Monitor (v1.0.0 live; v1.0.1 release PR waits for G4)
+Progress: 95% (28 of 28 tasks; T-028 added by D-061; M1 done, G3 passed)
+Gates: G1 2026-12-18 | G2 2026-12-18 | G3 2026-12-19, v1.0.0 2026-12-20 | G4 2026-12-20 (v1.0.0)
 Merge mode: B (agent merges task PRs into main when CI is green and the review is clean)
 Current task: release v1.0.0: main → release PR open, waiting for APPROVED PREVIEW and APPROVED DEPLOY (T-025 is ticked after the production Lighthouse run, D-060)
 Blocked: none
-Next: APPROVED DEPLOY for release PR #42, then merge, tag v1.0.0, production checks
+Next: APPROVED DEPLOY for v1.0.1 (case-study next steps without the Lighthouse line, log fix); monitoring 1 hour after the DB fix
 
 ## Notes
 - T-021 (2026-12-19): repo rate, dispute rule, Neon restore window checked; spreads are labelled assumptions (CR-008); transfer fees not shown as numbers; C-316 to C-319 and the Economic Times stories could not be read and are left out. The DPDP note is a known limit (CR-009, D-055).

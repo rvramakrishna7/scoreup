@@ -70,7 +70,7 @@ function describeOne(e: unknown): string {
   if (typeof e === "object" && e !== null && "message" in e) {
     const err = e as ErrLike;
     const name = typeof err.name === "string" && err.name ? err.name : "Error";
-    const code = typeof err.code === "string" || typeof err.code === "number" ? ` [${err.code}]` : "";
+    const code = (typeof err.code === "string" && err.code) || typeof err.code === "number" ? ` [${err.code}]` : "";
     const extra = [safeWord(err.severity), safeWord(err.routine)].filter(Boolean).join(", ");
     const message = maskSecrets(String(err.message ?? ""));
     return `${name}${code}${extra ? ` (${extra})` : ""}${message ? `: ${message}` : ""}`;
