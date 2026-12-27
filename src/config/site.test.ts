@@ -14,9 +14,10 @@ const copyRows = readFileSync(path.join(process.cwd(), "docs/COPY.md"), "utf8")
   });
 
 describe("siteUrl (metadataBase for absolute og:image and og:url)", () => {
-  it("production uses the project's production domain", () => {
-    expect(siteUrl({ VERCEL_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "scoreup.vercel.app", VERCEL_URL: "x-1.vercel.app" }).href).toBe(
-      "https://scoreup.vercel.app/",
+  // Owner, 2026-12-27 (v1.0.1): share links point to the domain the owner added.
+  it("production uses https://scoreup-sure.vercel.app, whatever Vercel's default domain is", () => {
+    expect(siteUrl({ VERCEL_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "scoreup-mauve.vercel.app", VERCEL_URL: "x-1.vercel.app" }).href).toBe(
+      "https://scoreup-sure.vercel.app/",
     );
   });
   it("a preview uses its branch URL, then the deployment URL", () => {
@@ -27,7 +28,9 @@ describe("siteUrl (metadataBase for absolute og:image and og:url)", () => {
     expect(siteUrl({}).href).toBe("http://localhost:3000/");
   });
   it("on Vercel without a system host variable it fails the build instead of baking in localhost", () => {
-    expect(() => siteUrl({ VERCEL: "1", VERCEL_ENV: "production" })).toThrow(/System Environment Variables/);
+    // Production has a fixed URL (v1.0.1); a preview still needs Vercel's host variables.
+    expect(() => siteUrl({ VERCEL: "1", VERCEL_ENV: "preview" })).toThrow(/System Environment Variables/);
+    expect(siteUrl({ VERCEL: "1", VERCEL_ENV: "production" }).href).toBe("https://scoreup-sure.vercel.app/");
   });
 });
 

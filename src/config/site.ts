@@ -24,12 +24,15 @@ export const PAGES = [
 // what production runs.
 export const DECISION_LOG_URL = "https://github.com/rvramakrishna7/scoreup/blob/release/docs/DECISIONS.md";
 
+/** The production domain for share links (owner, 2026-12-27, v1.0.1). */
+export const PRODUCTION_URL = "https://scoreup-sure.vercel.app";
+
 export type PagePath = (typeof PAGES)[number]["path"];
 
 /** The site's own origin: production domain, the preview's branch URL, or localhost. */
 export function siteUrl(env: Record<string, string | undefined>): URL {
   // Read at build time: meta tags are prerendered, so a run-time PORT would not matter.
-  if (env.VERCEL_ENV === "production" && env.VERCEL_PROJECT_PRODUCTION_URL) return new URL(`https://${env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  if (env.VERCEL_ENV === "production") return new URL(PRODUCTION_URL);
   const host = env.VERCEL_BRANCH_URL ?? env.VERCEL_URL;
   if (host) return new URL(`https://${host}`);
   if (env.VERCEL) {
