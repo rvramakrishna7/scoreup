@@ -1,13 +1,87 @@
-# ScoreUp · Demo for Sure
+# ScoreUp
 
-A demo concept, not an official Sure product. It shows home loan borrowers what a better
-credit score could save them in rupees, and ends each flow in a Sure action. Mock data
-only: no login, no real bureau data, nothing is sent.
+What your credit score is worth in home-loan rupees, and the Sure action that saves them.
+**Demo for Sure · not an official Sure product.**
 
-- Product: [docs/PRD.md](docs/PRD.md)
-- Design and architecture: [docs/SPEC.md](docs/SPEC.md)
-- Tasks and progress: [docs/TASKS.md](docs/TASKS.md), [docs/STATUS.md](docs/STATUS.md)
-- Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
+**[Live demo](https://scoreup-sure.vercel.app)** · **[Case study](https://scoreup-sure.vercel.app/case-study)**
+
+<p>
+  <img src="docs/images/home-375.png" alt="ScoreUp home on a phone (375 px): crossing 750 could save you ₹3.8 lakh in interest on a ₹50 lakh home loan" width="240">
+  &nbsp;
+  <img src="docs/images/dashboard-1440.png" alt="ScoreUp dashboard on a laptop (1440 px): Ananya's score 735, now 8.65%, at 750+ 8.15%, ₹3,78,490 less interest over 20 years" width="560">
+</p>
+
+Mock data only: no login, no real bureau data, and nothing is sent to Sure, a bank or a bureau.
+
+## Try it in 2 minutes
+
+1. On the home page, under **Pick a borrower to try**, choose **Ananya**. The dashboard shows
+   **What your score is worth**: 735 today, and **₹3,78,490** less interest over 20 years at 750+.
+2. Open **Plan**. On the first two steps tap **Mark as done**, then **Simulate next update**:
+   "Simulated score: 752 (▲ 17)" and **You moved up a band**.
+3. Tap **Let Sure review my rate**, check **Confirm your loan details**, then
+   **Request review**: **Request received**, with the switch option below it.
+4. Back on the home page, under **Or try someone else**, choose **Farhan**. Open **Report**,
+   tap **Not mine** on the flagged loan, then **Confirm issue** and
+   **Let Sure's team raise and follow up this dispute**.
+5. Open **Funnel** (footer) and turn on **Only my session**: your own clicks, step by step.
+
+## Problem and approach
+
+A home loan rate is the RBI repo rate plus a spread, and the credit score is one input to that
+spread. Borrowers rarely see what a few points are worth, so they neither fix the score nor ask
+for a better rate. ScoreUp turns the score into rupees, shows the 2 or 3 actions that move it,
+and ends every flow in a Sure action: a rate review, a dispute, or a switch.
+
+## Key features
+
+- **Rupee gap:** score to rate band to EMI and total interest, with every assumption visible and
+  editable.
+- **Action plan:** card use, due dates (calendar file), an on-time streak and a simulated next
+  bureau update.
+- **Rate review:** a two-step request after a band cross, and a switch option if the bank says no.
+- **Report check:** flag a wrong item in a mock report, see what fixing it is worth, ask Sure to
+  follow it up.
+- **Live funnel and case study:** anonymous events, per-flow conversion, and the decisions
+  behind the product.
+- **Honest by design:** mock-data labels, no personal data asked, a privacy note, sources for
+  every claim.
+
+## Tech stack
+
+Next.js 16 (App Router, React 19), TypeScript, Tailwind CSS 4, Zustand, Motion, Zod, Drizzle ORM,
+Neon Postgres (PGlite in development and tests), Vercel (Singapore region), Vitest, Playwright,
+axe-core.
+
+## Architecture
+
+- `src/lib`: pure, tested logic (EMI and rupee gap, score bands, simulation, funnel queries).
+  All rupee and score numbers come from here; assumptions live in `src/config/assumptions.ts`.
+- `src/app`: pages (server-rendered headings, client state in the browser) and three API
+  routes: `/api/events` (validated, rate-limited inserts), `/api/funnel` (aggregate reads) and
+  `/api/health`.
+- Data: one `events` table with anonymous ids and no personal data; a least-privilege database
+  role that can only insert and read.
+- Details: [docs/SPEC.md](docs/SPEC.md).
+
+## Quality
+
+- 334 unit and API tests (Vitest) and 476 end-to-end test runs on Chromium and WebKit
+  (Playwright), from the latest CI run on `main`.
+- End-to-end tests cover every flow, layout at 360, 375 and 1440 px, reduced motion,
+  layout-shift budgets and honest copy.
+- Accessibility: axe (WCAG 2.2 AA) clean on every page; checked on 11 routes from 320 to 1920 px
+  before release.
+- Performance: Lighthouse mobile 95 to 99 on production, LCP under 1 s.
+- Key decisions, each with its reason: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## How I built it
+
+With AI coding agents working inside an approval-gated workflow: PRD, then a locked plan, then
+tests first for each task, a preview check, and a deploy approval. Every gate needs an explicit
+approval; every change ships as a pull request with green CI and an independent review. See
+[AGENTS.md](AGENTS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md). Product:
+[docs/PRD.md](docs/PRD.md).
 
 ## Run locally
 
@@ -15,119 +89,15 @@ Node 24.
 
 ```bash
 npm ci
-npm run dev          # http://localhost:3000
+npm run dev                               # http://localhost:3000, in-memory database
+npm test                                  # Vitest
+npx playwright install chromium webkit    # once
+npm run e2e                               # Playwright
 ```
 
-## Checks (the same as CI)
+Also: `npm run lint`, `npm run typecheck`, `npm run build`.
 
-```bash
-npm run lint
-npm run typecheck
-npm test             # Vitest
-npm run build
-npx playwright install chromium webkit   # once
-npm run e2e          # Playwright: flows, layout at 360/375/1440 px, reduced motion
-```
+## Operations
 
-## Environment variables
-
-See [.env.example](.env.example). Values live only in Vercel and a local `.env.local`.
-
-## Database
-
-- Local dev, tests and CI use in-memory Postgres (PGlite): `DATABASE_URL=pglite://memory`.
-  Migrations from `drizzle/` apply on start. PGlite is refused on Vercel.
-- Without `DATABASE_URL`, pages still work; from T-008 the APIs (`/api/events`,
-  `/api/funnel`, `/api/health`) answer 503.
-- Schema: `src/lib/db/schema.ts`. New migration: `npm run db:generate` (additive only in v1).
-
-### Neon setup (owner, O-9)
-
-1. Create the Neon project in `aws-ap-southeast-1`. Its default branch is the production
-   branch; in this project it is named `production` (older Neon projects call it `main`).
-2. On your machine, put the owner connection string for `production` in `.env.local` as
-   `DATABASE_URL_MIGRATE=...` (never committed), then run `npm run db:migrate`.
-   This creates the tables and the app role `scoreup_app` without a login. All pending
-   migrations run in one transaction; if it fails, nothing is changed and you can run it again.
-3. Give the app role a login and password with `psql`, connected as the owner role to
-   `production` (see "psql on Windows" below). Tested by the owner on Neon, 2026-12-19:
-   ```
-   ALTER ROLE scoreup_app LOGIN;
-   \prompt 'pw: ' pw
-   ALTER ROLE scoreup_app WITH PASSWORD :'pw';
-   \unset pw
-   ```
-   Use a long generated password that is only for this app. Where it does and does not go:
-   - Not in the command line, your shell history or psql history (only `:'pw'` is).
-   - `\prompt` shows the password on screen while you type or paste it, so do this with
-     no screen sharing or recording, and clear the terminal afterwards.
-   - `ALTER ROLE ... PASSWORD` sends it to the server as plain SQL text, so it can appear
-     in server-side statement logs. Neon's logging was not checked. If logs are ever
-     exposed, rotate the password.
-   - Do not type it into the Neon SQL editor.
-   - The earlier version of this step used `\password scoreup_app`. It was never tested on
-     Neon, and it fails there: Neon only accepts plain-text passwords, and `\password` sends
-     a hashed one.
-   - The Neon Console cannot reset the password of a role created without one (as
-     `scoreup_app` is, by the migration), so use `psql` as above.
-4. After step 3, create the Neon branch `preview` from `production`. It copies the tables,
-   the role and its password. Then give `scoreup_app` its own password on `preview` (connect
-   to the `preview` host, run the same four lines). Each environment has its own
-   credentials; never copy production secrets to preview (D-043).
-5. In Vercel, set `DATABASE_URL` to the `scoreup_app` connection string (`sslmode=require`):
-   for **Preview**, the `preview` branch host; for **Production**, the `production` branch host.
-   Mark it Sensitive.
-   Previews must never write to the production branch.
-6. Later migrations: run `npm run db:migrate` against `preview` first, then `production`, before
-   the release merge.
-
-The app role can only read and insert events and manage rate counters (D-033).
-
-### psql on Windows
-
-1. Check whether it is installed (PowerShell):
-   `& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' --version` should print `psql (PostgreSQL) 18.x`.
-2. If not: `winget install --id PostgreSQL.PostgreSQL.18 --source winget --interactive`.
-   In the installer, only "Command Line Tools" is needed; untick the server and the rest.
-3. Put it on the PATH for the current window only:
-   `$env:Path += ';C:\Program Files\PostgreSQL\18\bin'`
-4. Connect to Neon `production` as the owner role without putting the password in the command
-   (it would be saved in your PowerShell history). Use the host, database and user from
-   the Neon connection details; `psql` then asks for the password:
-   `psql "host=<production host> dbname=<database> user=<owner role> sslmode=require"`
-5. Run the four lines of step 3 in "Neon setup" (not `\password`, which fails on Neon),
-   then `\q`.
-
-### Check a preview (manual)
-
-Previews are behind Vercel Authentication, so open them in your own browser while signed in
-to Vercel (`curl` gets a 302 to the Vercel login).
-
-- After a merge, check the `main` preview:
-  `https://scoreup-git-main-rvramakrishna7s-projects.vercel.app`. A task branch URL keeps
-  pointing at that branch's last deployment.
-- Vercel env var changes apply only to new deployments. After changing `DATABASE_URL`,
-  redeploy (Vercel > Deployments > Redeploy) before checking. An old deployment keeps the
-  old value and can answer `"db":"down"`.
-
-1. Open `<preview URL>/api/health` after
-   the preview has been idle for a few minutes. Expect `{"ok":true,"db":"up","ms":...}`.
-   The first call includes the Neon and function cold start.
-2. Refresh right away. `ms` is now the warm database round trip.
-3. `/funnel` should show real counts (not the error note) and "Only my session" your clicks.
-   This proves the app role can insert and read events, which `select 1` does not.
-
-Measured on the T-012 preview (owner, 2026-12-19, one sample each; Vercel `sin1`, Neon
-`aws-ap-southeast-1`): cold `ms` 1511, warm `ms` 87. After the preview password change, on the `main` preview:
-cold `ms` 1646, and `/funnel` "First visit" with "Only my session" showed the owner's clicks
-at every step. `ms` is the `select 1` round trip measured inside the
-function, so a cold page load also adds the function start.
-
-Automated checks on protected previews would need a Vercel "Protection Bypass for
-Automation" token kept as a GitHub secret. Not set up; it needs the owner's yes first.
-
-## Branches and releases
-
-- Work happens in task branches with a pull request into `main`. CI (`ci`) must pass.
-- `main` gets Vercel preview deploys. Production deploys only from `release`, after the
-  owner's `APPROVED DEPLOY`.
+Database setup, environment variables, preview checks, releases and production checks:
+[docs/OPERATIONS.md](docs/OPERATIONS.md).
