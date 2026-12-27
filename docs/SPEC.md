@@ -1,7 +1,7 @@
 # SPEC: ScoreUp (Demo for Sure)
 
-Version: 1.1 (plan lock after G2, 2026-12-18; 1.1 adds WebKit, early Vercel previews, owner setup order: D-023 to D-026)
-Implements: docs/PRD.md v0.3
+Version: 1.4 (plan lock after G2, 2026-12-18; 1.1 adds WebKit, early Vercel previews, owner setup order: D-023 to D-026; 1.2 applies CR-002: D-027 to D-029; 1.3 applies CR-003: D-034, D-035; 1.4 applies CR-005: D-040)
+Implements: docs/PRD.md v0.5
 Decisions: docs/DECISIONS.md
 Tasks: docs/TASKS.md
 
@@ -26,8 +26,14 @@ Neon Postgres (aws-ap-southeast-1 Singapore), Drizzle ORM, HTTP driver
 - Pages never block on the database. Only `/funnel`, `/case-study` (metrics block) and
   the API routes touch it.
 - Dev and test use PGlite (Postgres in-process) through the same Drizzle schema, chosen
-  by `DATABASE_URL=pglite://memory`. The app refuses `pglite://` when
-  `VERCEL_ENV=production`.
+  by `DATABASE_URL=pglite://memory`. `next dev` without `DATABASE_URL` (no `.env.local`)
+  also uses PGlite; this never applies on Vercel (D-040). The app refuses `pglite://` anywhere on
+  Vercel (when `VERCEL` is set: preview and production), never only in production (D-035).
+- Rendering model (CR-002, D-028): `cacheComponents` and `partialPrefetching` are on, as
+  create-next-app 16.5 sets them. Data fetching is dynamic by default: anything that
+  reads the database (`/funnel`, the `/case-study` metrics block) sits inside
+  `<Suspense>` with a fallback, so the static shell still prerenders. No route exports
+  `runtime` (Cache Components runs on the Node.js runtime and rejects that export).
 
 ## 2. Dependencies (approved by G2; nothing else without asking)
 
@@ -36,8 +42,12 @@ Runtime: `next@16.5.3`, `react@19`, `react-dom@19`, `zod@4`, `drizzle-orm@0.45`,
 
 Dev: `typescript` (the version create-next-app 16.5.3 installs), `@types/node`,
 `@types/react`, `@types/react-dom`, `eslint` + `eslint-config-next@16.5.3`,
-`tailwindcss@4` + `@tailwindcss/postcss@4`, `vitest@5`, `@electric-sql/pglite@0.6`,
-`drizzle-kit@0.31`, `@playwright/test@1.66`, `@axe-core/playwright@4` (M2).
+`tailwindcss@4` + `@tailwindcss/turbopack@4` (CR-002, D-027), `vitest@5`,
+`@electric-sql/pglite@0.6`, `drizzle-kit@0.31`, `@playwright/test@1.66`,
+`@axe-core/playwright@4` (M2), `@fontsource/montserrat@5` (latin 900 woff for the share image only, D-062).
+
+Dependency upgrades, including ones suggested by Next.js CLI output, are Stop-and-ask:
+versions change only with `APPROVED CHANGE` (D-029).
 
 Exact versions are pinned in `package-lock.json` by T-001.
 
@@ -50,7 +60,7 @@ src/app/api/funnel/route.ts
 src/app/api/health/route.ts
 src/components/             UI parts (ScoreCard, BandBar, Nudge, StepShell, DemoChip, Footer ...)
 src/config/brand.ts         product name "ScoreUp", label "Demo for Sure", footer text
-src/config/assumptions.ts   default loan, bands, switch rate, repo rate (all [VERIFY] before G3)
+src/config/assumptions.ts   default loan, repo rate (checked), band and partner spreads (assumptions); rate = repo + spread
 src/lib/finance/            emi.ts, savings.ts            (pure)
 src/lib/score/              bands.ts, simulate.ts, streak.ts (pure)
 src/lib/personas/           personas.ts (P1, P2, P3 mock data)
@@ -73,7 +83,7 @@ Unit and API tests sit next to the code as `*.test.ts`.
 
 ```ts
 type StoredState = {
-  version: 1;
+  version: 2;                  // v2: assumptions hold repo rate + spreads (PRD v0.8)
   anonId: string;              // crypto.randomUUID(), created on first visit
   personaId: 'P1' | 'P2' | 'P3' | null;
   assumptions: Assumptions;    // user edits over defaults
@@ -179,7 +189,7 @@ Rupee props are rounded to the nearest ₹1,000 (no exact personal amounts).
   query with one join per step (flows have at most 4 steps).
 - `sample=1` returns fixed counts from `src/lib/funnel/sample.ts` with `"sample": true`.
   Sample data is never written to the database.
-- Read limit: 120 requests per minute globally (same counter table).
+- Read limit: 600 requests per minute globally (same counter table); 4 reads per /case-study view, so 150 views a minute (B-007, D-065, was 120).
 - `Cache-Control: no-store`.
 
 ### `GET /api/health`
@@ -194,7 +204,7 @@ Used before the demo and to measure the Neon cold start.
 | `/` | F1 | Promise in rupees, three persona cards, first-load analytics notice |
 | `/dashboard` | F2, F3 entry | Score card (count-up, band bar), rupee gap, assumptions sheet, reprice nudge when a band is crossed, streak summary |
 | `/review/details` | F3 step 1 | Mock loan details to confirm or edit, demo strip, "Request review" |
-| `/review/sent` | F3 step 2 | Request received, timeline, demo strip, "Bank said no?" switch card, switch confirmation |
+| `/review/sent` | F3 step 2 | Request received, timeline, demo strip, "If your bank says no" switch card (S-001, D-064), switch confirmation |
 | `/plan` | F4 | Up to 3 actions, utilisation meters, due dates with .ics, monthly streak, next update estimate, "Simulate next update", Sure alert card |
 | `/report` | F5 step 1 | Mock report items, flagged items |
 | `/report/issue` | F5 step 2 | Issue type, usual proof |
@@ -211,8 +221,11 @@ Funnel, Case study, Privacy.
 
 Design tokens (`src/app/globals.css`): bg `#100F0F`, surface `#1A1918`, lime `#E1FF8F`,
 green `#01875F`, orange `#FF9500`, muted `#A8A8A8`. Montserrat and JetBrains Mono through
-`next/font` (self-hosted, no request to Google at runtime). Lime is used only for the
-primary button and the key rupee number on a screen.
+`next/font` (self-hosted, no request to Google at runtime). Lime is used for the
+primary button and the key rupee number on a screen, and for the brand accents in the
+approved mockup: the logo "Up", the "Demo for Sure" chip, the active tab, the first-load
+notice border and the band fill (D-034). For visuals, the approved mockup
+(`docs/mockup.html`) wins over this text.
 
 ## 7. Logic
 
@@ -221,12 +234,16 @@ primary button and the key rupee number on a screen.
 - `emi(principal, annualRatePct, months)` = P·r·(1+r)^n / ((1+r)^n − 1), r = rate/1200.
 - `saving(principal, fromRate, toRate, months)` returns `{ emiDiff, totalInterestDiff }`.
 - Rounded to the rupee only for display. Golden tests: ₹50L, 240 months:
-  7.90% → ₹41,511; 7.15% → ₹39,216; 7.90% vs 7.40% → ₹1,537/month, ₹3,68,852 total;
-  7.90% vs 7.25% → ₹4,78,215 total.
+  7.90% → ₹41,511; 7.15% → ₹39,216 (Sure blog check of the formula). Defaults (PRD v0.8):
+  8.65% → ₹43,867.01; 8.15% → ₹42,289.97; 8.00% → ₹41,822.00; 8.65% vs 8.15% → ₹1,577/month,
+  ₹3,78,490 total; 8.65% vs 8.00% → ₹4,90,802 total. P3 (₹38L, 180 months) 8.65% vs 8.15%:
+  ₹37,754.97 − ₹36,644.60 = ₹1,110.37 × 180 = ₹1,99,866.
+- Rates (`src/config/assumptions.ts`): `rates(a)` gives every rate as repo + spread, rounded
+  to 2 decimals; `spreadFor` turns a typed rate into a spread. Rates show with 2 decimals.
 
 ### Bands (`src/lib/score/bands.ts`)
 
-`<650`, `650–699`, `700–749`, `750–799`, `800+`, each mapped to the editable rate in
+`<650`, `650–699`, `700–749`, `750–799`, `800+`, each mapped to repo + the editable spread in
 `assumptions`. Score range 300 to 900.
 
 ### Score simulation (`src/lib/score/simulate.ts`), illustrative, labelled "Simulated"
@@ -257,9 +274,22 @@ Today + 14 days (fortnightly reporting, RBI/2024-25/60), shown as "~<date>, esti
 - Score count-up 800 ms ease-out (Motion `animate`), screen-reader text holds the final
   value (`aria-label`), not the counting numbers.
 - Band cross: band bar fill 700 ms, then "New band" label and a single nudge highlight.
-- Step transitions: 250 ms fade + 12 px slide between flow steps.
+- Step transitions: 250 ms 12 px slide between flow steps (no fade since D-056).
 - `prefers-reduced-motion: reduce` (Motion `useReducedMotion` + CSS media query): final
   state at once, no running animations.
+
+M2 polish (T-022, D-056):
+- Lists (persona cards, plan steps, funnel steps, the case study contents and decisions,
+  the privacy sections after the intro) enter one item after another: 400 ms rise, 60 ms apart, up to 8 items.
+- The assumptions sheet slides in over 250 ms when it opens.
+- Buttons and links ease colour changes over 150 ms and press in to 98% scale.
+- All of it stops under reduced motion (`e2e/motion.spec.ts`, `e2e/reduced-motion.spec.ts`).
+- Owner rule (2026-12-20): the main heading (`h1`) and the key rupee number
+  (`[data-key-number]`) of every page are visible from the first frame: no animation on
+  them or a parent starts below full opacity. So the step transition only slides, the home
+  promise does not rise in, and the nudge after a band cross shows at once with only its
+  highlight ring (after the 1 s band fill); this replaces the nudge pop-in shown in
+  `docs/mockup.html`. `e2e/motion.spec.ts` checks every route.
 
 ## 9. Security (OWASP ASVS Level 1 scope)
 
@@ -288,9 +318,10 @@ Today + 14 days (fortnightly reporting, RBI/2024-25/60), shown as "~<date>, esti
 | End to end | Playwright, projects `chromium` and `webkit`, against `next build && next start` with PGlite | main flows (both engines): activation, review + switch, plan + simulate + alert, dispute + Sure help; funnel shows my own clicks |
 | Layout | Playwright, projects `chromium` and `webkit` | every route in `e2e/routes.ts` at 360, 375 (mobile emulation: `isMobile`, `hasTouch`) and 1440 px: `innerWidth` equals the viewport and `document.scrollWidth <= clientWidth`; on failure, print the elements past the right edge |
 | Reduced motion | Playwright, project `chromium` | context with `reducedMotion: 'reduce'`: 50 ms after load the score shows its final value and `document.getAnimations()` has no running animation; with `'no-preference'`, the count-up is running |
+| API smoke (G3, first step; owner 2026-12-20) | Agent (owner while the preview needs a Vercel login) | before the human walk-through, on the preview: `GET /api/health` is 200 with `db: "up"`, one write (`POST /api/events`, 202) and one read (`GET /api/funnel?flow=review&mine=1` with the same `x-scoreup-anon` header, 200 and the written event counted); any 503 stops G3 |
 | Real device (G3) | Owner, iPhone Safari | the G3 checklist on the preview URL; WebKit in CI is close to Safari but not the same |
 | Accessibility (M2) | `@axe-core/playwright` | every route, no serious or critical violations |
-| Performance (M2) | Lighthouse | mobile performance 90+, LCP < 2.5 s on the preview URL |
+| Performance (M2) | Lighthouse | mobile performance 90+, LCP < 2.5 s: median of 3 Lighthouse CLI runs per entry page (/, /dashboard, /privacy, /case-study, /funnel) on the public production URL after release (D-060) |
 
 The layout and reduced-motion checks come from the script used on the mockup
 (2026-12-18) and land in T-001, so CI runs them from the first UI task on.
@@ -311,7 +342,7 @@ No secrets are needed in CI (PGlite).
 |---|---|---|---|
 | Local | any | PGlite (`pglite://memory`) or a Neon dev branch | developer |
 | Preview | every branch and PR (from T-001) | none until T-012, then Neon branch `preview` | Vercel, automatic |
-| Production | `release` only | Neon `main` branch | merge `main` → `release`, only after G4 |
+| Production | `release` only | Neon `production` branch (the default branch; named `main` in older Neon projects) | merge `main` → `release`, only after G4 |
 
 - Vercel is connected from T-001, so every PR gets a preview URL in a PR comment.
 - Until T-012, previews have no `DATABASE_URL`. Pages work; `/api/events` and
@@ -327,12 +358,14 @@ No secrets are needed in CI (PGlite).
   `npm run db:migrate` against the target before the release merge.
 - Rollback: Vercel Instant Rollback to the previous production deployment, then revert
   on `release`. Events data is non-critical; Neon point-in-time restore covers it
-  (retention on the free plan **[VERIFY]**).
-- Version: `package.json` version, tagged `v<x.y.z>` on `release`.
+  (free plan: up to 6 hours of history, up to 1 GB of changes; https://neon.com/docs/introduction/plans, checked 2026-12-19).
+- Version: `package.json` version, tagged `v<x.y.z>` on `release`. First release: v1.0.0 (D-063).
+- Emergency: if production is broken, the agent may merge a revert-only PR into `release`
+  without a new `APPROVED DEPLOY`, and tells the owner right away (D-063).
 
 ## 13. Monitoring
 
-- `/api/health` checked before every demo and after each release.
+- `/api/health` checked before every demo and after each release: at release, after 1 hour and the next day (D-063).
 - Vercel function logs for 4xx/5xx on `/api/*`.
 - Main journey check after release: landing → Ananya → simulate → review → sent →
   `/funnel` (mine) shows the clicks.
