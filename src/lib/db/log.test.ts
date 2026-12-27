@@ -78,6 +78,13 @@ describe("describeDbError, more shapes (B-009 review)", () => {
   });
 });
 
+describe("describeDbError, empty code (v1.0.1)", () => {
+  it("leaves out an empty code instead of printing []", () => {
+    const e = Object.assign(new Error("password authentication failed"), { name: "NeonDbError", code: "" });
+    expect(describeDbError(e)).toBe("NeonDbError: password authentication failed");
+  });
+});
+
 describe("logDbError", () => {
   it("writes one readable line for a forced database failure (bad DATABASE_URL)", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});

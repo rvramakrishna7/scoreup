@@ -57,6 +57,8 @@ test("problem, user, cuts and next steps use the approved text", async ({ page }
   await expect(page.locator("#cut")).toContainText("bureau pulls, KYC, OTP and login");
   await expect(page.locator("#next")).toContainText("a lawyer's check of the DPDP Act before any real launch");
   await expect(page.locator("#next")).toContainText("one combined funnel request for all flows, to cut reads at higher traffic");
+  // The budget passed on production (T-025, 2026-12-27), so it is no longer a next step (owner, D-063 11a).
+  await expect(page.locator("#next")).not.toContainText("Lighthouse");
   await expect(page.getByText("Demo for Sure").first()).toBeVisible();
 });
 
