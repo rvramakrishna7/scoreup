@@ -48,7 +48,7 @@ In the bug and small-change lanes, show the step name but no percentage. G3 and 
 Log them in `docs/TASKS.md` under "Bugs and small changes" (B-001, S-001). They do not count in the percentage.
 
 ## Audit an existing repo
-Read and follow `docs/guides/audit.md`. Do not change code during an audit.
+List what exists (stack, tests, CI, docs, open risks) and what is missing, with file references. Do not change code during an audit.
 
 ---
 
@@ -60,7 +60,7 @@ Restate the request in 2 or 3 lines. Name the project type, the industry and the
 ### 2. PRD check (gate G1)
 **PRD exists:** read all of it. List gaps, contradictions and requirements that cannot be tested. Ask about them. Do not edit the PRD without approval.
 
-**No PRD:** read and follow `docs/guides/prd.md`. Interview the owner, then write `docs/PRD.md`.
+**No PRD:** interview the owner (problem, users, must-haves, out of scope, success metrics, constraints), then write `docs/PRD.md`.
 
 ### 3. Suggestion
 Cover the stack, UI design, architecture, data, hosting, security, tests and cost. Use this table for every major decision:
